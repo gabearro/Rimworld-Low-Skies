@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>Low Skies • Panel</title>
+<g stroke-linecap="round" stroke-linejoin="round"><g><rect x="37" y="20" width="76" height="92" rx="3" fill="#060606" stroke="#060606" stroke-width="6.9"/><rect x="58" y="12" width="35" height="20" rx="3" fill="#060606" stroke="#060606" stroke-width="6.9"/><rect x="66" y="10" width="19" height="6" rx="3" fill="#060606" stroke="#060606" stroke-width="6.9"/><rect x="37" y="20" width="76" height="92" rx="3" fill="#94826c"/><rect x="43" y="27" width="64" height="78" rx="0" fill="#e3e3e3"/><rect x="58" y="12" width="35" height="20" rx="3" fill="#696969"/><rect x="66" y="10" width="19" height="6" rx="3" fill="#696969"/></g>
+<g><rect x="56" y="44" width="41" height="7" rx="0" fill="#696969"/><rect x="56" y="61" width="41" height="7" rx="0" fill="#696969"/><rect x="56" y="78" width="30" height="7" rx="0" fill="#696969"/></g>
+<g transform="translate(26 79) scale(1.04)">
+<g><path d="M-10 -32H10V-13H15V34H-15V-13H-10Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M-10 -32H10V-13H15V34H-15V-13H-10Z" fill="#ffedca"/></g>
+</g>
+</g></svg>

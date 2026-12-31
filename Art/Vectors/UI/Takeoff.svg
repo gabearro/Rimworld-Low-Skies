@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>Low Skies • Takeoff</title>
+<g stroke-linecap="round" stroke-linejoin="round"><g transform="translate(64 88) rotate(0) scale(0.98)">
+<g><path d="M-2 12l-3 13M25 14l4 11M-15 26H37l6-3" fill="none" stroke="#060606" stroke-width="11.9"/><rect x="3" y="-23" width="8" height="18" rx="0" fill="#060606" stroke="#060606" stroke-width="6.9"/><rect x="-29" y="-26" width="74" height="5" rx="1" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M-57 -21L-47 -20L-38 -7L-17 -5L-9 -14H19Q32 -14 40 -7L52 3Q58 11 47 16Q40 20 24 20H-2Q-13 20 -19 7L-47 1L-53 5L-56 -1L-50 -7Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M-2 12l-3 13M25 14l4 11M-15 26H37l6-3" fill="none" stroke="#696969" stroke-width="5"/><rect x="3" y="-23" width="8" height="18" rx="0" fill="#343434"/><rect x="-29" y="-26" width="74" height="5" rx="1" fill="#696969"/><path d="M-57 -21L-47 -20L-38 -7L-17 -5L-9 -14H19Q32 -14 40 -7L52 3Q58 11 47 16Q40 20 24 20H-2Q-13 20 -19 7L-47 1L-53 5L-56 -1L-50 -7Z" fill="#e3e3e3"/><path d="M-54 -17L-48 -17L-40 -5L-16 -2L-10 -10H16L22 -8L16 0H-15L-45 -3Z" fill="#a4a4a4"/><path d="M-15 7Q4 14 29 13Q44 13 52 9Q51 17 30 18H0Q-10 18 -15 7Z" fill="#bababa"/><path d="M20 -11Q32 -11 38 -5L50 5H30L21 2Z" fill="#35424e"/><path d="M3 -8H15V2H3Z" fill="#35424e"/><ellipse cx="-46" cy="-5" rx="5" ry="5" fill="#343434"/></g>
+</g>
+<g transform="translate(70 32) rotate(0) scale(0.81)">
+<g><path d="M0 -31L27 -4H12V30H-12V-4H-27Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M0 -31L27 -4H12V30H-12V-4H-27Z" fill="#51c6e8"/></g>
+</g>
+</g></svg>

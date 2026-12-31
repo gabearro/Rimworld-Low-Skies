@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>Low Skies • Cease</title>
+<g stroke-linecap="round" stroke-linejoin="round"><g><rect x="8" y="56" width="112" height="16" rx="0" fill="#060606" stroke="#060606" stroke-width="6.9"/><rect x="56" y="8" width="16" height="112" rx="0" fill="#060606" stroke="#060606" stroke-width="6.9"/><ellipse cx="64" cy="64" rx="14" ry="14" fill="#060606" stroke="#060606" stroke-width="6.9"/><rect x="8" y="56" width="112" height="16" rx="0" fill="#696969"/><rect x="56" y="8" width="16" height="112" rx="0" fill="#696969"/><ellipse cx="64" cy="64" rx="14" ry="14" fill="#696969"/><ellipse cx="64" cy="64" rx="7" ry="7" fill="#343434"/></g>
+<g><path d="M12 97L99 12L115 28L28 114Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M12 97L99 12L115 28L28 114Z" fill="#ae1c1b"/></g>
+</g></svg>

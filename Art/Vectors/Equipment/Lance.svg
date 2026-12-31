@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 200 200" stroke-linecap="round" stroke-linejoin="round">
+<title>Low Skies • Lance</title>
+<defs><linearGradient id="lsLanceblade" x1="0" x2="1" y1="0" y2="0"><stop offset="0.0000" stop-color="#202020"/><stop offset="0.3333" stop-color="#282828"/><stop offset="0.6667" stop-color="#272727"/><stop offset="1.0000" stop-color="#181818"/></linearGradient>
+<linearGradient id="lsLancehub" x1="0" x2="0" y1="0" y2="1"><stop offset="0.0000" stop-color="#333333"/><stop offset="0.5000" stop-color="#242424"/><stop offset="1.0000" stop-color="#191919"/></linearGradient>
+<linearGradient id="lsLancebody" x1="0" x2="0" y1="0" y2="1"><stop offset="0.0000" stop-color="#fafafa"/><stop offset="0.3333" stop-color="#dedede"/><stop offset="0.6667" stop-color="#dedede"/><stop offset="1.0000" stop-color="#a1a1a1"/></linearGradient>
+<linearGradient id="lsLancemetal" x1="0" x2="0" y1="0" y2="1"><stop offset="0.0000" stop-color="#a4a4a4"/><stop offset="0.5000" stop-color="#7b7b7b"/><stop offset="1.0000" stop-color="#474747"/></linearGradient>
+<linearGradient id="lsLancedark" x1="0" x2="0" y1="0" y2="1"><stop offset="0.0000" stop-color="#4c4c4c"/><stop offset="0.5000" stop-color="#393939"/><stop offset="1.0000" stop-color="#232323"/></linearGradient>
+</defs>
+<g id="lsLance-outline"><rect x="53" y="63" width="38" height="77" rx="6" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+<rect x="90" y="91" width="88" height="18" rx="2" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+<rect x="153" y="89" width="13" height="22" rx="2" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+<rect x="172" y="87" width="20" height="26" rx="3" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+<rect x="19" y="66" width="59" height="68" rx="8" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+<rect x="17" y="63" width="48" height="20" rx="4" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+<rect x="17" y="117" width="48" height="20" rx="4" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+<rect x="77" y="82" width="56" height="36" rx="4" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+<path d="M11 88L23 79H78L93 88V112L78 121H23L11 112Z" fill="#090909" stroke="#090909" stroke-width="7.6"/>
+</g>
+<g id="lsLance-paint"><rect x="53" y="63" width="38" height="77" rx="6" fill="url(#lsLancedark)"/>
+<rect x="56" y="67" width="32" height="12" rx="2" fill="#929292"/>
+<rect x="56" y="123" width="32" height="12" rx="2" fill="#696969"/>
+<rect x="61" y="126" width="22" height="6" rx="2" fill="#363636"/>
+<rect x="90" y="91" width="88" height="18" rx="2" fill="url(#lsLancemetal)"/>
+<rect x="153" y="89" width="13" height="22" rx="2" fill="#363636"/>
+<rect x="172" y="87" width="20" height="26" rx="3" fill="url(#lsLancemetal)"/>
+<rect x="185" y="88" width="5" height="24" rx="1" fill="#363636"/>
+<rect x="19" y="66" width="59" height="68" rx="8" fill="url(#lsLancedark)"/>
+<rect x="17" y="63" width="48" height="20" rx="4" fill="url(#lsLancemetal)"/>
+<rect x="22" y="66" width="8" height="14" rx="3" fill="#d8d8d8"/>
+<rect x="39" y="67" width="20" height="5" rx="1" fill="#363636"/>
+<rect x="17" y="117" width="48" height="20" rx="4" fill="url(#lsLancemetal)"/>
+<rect x="22" y="120" width="8" height="14" rx="3" fill="#d8d8d8"/>
+<rect x="39" y="121" width="20" height="5" rx="1" fill="#363636"/>
+<rect x="77" y="82" width="56" height="36" rx="4" fill="url(#lsLancemetal)"/>
+<path d="M99 88h4.32l-1 22h-4.32Z" fill="#141414"/>
+<path d="M107 88h4.32l-1 22h-4.32Z" fill="#141414"/>
+<path d="M115 88h4.32l-1 22h-4.32Z" fill="#141414"/>
+<path d="M123 88h4.32l-1 22h-4.32Z" fill="#141414"/>
+<path d="M11 88L23 79H78L93 88V112L78 121H23L11 112Z" fill="url(#lsLancebody)"/>
+<rect x="27" y="85" width="50" height="30" rx="4" fill="url(#lsLancemetal)"/>
+<rect x="18" y="90" width="15" height="20" rx="2" fill="#363636"/>
+<rect x="40" y="90" width="28" height="20" rx="2" fill="#696969"/>
+<rect x="43" y="94" width="22" height="5" rx="2" fill="#d8d8d8"/>
+</g>
+</svg>

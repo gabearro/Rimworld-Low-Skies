@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="980" viewBox="0 0 400 400" stroke-linecap="round" stroke-linejoin="round">
+<title>Low Skies • Gannet rotor</title>
+<defs><linearGradient id="lsGannetRotorblade" x1="0" x2="1" y1="0" y2="0"><stop offset="0.0000" stop-color="#202020"/><stop offset="0.3333" stop-color="#282828"/><stop offset="0.6667" stop-color="#272727"/><stop offset="1.0000" stop-color="#181818"/></linearGradient>
+<linearGradient id="lsGannetRotorhub" x1="0" x2="0" y1="0" y2="1"><stop offset="0.0000" stop-color="#333333"/><stop offset="0.5000" stop-color="#242424"/><stop offset="1.0000" stop-color="#191919"/></linearGradient>
+<linearGradient id="lsGannetRotorbody" x1="0" x2="0" y1="0" y2="1"><stop offset="0.0000" stop-color="#fafafa"/><stop offset="0.3333" stop-color="#dedede"/><stop offset="0.6667" stop-color="#dedede"/><stop offset="1.0000" stop-color="#a1a1a1"/></linearGradient>
+<linearGradient id="lsGannetRotormetal" x1="0" x2="0" y1="0" y2="1"><stop offset="0.0000" stop-color="#a4a4a4"/><stop offset="0.5000" stop-color="#7b7b7b"/><stop offset="1.0000" stop-color="#474747"/></linearGradient>
+<linearGradient id="lsGannetRotordark" x1="0" x2="0" y1="0" y2="1"><stop offset="0.0000" stop-color="#4c4c4c"/><stop offset="0.5000" stop-color="#393939"/><stop offset="1.0000" stop-color="#232323"/></linearGradient>
+</defs>
+<g id="lsGannetRotor-outline"><g transform="rotate(18 200 200)">
+</g>
+<g transform="rotate(90 200 200)">
+</g>
+<g transform="rotate(162 200 200)">
+</g>
+<g transform="rotate(234 200 200)">
+</g>
+<g transform="rotate(306 200 200)">
+</g>
+</g>
+<g id="lsGannetRotor-paint"><g id="lsGannetRotor-blade-1" transform="rotate(18 200 200)">
+<path d="M194 192L184 27L184 10L189 7H216L212 42L204 181L203 194Z" fill="url(#lsGannetRotorblade)"/>
+<path d="M184 10L189 7H216L215 10L189 11L190 40Z" fill="#414141"/>
+<path d="M196 184L195 132L199 175L202 187Z" fill="#151515"/>
+<rect x="192" y="163" width="14" height="13" rx="2" fill="#292929"/>
+</g>
+<g id="lsGannetRotor-blade-2" transform="rotate(90 200 200)">
+<path d="M194 192L184 27L184 10L189 7H216L212 42L204 181L203 194Z" fill="url(#lsGannetRotorblade)"/>
+<path d="M184 10L189 7H216L215 10L189 11L190 40Z" fill="#414141"/>
+<path d="M196 184L195 132L199 175L202 187Z" fill="#151515"/>
+<rect x="192" y="163" width="14" height="13" rx="2" fill="#292929"/>
+</g>
+<g id="lsGannetRotor-blade-3" transform="rotate(162 200 200)">
+<path d="M194 192L184 27L184 10L189 7H216L212 42L204 181L203 194Z" fill="url(#lsGannetRotorblade)"/>
+<path d="M184 10L189 7H216L215 10L189 11L190 40Z" fill="#414141"/>
+<path d="M196 184L195 132L199 175L202 187Z" fill="#151515"/>
+<rect x="192" y="163" width="14" height="13" rx="2" fill="#292929"/>
+</g>
+<g id="lsGannetRotor-blade-4" transform="rotate(234 200 200)">
+<path d="M194 192L184 27L184 10L189 7H216L212 42L204 181L203 194Z" fill="url(#lsGannetRotorblade)"/>
+<path d="M184 10L189 7H216L215 10L189 11L190 40Z" fill="#414141"/>
+<path d="M196 184L195 132L199 175L202 187Z" fill="#151515"/>
+<rect x="192" y="163" width="14" height="13" rx="2" fill="#292929"/>
+</g>
+<g id="lsGannetRotor-blade-5" transform="rotate(306 200 200)">
+<path d="M194 192L184 27L184 10L189 7H216L212 42L204 181L203 194Z" fill="url(#lsGannetRotorblade)"/>
+<path d="M184 10L189 7H216L215 10L189 11L190 40Z" fill="#414141"/>
+<path d="M196 184L195 132L199 175L202 187Z" fill="#151515"/>
+<rect x="192" y="163" width="14" height="13" rx="2" fill="#292929"/>
+</g>
+<ellipse cx="200" cy="200" rx="23" ry="23" fill="#141414"/>
+<ellipse cx="200" cy="200" rx="20" ry="20" fill="url(#lsGannetRotorhub)"/>
+<ellipse cx="200" cy="199" rx="8" ry="8" fill="#2a2a2a"/>
+</g>
+</svg>

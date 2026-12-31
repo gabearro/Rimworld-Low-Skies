@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>Low Skies • Fit</title>
+<g stroke-linecap="round" stroke-linejoin="round"><g transform="translate(2 11) scale(1.09 .95)">
+<g><path d="M12 79L26 67H54L69 80V98H77V107H7V98H13Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M12 79L26 67H54L69 80V98H77V107H7V98H13Z" fill="#696969"/><path d="M10 98H73V105H10Z" fill="#343434"/><path d="M18 84L29 73H46L36 85Z" fill="#a4a4a4"/></g>
+<g><path d="M27 47H60L68 54H93V51H103V67H93V64H68L62 70H52V79H30V71H17V57Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M27 47H60L68 54H93V51H103V67H93V64H68L62 70H52V79H30V71H17V57Z" fill="#696969"/><path d="M28 52H58L62 57H23Z" fill="#a4a4a4"/><rect x="23" y="64" width="28" height="5" rx="0" fill="#343434"/><ellipse cx="41" cy="74" rx="7" ry="7" fill="#343434"/><ellipse cx="41" cy="74" rx="4" ry="4" fill="#a4a4a4"/></g>
+</g>
+<g transform="translate(76 43) rotate(37) scale(0.86)">
+<g><path d="M-49 -12Q-44 -25 -28 -25Q-9 -25 -4 -9H39Q51 -9 51 1Q51 11 39 11H-4Q-9 24 -28 24Q-43 24 -49 10H-28L-22 0L-28 -12Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M-49 -12Q-44 -25 -28 -25Q-9 -25 -4 -9H39Q51 -9 51 1Q51 11 39 11H-4Q-9 24 -28 24Q-43 24 -49 10H-28L-22 0L-28 -12Z" fill="#c9972e"/><ellipse cx="39" cy="1" rx="4" ry="4" fill="#343434"/></g>
+</g>
+</g></svg>

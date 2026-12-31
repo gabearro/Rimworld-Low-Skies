@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>Low Skies • Open</title>
+<g stroke-linecap="round" stroke-linejoin="round"><g><rect x="22" y="17" width="84" height="93" rx="10" fill="#060606" stroke="#060606" stroke-width="6.9"/><rect x="22" y="97" width="84" height="12" rx="2" fill="#060606" stroke="#060606" stroke-width="6.9"/><rect x="22" y="17" width="84" height="93" rx="10" fill="#696969"/><rect x="30" y="25" width="68" height="76" rx="5" fill="#343434"/><rect x="36" y="30" width="56" height="70" rx="2" fill="#111111"/><ellipse cx="64" cy="49" rx="13" ry="13" fill="#ffedca"/><rect x="50" y="65" width="28" height="30" rx="8" fill="#ffedca"/><rect x="29" y="25" width="13" height="72" rx="2" fill="#a4a4a4"/><rect x="86" y="25" width="13" height="72" rx="2" fill="#a4a4a4"/><rect x="22" y="97" width="84" height="12" rx="2" fill="#e3e3e3"/></g>
+<g transform="translate(26 75) rotate(-90) scale(0.65)">
+<g><path d="M0 -31L27 -4H12V30H-12V-4H-27Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M0 -31L27 -4H12V30H-12V-4H-27Z" fill="#51c6e8"/></g>
+</g>
+<g transform="translate(102 75) rotate(90) scale(0.65)">
+<g><path d="M0 -31L27 -4H12V30H-12V-4H-27Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M0 -31L27 -4H12V30H-12V-4H-27Z" fill="#51c6e8"/></g>
+</g>
+</g></svg>

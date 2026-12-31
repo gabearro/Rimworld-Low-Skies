@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>Low Skies • AutoDoors</title>
+<g stroke-linecap="round" stroke-linejoin="round"><g><path d="M10 108V39Q10 19 30 19H61Q78 19 78 39V108Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M10 108V39Q10 19 30 19H61Q78 19 78 39V108Z" fill="#cfcfcf"/><path d="M19 98V42Q19 29 31 29H56Q68 29 68 42V98Z" fill="#35424e"/></g>
+<g transform="translate(40 70) scale(0.83)">
+<g><path d="M-10 -32H10V-13H15V34H-15V-13H-10Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M-10 -32H10V-13H15V34H-15V-13H-10Z" fill="#ffedca"/></g>
+</g>
+<g><path d="M45 73L65 67H96V75H75V83H66L63 76L47 82Z" fill="#060606" stroke="#060606" stroke-width="6.9"/><path d="M45 73L65 67H96V75H75V83H66L63 76L47 82Z" fill="#696969"/><rect x="55" y="68" width="16" height="3" rx="0" fill="#a4a4a4"/></g>
+<g transform="translate(96 71)">
+<g><path d="M-5 0Q0 -17 22 -28L16 -17Q21 -19 26 -20Q19 0 26 19Q20 18 16 15L22 28Q0 17 -5 0Z" fill="#ffefa9"/><path d="M0 0Q3 -9 14 -14Q8 0 14 14Q3 10 0 0Z" fill="#f4ce79"/></g>
+</g>
+</g></svg>
