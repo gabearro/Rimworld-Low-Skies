@@ -1,0 +1,30 @@
+# Developer settings and build outputs
+.DS_Store
+._*
+.idea/
+.vs/
+.vscode/
+Local.props
+*.user
+*.suo
+*.log
+*.pdb
+*.cache
+bin/
+obj/
+[Bb]uild/
+__pycache__/
+*.pyc
+node_modules/
+Art/Print/
+Tests/Driver/Assemblies/
+*.zip
+*.rws
+*.rws.old
+.env
+.env.*
+
+# These two release assemblies make the Mod folder ready to install.
+*.dll
+!Mod/1.7/Assemblies/LowSkies.dll
+!Mod/Compatibility/CE/Assemblies/LowSkies.CE.dll
