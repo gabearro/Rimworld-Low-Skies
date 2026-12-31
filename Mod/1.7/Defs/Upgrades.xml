@@ -1,0 +1,479 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Defs>
+  <Vehicles.UpgradeTreeDef>
+    <defName>LS_Lantern_Upgrades</defName>
+    <nodes>
+      <li>
+        <key>LS_Lantern_Rails</key>
+        <label>Litter racks</label>
+        <description>Raise total cargo capacity from 225 to 270 kg. The new supports also carry the optional refits.</description>
+        <icon>LowSkies/Refits/Rack</icon>
+        <work>10000</work>
+        <gridCoordinate>(8, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_RotaryFlight</li>
+        </researchPrerequisites>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>6</ComponentIndustrial>
+          <Plasteel>10</Plasteel>
+          <Silver>2</Silver>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>45</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Lantern_Reserve</key>
+        <label>Reserve tank</label>
+        <description>Carry 30 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Tank</icon>
+        <work>10000</work>
+        <gridCoordinate>(20, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_RotaryFlight</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Lantern_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>95</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+          <Plasteel>5</Plasteel>
+          <Chemfuel>30</Chemfuel>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <statCategories>
+              <li>
+                <def>FuelCapacity</def>
+                <value>30</value>
+              </li>
+            </statCategories>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Lantern_Line</key>
+        <label>Long hoist</label>
+        <description>Increase pickup and delivery range from 6 to 8 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Drum</icon>
+        <work>11800</work>
+        <gridCoordinate>(20, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_RotaryFlight</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Lantern_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>110</Steel>
+          <ComponentIndustrial>6</ComponentIndustrial>
+          <ComponentSpacer>1</ComponentSpacer>
+          <Plasteel>15</Plasteel>
+          <Gold>1</Gold>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.MissionUpgrade">
+            <reach>2</reach>
+          </li>
+        </upgrades>
+      </li>
+    </nodes>
+  </Vehicles.UpgradeTreeDef>
+  <Vehicles.UpgradeTreeDef>
+    <defName>LS_Gannet_Upgrades</defName>
+    <nodes>
+      <li>
+        <key>LS_Gannet_Rails</key>
+        <label>Hull braces</label>
+        <description>Raise total cargo capacity from 420 to 500 kg. The new supports also carry the optional refits.</description>
+        <icon>LowSkies/Refits/Rack</icon>
+        <work>13500</work>
+        <gridCoordinate>(8, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Amphibious</li>
+        </researchPrerequisites>
+        <ingredients>
+          <Steel>175</Steel>
+          <ComponentIndustrial>9</ComponentIndustrial>
+          <Plasteel>15</Plasteel>
+          <Silver>3</Silver>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>80</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Gannet_Reserve</key>
+        <label>Reserve tank</label>
+        <description>Carry 45 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Tank</icon>
+        <work>13500</work>
+        <gridCoordinate>(20, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Amphibious</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Gannet_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>120</Steel>
+          <ComponentIndustrial>6</ComponentIndustrial>
+          <Plasteel>10</Plasteel>
+          <Chemfuel>60</Chemfuel>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <statCategories>
+              <li>
+                <def>FuelCapacity</def>
+                <value>45</value>
+              </li>
+            </statCategories>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Gannet_Line</key>
+        <label>Long hoist</label>
+        <description>Increase pickup and delivery range from 9 to 11 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Drum</icon>
+        <work>16300</work>
+        <gridCoordinate>(20, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Amphibious</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Gannet_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>120</Steel>
+          <ComponentIndustrial>8</ComponentIndustrial>
+          <ComponentSpacer>1</ComponentSpacer>
+          <Plasteel>15</Plasteel>
+          <Gold>1</Gold>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.MissionUpgrade">
+            <reach>2</reach>
+          </li>
+        </upgrades>
+      </li>
+    </nodes>
+  </Vehicles.UpgradeTreeDef>
+  <Vehicles.UpgradeTreeDef>
+    <defName>LS_Trestle_Upgrades</defName>
+    <nodes>
+      <li>
+        <key>LS_Trestle_Rails</key>
+        <label>Braced load frame</label>
+        <description>Raise total cargo capacity from 1,650 to 1,950 kg. The pod itself still holds 1,500 kg. The new supports also carry the optional refits.</description>
+        <icon>LowSkies/Refits/Rack</icon>
+        <work>18500</work>
+        <gridCoordinate>(8, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Turboshaft</li>
+        </researchPrerequisites>
+        <ingredients>
+          <Steel>250</Steel>
+          <ComponentIndustrial>12</ComponentIndustrial>
+          <ComponentSpacer>1</ComponentSpacer>
+          <Plasteel>20</Plasteel>
+          <Silver>4</Silver>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>300</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Trestle_Reserve</key>
+        <label>Reserve tank</label>
+        <description>Carry 60 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Tank</icon>
+        <work>16500</work>
+        <gridCoordinate>(20, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Turboshaft</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Trestle_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>135</Steel>
+          <ComponentIndustrial>6</ComponentIndustrial>
+          <ComponentSpacer>1</ComponentSpacer>
+          <Plasteel>10</Plasteel>
+          <Chemfuel>60</Chemfuel>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <statCategories>
+              <li>
+                <def>FuelCapacity</def>
+                <value>60</value>
+              </li>
+            </statCategories>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Trestle_Line</key>
+        <label>Long sling</label>
+        <description>Increase pickup and delivery range from 7 to 9 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Crane</icon>
+        <work>19300</work>
+        <gridCoordinate>(20, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Turboshaft</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Trestle_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>175</Steel>
+          <ComponentIndustrial>11</ComponentIndustrial>
+          <ComponentSpacer>2</ComponentSpacer>
+          <Plasteel>30</Plasteel>
+          <Gold>1</Gold>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.MissionUpgrade">
+            <reach>2</reach>
+          </li>
+        </upgrades>
+      </li>
+    </nodes>
+  </Vehicles.UpgradeTreeDef>
+  <Vehicles.UpgradeTreeDef>
+    <defName>LS_Shrike_Upgrades</defName>
+    <nodes>
+      <li>
+        <key>LS_Shrike_Rails</key>
+        <label>Armored racks</label>
+        <description>Raise total cargo capacity from 350 to 420 kg. The new supports also carry the optional refits.</description>
+        <icon>LowSkies/Refits/Rack</icon>
+        <work>15000</work>
+        <gridCoordinate>(8, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Assault</li>
+        </researchPrerequisites>
+        <ingredients>
+          <Steel>185</Steel>
+          <ComponentIndustrial>9</ComponentIndustrial>
+          <ComponentSpacer>1</ComponentSpacer>
+          <Plasteel>25</Plasteel>
+          <Silver>3</Silver>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>70</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Shrike_Reserve</key>
+        <label>Reserve tank</label>
+        <description>Carry 50 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Tank</icon>
+        <work>15000</work>
+        <gridCoordinate>(20, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Assault</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Shrike_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>6</ComponentIndustrial>
+          <ComponentSpacer>1</ComponentSpacer>
+          <Plasteel>10</Plasteel>
+          <Chemfuel>60</Chemfuel>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <statCategories>
+              <li>
+                <def>FuelCapacity</def>
+                <value>50</value>
+              </li>
+            </statCategories>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Shrike_Sight</key>
+        <label>Stabilized sight</label>
+        <description>Cut aiming time by 20% for the fitted gun or rocket pod. Door shooters, reload time and rocket alignment are unchanged. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Sight</icon>
+        <work>21500</work>
+        <gridCoordinate>(20, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Assault</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Shrike_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>150</Steel>
+          <ComponentIndustrial>9</ComponentIndustrial>
+          <ComponentSpacer>3</ComponentSpacer>
+          <Plasteel>35</Plasteel>
+          <Gold>3</Gold>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.MissionUpgrade">
+            <aimReduction>20</aimReduction>
+          </li>
+        </upgrades>
+      </li>
+    </nodes>
+  </Vehicles.UpgradeTreeDef>
+  <Vehicles.UpgradeTreeDef>
+    <defName>LS_Kestrel_Upgrades</defName>
+    <nodes>
+      <li>
+        <key>LS_Kestrel_Rails</key>
+        <label>Ammunition lockers</label>
+        <description>Raise total cargo capacity from 200 to 240 kg. The new supports also carry the optional refits.</description>
+        <icon>LowSkies/Refits/Rack</icon>
+        <work>13500</work>
+        <gridCoordinate>(8, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+        </researchPrerequisites>
+        <ingredients>
+          <Steel>135</Steel>
+          <ComponentIndustrial>8</ComponentIndustrial>
+          <ComponentSpacer>1</ComponentSpacer>
+          <Plasteel>30</Plasteel>
+          <Silver>2</Silver>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>40</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Reserve</key>
+        <label>Reserve tank</label>
+        <description>Carry 40 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Tank</icon>
+        <work>15500</work>
+        <gridCoordinate>(20, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Kestrel_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>115</Steel>
+          <ComponentIndustrial>6</ComponentIndustrial>
+          <ComponentSpacer>1</ComponentSpacer>
+          <Plasteel>10</Plasteel>
+          <Chemfuel>60</Chemfuel>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <statCategories>
+              <li>
+                <def>FuelCapacity</def>
+                <value>40</value>
+              </li>
+            </statCategories>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Drive</key>
+        <label>Coaxial gearbox</label>
+        <description>Increase flight speed by 1.4 on the world map. At full power, local flight speed rises by about 10%. Requires Helicopter refits research.</description>
+        <icon>LowSkies/Refits/Drive</icon>
+        <work>21500</work>
+        <gridCoordinate>(20, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_FieldRefits</li>
+        </researchPrerequisites>
+        <prerequisiteNodes>
+          <li>LS_Kestrel_Rails</li>
+        </prerequisiteNodes>
+        <ingredients>
+          <Steel>135</Steel>
+          <ComponentIndustrial>10</ComponentIndustrial>
+          <ComponentSpacer>3</ComponentSpacer>
+          <Plasteel>40</Plasteel>
+          <Gold>2</Gold>
+        </ingredients>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>FlightSpeed</def>
+                <value>1.4</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+    </nodes>
+  </Vehicles.UpgradeTreeDef>
+</Defs>

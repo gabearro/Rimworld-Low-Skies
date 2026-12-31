@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LS_AttackAirborne>Attack {0}: Stay airborne</LS_AttackAirborne>
+  <LS_StayAirborneInMap>Stay airborne over {0}</LS_StayAirborneInMap>
+  <LS_StayAirborneAtSite>Stay airborne over {0}.</LS_StayAirborneAtSite>
+  <LS_AirborneAtEdge>{0} is hovering at the map edge.</LS_AirborneAtEdge>
+  <LS_NoAirspace>{0} found no open airspace. Forming a caravan.</LS_NoAirspace>
+  <LS_DestinationGone>{0} cannot enter the destination. Forming a caravan.</LS_DestinationGone>
+</LanguageData>

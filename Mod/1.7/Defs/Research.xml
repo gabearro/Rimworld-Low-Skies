@@ -1,0 +1,131 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Defs>
+  <ResearchTabDef>
+    <defName>LS_Rotorcraft</defName>
+    <label>Low Skies</label>
+    <generalTitle>Low Skies</generalTitle>
+    <generalDescription>Develop rescue helicopters, heavy lifters and gunships. Refit individual aircraft on the ground.</generalDescription>
+  </ResearchTabDef>
+  <ResearchProjectDef>
+    <defName>LS_RotaryFlight</defName>
+    <label>Lantern rescue helicopter</label>
+    <description>Build the L-3 Lantern and the Rill light belt gun. A powered hoist brings casualties into the cabin without a landing.</description>
+    <tab>LS_Rotorcraft</tab>
+    <baseCost>1800</baseCost>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <researchViewX>0</researchViewX>
+    <researchViewY>1.5</researchViewY>
+    <prerequisites>
+      <li>Machining</li>
+      <li>MicroelectronicsBasics</li>
+      <li>BiofuelRefining</li>
+    </prerequisites>
+  </ResearchProjectDef>
+  <ResearchProjectDef>
+    <defName>LS_Amphibious</defName>
+    <label>Gannet amphibious helicopter</label>
+    <description>Build the G-8 Gannet and the Rasp heavy gun. Land on shallow water or recover colonists with a nine-cell hoist.</description>
+    <tab>LS_Rotorcraft</tab>
+    <baseCost>1400</baseCost>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <researchViewX>1</researchViewX>
+    <researchViewY>0</researchViewY>
+    <prerequisites>
+      <li>LS_RotaryFlight</li>
+    </prerequisites>
+  </ResearchProjectDef>
+  <ResearchProjectDef>
+    <defName>LS_Turboshaft</defName>
+    <label>Trestle heavy lift</label>
+    <description>Build the T-12 Trestle and detachable freight pods. A pod holds up to 1,500 kg and travels under the load frame.</description>
+    <tab>LS_Rotorcraft</tab>
+    <baseCost>2800</baseCost>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <researchViewX>1</researchViewX>
+    <researchViewY>1</researchViewY>
+    <prerequisites>
+      <li>LS_RotaryFlight</li>
+      <li>Fabrication</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+  </ResearchProjectDef>
+  <ResearchProjectDef>
+    <defName>LS_FieldRefits</defName>
+    <label>Helicopter refits</label>
+    <description>Use Customize on a parked helicopter. Fit cargo supports first, then add a reserve tank or specialist equipment. Rescue crews and lifters gain longer cables, the Shrike gains a stabilized sight and the Kestrel gains a faster gearbox. Each aircraft needs its own materials and labor.</description>
+    <tab>LS_Rotorcraft</tab>
+    <baseCost>1600</baseCost>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <researchViewX>1</researchViewX>
+    <researchViewY>2</researchViewY>
+    <prerequisites>
+      <li>LS_RotaryFlight</li>
+      <li>Fabrication</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+  </ResearchProjectDef>
+  <ResearchProjectDef>
+    <defName>LS_Assault</defName>
+    <label>Shrike assault helicopter</label>
+    <description>Build the S-14 Shrike and the Borer 20 mm cannon. Carry four door shooters behind an armored hull.</description>
+    <tab>LS_Rotorcraft</tab>
+    <baseCost>3000</baseCost>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <researchViewX>1</researchViewX>
+    <researchViewY>3</researchViewY>
+    <prerequisites>
+      <li>LS_RotaryFlight</li>
+      <li>Fabrication</li>
+      <li>GasOperation</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+  </ResearchProjectDef>
+  <ResearchProjectDef>
+    <defName>LS_Ordnance</defName>
+    <label>Aircraft rockets</label>
+    <description>Fabricate the Thistle rocket pod. Fit it to a Shrike or Kestrel and order each shot manually.</description>
+    <tab>LS_Rotorcraft</tab>
+    <baseCost>1600</baseCost>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <researchViewX>2</researchViewX>
+    <researchViewY>2.5</researchViewY>
+    <prerequisites>
+      <li>LS_Assault</li>
+      <li>Mortars</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+  </ResearchProjectDef>
+  <ResearchProjectDef>
+    <defName>LS_Coaxial</defName>
+    <label>Kestrel attack helicopter</label>
+    <description>Build the K-22 Kestrel. Twin coaxial rotors and a compact attack cabin leave room for two independent weapon mounts.</description>
+    <tab>LS_Rotorcraft</tab>
+    <baseCost>2800</baseCost>
+    <techLevel>Industrial</techLevel>
+    <requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+    <researchViewX>2</researchViewX>
+    <researchViewY>3.5</researchViewY>
+    <prerequisites>
+      <li>LS_Assault</li>
+      <li>PrecisionRifling</li>
+      <li>AdvancedFabrication</li>
+    </prerequisites>
+    <requiredResearchFacilities>
+      <li>MultiAnalyzer</li>
+    </requiredResearchFacilities>
+  </ResearchProjectDef>
+</Defs>

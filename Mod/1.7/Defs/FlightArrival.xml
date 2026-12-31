@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Only offered to the player alongside valid VF flight options. -->
+  <Vehicles.AerialVehicleArrivalModeDef>
+    <defName>LS_EnterAirborne</defName>
+    <workerClass>LowSkies.AirborneEntryWorker</workerClass>
+  </Vehicles.AerialVehicleArrivalModeDef>
+</Defs>

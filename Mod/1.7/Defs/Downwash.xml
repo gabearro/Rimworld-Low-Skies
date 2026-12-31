@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- All three move and expire in the engine's particle system. They draw
+       below pawns, vehicles and targeting overlays. No filth or weather jobs. -->
+  <FleckDef ParentName="FleckBase_Thrown" Name="LS_WashBase" Abstract="True">
+    <altitudeLayer>MoteLow</altitudeLayer>
+    <graphicData>
+      <renderInstanced>true</renderInstanced>
+    </graphicData>
+    <collide>true</collide>
+  </FleckDef>
+  <FleckDef ParentName="LS_WashBase">
+    <defName>LS_WashPuff</defName>
+    <graphicData><texPath>LowSkies/Effects/Puff</texPath></graphicData>
+    <fadeInTime>0.10</fadeInTime>
+    <solidTime>0.07</solidTime>
+    <fadeOutTime>1.10</fadeOutTime>
+    <growthRate>1.52</growthRate>
+    <speedPerTime>-3.8</speedPerTime>
+  </FleckDef>
+  <FleckDef ParentName="LS_WashBase">
+    <defName>LS_WashDebris</defName>
+    <graphicData><texPath>LowSkies/Effects/Debris</texPath></graphicData>
+    <fadeInTime>0.035</fadeInTime>
+    <solidTime>0.06</solidTime>
+    <fadeOutTime>0.46</fadeOutTime>
+    <growthRate>1.1</growthRate>
+    <speedPerTime>-6.7</speedPerTime>
+  </FleckDef>
+  <FleckDef ParentName="LS_WashBase">
+    <defName>LS_WashFoam</defName>
+    <graphicData><texPath>LowSkies/Effects/Foam</texPath></graphicData>
+    <fadeInTime>0.08</fadeInTime>
+    <solidTime>0.08</solidTime>
+    <fadeOutTime>0.72</fadeOutTime>
+    <growthRate>1.54</growthRate>
+    <speedPerTime>-2.9</speedPerTime>
+  </FleckDef>
+</Defs>

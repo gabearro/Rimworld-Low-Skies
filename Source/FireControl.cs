@@ -1,0 +1,370 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using RimWorld;
+using UnityEngine;
+using Vehicles;
+using Verse;
+using Verse.AI;
+using Verse.Sound;
+
+namespace LowSkies;
+
+public enum FireGroup { Mounts, Doors, Rockets }
+
+public sealed class Station : IExposable
+{
+    internal Thing fitted;
+    internal ThingDef cartridge;
+    internal int due, burst, shots, scanAt;
+    internal int lastShot=-100,obstructed;
+    internal Vector3 lastBearing;
+    internal int ShotAge=>Find.TickManager.TicksGame-lastShot;
+    internal bool aimed, reloading, manual;
+    internal LocalTargetInfo target=LocalTargetInfo.Invalid;
+    internal Pawn operatorPawn;
+    internal GunSpec gun;
+    internal Thing lastWeapon;
+    internal bool checkedWeapon;
+
+    public int Shots => shots;
+    public Thing Weapon => fitted;
+    public ThingDef Cartridge => cartridge;
+    public LocalTargetInfo Target => target;
+    public bool Manual => manual;
+    public bool Reloading => reloading;
+    public int Remaining => Math.Max(0,due-Find.TickManager.TicksGame);
+    public string Phase => obstructed>0?"Obstructed":reloading?"Reloading":burst>0?"Firing":aimed?(gun?.Rocket==true?"Lining up":"Aiming"):Remaining>0?"Cycling":target.IsValid?"Tracking":"Ready";
+    internal void Forget()
+    {
+        target=LocalTargetInfo.Invalid;
+        manual=aimed=false;
+        burst=obstructed=0;
+    }
+    internal void WaitForOpening(int now)
+    {
+        // Keep a trained gun on the same target during a brief interruption
+        // in an orbit. Never release a round while the sight line is blocked.
+        if(obstructed==0)obstructed=now;
+        if(now-obstructed>=48 || (!aimed && burst==0)){
+            if(!manual)Forget();
+            aimed=false;burst=0;
+        }
+        due=now+(obstructed==0?10:4);
+    }
+    internal void Order(LocalTargetInfo aim,bool directed)
+    {
+        if(target!=aim){Forget();target=aim;}
+        manual=directed;
+    }
+    internal void ChangeGear(Thing item,Pawn who)
+    {
+        if(checkedWeapon && lastWeapon==item && who==operatorPawn)return;
+        if(checkedWeapon){
+            Forget();
+            reloading=false;
+            if(lastWeapon!=item)cartridge=null;
+        }
+        lastWeapon=item;
+        operatorPawn=who;
+        gun=GunSpec.For(item);
+        checkedWeapon=true;
+    }
+    public void ExposeData()
+    {
+        Scribe_References.Look(ref fitted,"gun");
+        Scribe_Defs.Look(ref cartridge,"cartridge");
+        Scribe_TargetInfo.Look(ref target,"target",LocalTargetInfo.Invalid);
+        Scribe_Values.Look(ref manual,"manual");
+        Scribe_Values.Look(ref due,"due");
+        Scribe_Values.Look(ref burst,"burst");
+        Scribe_Values.Look(ref shots,"shots");
+        Scribe_Values.Look(ref obstructed,"lsObstructed");
+        Scribe_Values.Look(ref aimed,"aimed");
+        Scribe_Values.Look(ref reloading,"reloading");
+    }
+}
+
+public sealed partial class Helicopter
+{
+    private List<Station> stations;
+    private bool mountAuto, doorAuto;
+    public bool Automatic(FireGroup group) => group==FireGroup.Mounts?mountAuto:group==FireGroup.Doors && doorAuto;
+    public int MountCount => Spec.mounts;
+    public int StationCount => Spec.mounts+(GetHandler("doors")?.role.Slots ?? 0);
+    public bool IsDoor(int slot)=>slot>=MountCount;
+    public Station GunAt(int slot)
+    {
+        stations??=new List<Station>();
+        while(stations.Count<StationCount)stations.Add(new Station());
+        return stations[slot];
+    }
+    private void Synchronize(int i)
+    {
+        var s=GunAt(i);
+        bool door=IsDoor(i);
+        var seats=GetHandler(door?"doors":"gunner");
+        int number=door?i-MountCount:0;
+        var who=seats!=null && number<seats.thingOwner.Count?seats.thingOwner[number]:null;
+        if(!door && s.fitted!=null && (s.fitted.Destroyed || inventory==null || !inventory.innerContainer.Contains(s.fitted))){
+            s.fitted=null;s.cartridge=null;s.Forget();s.reloading=false;
+        }
+        s.ChangeGear(door?who?.equipment?.Primary:s.fitted,who);
+    }
+    public FiringContext Context(int i)
+    {
+        Synchronize(i);
+        var s=GunAt(i);
+        return new FiringContext(this,s.gun,s.operatorPawn,IsDoor(i),s.cartridge);
+    }
+    public FireGroup GroupAt(int i)=>IsDoor(i)?FireGroup.Doors:Context(i).Gun?.Rocket==true?FireGroup.Rockets:FireGroup.Mounts;
+    public bool HasGun(FireGroup group)
+    {
+        for(int i=0;i<StationCount;i++)if(GroupAt(i)==group && Context(i).Gun!=null)return true;
+        return false;
+    }
+    partial void SaveEquipment()
+    {
+        if(Scribe.mode==LoadSaveMode.Saving && stations!=null && inventory!=null)
+            for(int i=0;i<MountCount;i++)Synchronize(i);
+        Scribe_Collections.Look(ref stations,"lsStations",LookMode.Deep);
+        Scribe_Values.Look(ref mountAuto,"lsAutomaticMounts");
+        Scribe_Values.Look(ref doorAuto,"lsAutomaticDoors");
+    }
+    partial void ParkedTick()
+    {
+        if(!this.IsHashIntervalTick(60))return;
+        if(stations!=null)for(int i=0;i<MountCount;i++)Synchronize(i);
+    }
+    public string FitProblem(int slot,Thing item)
+    {
+        if(slot<0 || slot>=MountCount)return "No such mount.";
+        if(Airborne || !Spawned || CompVehicleLauncher.inFlight)return "Land before changing the loadout.";
+        if(item==null)return null;
+        if(!inventory.innerContainer.Contains(item))return "Load the weapon into cargo first.";
+        if(Ballistics.Unavailable)return "CE adapter missing. Check the load order.";
+        if(GunSpec.For(item)==null)return "Fit a conventional direct-fire gun or an aircraft weapon.";
+        if(item.GetStatValue(StatDefOf.Mass)>Spec.maxGunMass+.001f)return $"Mount limit {Spec.maxGunMass:0.#} kg.";
+        for(int i=0;i<MountCount;i++)if(slot!=i && GunAt(i).fitted==item)return $"Already fitted on mount {i+1}.";
+        return null;
+    }
+    public bool Fit(int slot,Thing item)
+    {
+        if(FitProblem(slot,item)!=null)return false;
+        var s=GunAt(slot);
+        s.fitted=item;
+        Synchronize(slot);
+        return true;
+    }
+    public bool ChooseAmmo(int slot,ThingDef def)
+    {
+        if(IsDoor(slot) || slot<0)return false;
+        var gun=Context(slot).Gun;
+        if(gun==null || (def!=null && !Ballistics.Current.Choices(gun).Contains(def)))return false;
+        GunAt(slot).cartridge=def;return true;
+    }
+    public bool CanShoot(int i)
+    {
+        var ctx=Context(i);
+        return ctx.Gun!=null && ctx.Shooter!=null && GetHandler(ctx.Door?"doors":"gunner").CanOperateRole(ctx.Shooter) &&
+               ctx.Shooter.Faction==Faction && !ctx.Shooter.WorkTagIsDisabled(WorkTags.Violent) &&
+               !ctx.Shooter.InMentalState && !ctx.Shooter.Downed && !ctx.Shooter.Dead;
+    }
+    public bool CombatReady => InFlightControl && !CableBusy && !forced && !CheckingFlight && Spawned && Faction==Faction.OfPlayer;
+    public bool TargetAllowed(LocalTargetInfo aim,bool manual)
+    {
+        if(!aim.IsValid || !Spawned || !aim.Cell.InBounds(Map) || aim.Cell.Fogged(Map))return false;
+        if(!aim.HasThing){
+            if(!manual)return false;
+            foreach(var occupant in aim.Cell.GetThingList(Map)){
+                if(occupant is Pawn p && (p.Faction!=null || p.RaceProps.Humanlike) && !p.HostileTo(this))return false;
+                if(occupant is Building b && b.Faction==Faction)return false;
+            }
+            return true;
+        }
+        var t=aim.Thing;
+        if(t==this || t.Destroyed || !t.Spawned || t.Map!=Map || t.Faction==Faction)return false;
+        if(t is Pawn pawn)return !pawn.Dead && !pawn.Downed && !pawn.IsPsychologicallyInvisible() && pawn.HostileTo(this);
+        return t is Building && (t.HostileTo(this) || (manual && t.Faction==null && t.def.useHitPoints));
+    }
+    private bool InSight(GunSpec gun,LocalTargetInfo aim)
+    {
+        int d2=Position.DistanceToSquared(aim.Cell);
+        if(d2<gun.Minimum*gun.Minimum || d2>gun.Range*gun.Range || aim.Cell.Roofed(Map) || Position.Roofed(Map) || Position.Fogged(Map))return false;
+        return GenSight.LineOfSight(Position,aim.Cell,Map,true);
+    }
+    private bool BlastClear(LocalTargetInfo aim,Feed feed)
+    {
+        if(!feed.Explosive)return true;
+        float safety=feed.BlastRadius+2f;
+        if(Position.InHorDistOf(aim.Cell,safety+Border))return false;
+        foreach(var c in GenRadial.RadialCellsAround(aim.Cell,safety,true)){
+            if(!c.InBounds(Map))continue;
+            var list=c.GetThingList(Map);
+            for(int i=0;i<list.Count;i++){
+                var t=list[i];
+                if(t==aim.Thing)continue;
+                if(t is Pawn p && (p.RaceProps.Humanlike || p.Faction!=null) && !p.HostileTo(this))return false;
+                if(t is Building b && b.Faction==Faction)return false;
+            }
+        }
+        return true;
+    }
+    public bool OrderFire(FireGroup group,LocalTargetInfo aim)
+    {
+        if(!CombatReady || !TargetAllowed(aim,true))return false;
+        bool assigned=false;
+        for(int i=0;i<StationCount;i++){
+            if(GroupAt(i)!=group || !CanShoot(i))continue;
+            var shot=Context(i);
+            if(!InSight(shot.Gun,aim))continue;
+            if(IsDoor(i) && !LoneRider && !aim.HasThing && !InDoorArc(i-MountCount,aim.Cell))continue;
+            var ammo=Ballistics.Current.Inspect(shot);
+            if(!(ammo.CanFire || ammo.CanLoad) || !BlastClear(aim,ammo))continue;
+            GunAt(i).Order(aim,true);assigned=true;
+        }
+        if(assigned && group==FireGroup.Doors){
+            if(!aim.HasThing && !LoneRider)
+                for(int i=MountCount;i<StationCount;i++)
+                    if(!InDoorArc(i-MountCount,aim.Cell))GunAt(i).Forget();
+            OpenDoors(aim);
+        }
+        return assigned;
+    }
+    public void SetAutomatic(FireGroup group,bool enabled)
+    {
+        if(group==FireGroup.Rockets)return;
+        if(group==FireGroup.Doors && enabled && !OpenDoors())return;
+        if(group==FireGroup.Mounts)mountAuto=enabled;else doorAuto=enabled;
+        for(int i=0;i<StationCount;i++)
+            if(GroupAt(i)==group && !GunAt(i).Manual)GunAt(i).Forget();
+    }
+    public void HoldFire()
+    {
+        CloseDoors();
+        mountAuto=doorAuto=false;
+        if(stations==null)return;
+        foreach(var s in stations){s.Forget();s.reloading=false;}
+    }
+    partial void CeaseFire()=>HoldFire();
+
+    private LocalTargetInfo Acquire(GunSpec gun,int slot)
+    {
+        Thing best=null;
+        int distance=int.MaxValue;
+        var candidates=Map.attackTargetsCache.GetPotentialTargetsFor(this);
+        for(int i=0;i<candidates.Count;i++){
+            var target=candidates[i];
+            var t=target.Thing;
+            if(t==null || !t.Spawned || t.Map!=Map)continue;
+            int d2=Position.DistanceToSquared(t.Position);
+            if(IsDoor(slot) && !InDoorArc(slot-MountCount,t.Position)){
+                if(!LoneRider)continue;
+                d2+=100000; // Prefer visible targets on this side before crossing.
+            }
+            if(d2>=distance || !TargetAllowed(t,false) || target.ThreatDisabled(this) || !InSight(gun,t))continue;
+            distance=d2;best=t;
+        }
+        return best!=null?new LocalTargetInfo(best):LocalTargetInfo.Invalid;
+    }
+
+    private void Cycle(int i,int now)
+    {
+        if(IsDoor(i) && (!DoorsOpen || !wantDoors || crossing>0))return;
+        var state=GunAt(i);
+        if(!state.target.IsValid && !mountAuto && !doorAuto && !state.reloading)return;
+        if(state.due>now)return;
+        var shot=Context(i);
+        var gun=shot.Gun;
+        if(gun==null || !CanShoot(i)){state.Forget();state.reloading=false;return;}
+        bool auto=Automatic(GroupAt(i));
+        if(state.reloading){
+            var reload=Ballistics.Current.Inspect(shot);
+            if(reload.CanLoad)Ballistics.Current.Reload(shot,reload);
+            state.reloading=false;
+        }
+        if(state.target.IsValid && !TargetAllowed(state.target,state.manual))state.Forget();
+        if(!state.target.IsValid){
+            if(!auto || now<state.scanAt)return;
+            state.scanAt=now+28+i;
+            var target=Acquire(gun,i);
+            if(!target.IsValid)return;
+            state.Order(target,false);
+        }
+        if(IsDoor(i) && !InDoorArc(i-MountCount,state.target.Cell)){
+            if(LoneRider)CrossCabin();
+            else if(!state.manual || !state.target.HasThing)state.Forget();
+            state.aimed=false;state.burst=0;state.due=now+8;
+            return;
+        }
+        if(!InSight(gun,state.target)){state.WaitForOpening(now);return;}
+        var ammo=Ballistics.Current.Inspect(shot);
+        if(ammo.CanLoad){
+            state.reloading=true;state.burst=0;state.aimed=false;
+            state.due=now+ammo.ReloadTicks;
+            return;
+        }
+        if(!ammo.CanFire || (!state.manual && ammo.Explosive)){
+            state.Forget();state.scanAt=now+90;return;
+        }
+        if(!state.aimed && state.burst==0){
+            state.obstructed=0;
+            state.aimed=true;
+            float aim=gun.Warmup*(InMotion?1.18f:1f)*Mathf.Lerp(1.14f,.8f,shot.Skill/20f);
+            state.due=now+Math.Max(5,Mathf.CeilToInt(aim*(shot.Door?1f:MountAimFactor)));
+            return;
+        }
+        // Check the blast area again at the actual release tick. No delayed
+        // launches when a friendly pawn wanders into an ordered strike.
+        if(!BlastClear(state.target,ammo)){state.Forget();Reject("Friendlies near the intended impact. Order cancelled.");return;}
+        var pose=FlightGun(i,true);
+        if(gun.Rocket && !RailAligned(pose,state.target)){
+            // Keep the prepared shot. A second pod needs its own bearing
+            // even when both were ordered onto the same map cell.
+            state.due=now+1;return;
+        }
+        var muzzle=LaunchPoint(pose);
+        var muzzleCell=muzzle.Yto0().ToIntVec3();
+        if(!muzzleCell.InBounds(Map) || muzzleCell.Fogged(Map) || muzzleCell.Roofed(Map) ||
+           !GenSight.LineOfSight(muzzleCell,state.target.Cell,Map,true)){
+            // A wing can skim a ridge even when the center has line of sight.
+            state.WaitForOpening(now);return;
+        }
+        state.obstructed=0;
+        if(state.aimed){state.aimed=false;state.burst=gun.Burst;}
+        if(!Ballistics.Current.Fire(shot,ammo,state.target,muzzle)){
+            state.Forget();state.due=now+20;return;
+        }
+        state.shots++;state.lastShot=now;
+        state.lastBearing=pose.Bearing;
+        if(shot.Shooter.skills!=null && state.target.Thing is Pawn)
+            shot.Shooter.skills.Learn(SkillDefOf.Shooting,Mathf.Min(12f,100f/gun.Burst));
+        gun.Sound?.PlayOneShot(new TargetInfo(Position,Map));
+        if(--state.burst>0)state.due=now+gun.Spacing;
+        else{
+            state.due=now+gun.Cooldown;
+            if(gun.Rocket || !state.target.HasThing || ammo.Explosive)state.Forget();
+        }
+    }
+    partial void TickEquipment()
+    {
+        if(!CombatReady || Ballistics.Unavailable || stations==null)return;
+        int now=Find.TickManager.TicksGame;
+        if(!mountAuto && !doorAuto){
+            bool active=false;
+            foreach(var s in stations){
+                if(s.target.IsValid || s.reloading){active=true;break;}
+            }
+            if(!active)return;
+        }
+        try{
+            for(int i=0;i<StationCount;i++)Cycle(i,now);
+        }catch(Exception ex){
+            // A foreign verb or a changed projectile API must not cause a
+            // tick-by-tick exception storm or disable the flight controls.
+            HoldFire();
+            Log.ErrorOnce("[Low Skies] Fire suspended for "+ThingID+". "+ex,Gen.HashCombineInt(thingIDNumber,287151));
+            Warn("Fire suspended. Check the weapon and the game log.");
+        }
+    }
+}

@@ -1,0 +1,504 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Defs>
+  <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
+    <defName>LS_Lantern</defName>
+    <label>L-3 Lantern</label>
+    <description>A clinic on the far side of the hills is no use to someone bleeding out in a clearing. The Lantern's enclosed tail fan and short skids let its crew set down beside a field hospital. A powered hoist brings casualties into the cabin while the pilot holds a hover.\n\n7 seats including 1 pilot, 1 gunner and 1 door shooter. Includes 2 rescue litters.\n1 mount up to 8 kg each. Uses chemfuel.</description>
+    <thingClass>LowSkies.Helicopter</thingClass>
+    <buildDef>LS_Lantern_Build</buildDef>
+    <nameable>true</nameable>
+    <seeThroughFog>true</seeThroughFog>
+    <hasCustomRectForSelector>true</hasCustomRectForSelector>
+    <size>(3, 5)</size>
+    <techLevel>Industrial</techLevel>
+    <type>Air</type>
+    <vehicleCategory>Transport</vehicleCategory>
+    <fillPercent>0.75</fillPercent>
+    <canCaravan LockSetting="True">false</canCaravan>
+    <graphicData>
+      <texPath>LowSkies/Hulls/Lantern/Lantern</texPath>
+      <graphicClass>Vehicles.Graphic_Vehicle</graphicClass>
+      <drawSize>(3.5235, 5.8725)</drawSize>
+      <drawRotated>true</drawRotated>
+      <shaderType>CutoutComplexPattern</shaderType>
+      <color>(75, 75, 75)</color>
+      <colorTwo>(145, 145, 145)</colorTwo>
+      <colorThree>(60, 60, 60)</colorThree>
+    </graphicData>
+    <statBases>
+      <ArmorRating_Blunt>0.28</ArmorRating_Blunt>
+      <ArmorRating_Sharp>0.43</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.96</ArmorRating_Heat>
+      <MarketValue>5100</MarketValue>
+      <Flammability>0.48</Flammability>
+    </statBases>
+    <vehicleStats>
+      <Mass>610</Mass>
+      <CargoCapacity>225</CargoCapacity>
+      <RepairRate>1</RepairRate>
+      <FlightSpeed>12.5</FlightSpeed>
+      <MoveSpeed LockSetting="True">0</MoveSpeed>
+    </vehicleStats>
+    <race>
+      <baseBodySize>2.25</baseBodySize>
+    </race>
+    <soundSustainersOnEvent>
+      <li>
+        <start>AerialVehicleLaunch</start>
+        <stop>AerialVehicleLeftMap</stop>
+        <value>LS_RotorLight</value>
+      </li>
+      <li>
+        <start>AerialVehicleLanding</start>
+        <stop>Spawned</stop>
+        <value>LS_RotorLight</value>
+      </li>
+      <li>
+        <start>AerialVehicleCrashLanding</start>
+        <stop>Spawned</stop>
+        <value>LS_RotorLight</value>
+      </li>
+    </soundSustainersOnEvent>
+    <drawProperties>
+      <graphicOverlays>
+        <li>
+          <identifier>LS_MainRotor0</identifier>
+          <rotation>0</rotation>
+          <graphicData>
+            <texPath>LowSkies/Rotors/LanternRotor</texPath>
+            <graphicClass>Vehicles.Graphic_Propeller</graphicClass>
+            <drawSize>(5.06, 5.06)</drawSize>
+            <shaderType>Cutout</shaderType>
+            <layer>7</layer>
+            <drawOffsetNorth>(0, 0, 1.1613)</drawOffsetNorth>
+            <drawOffsetSouth>(0, 0, -0.1213)</drawOffsetSouth>
+            <drawOffsetEast>(0.6357, 0, 0.5256)</drawOffsetEast>
+            <drawOffsetWest>(-0.6357, 0, 0.5256)</drawOffsetWest>
+          </graphicData>
+        </li>
+      </graphicOverlays>
+    </drawProperties>
+    <properties>
+      <diagonalRotation>false</diagonalRotation>
+      <visibilityWeight>2.5</visibilityWeight>
+      <customTerrainCosts DisallowTerrainWithTag="Water" />
+      <roles>
+        <li>
+          <key>pilot</key>
+          <label>pilot</label>
+          <slots>1</slots>
+          <slotsToOperate>1</slotsToOperate>
+          <handlingTypes>
+            <li>Movement</li>
+          </handlingTypes>
+          <hitbox>
+            <cells>
+              <li>(0, 2)</li>
+              <li>(0, 1)</li>
+            </cells>
+          </hitbox>
+        </li>
+        <li>
+          <key>gunner</key>
+          <label>mount gunner</label>
+          <slots>1</slots>
+          <slotsToOperate>0</slotsToOperate>
+          <handlingTypes>
+            <li>Turret</li>
+          </handlingTypes>
+          <turretIds>
+            <li>LS_gunner</li>
+          </turretIds>
+          <hitbox>
+            <cells>
+              <li>(1, 1)</li>
+              <li>(-1, 1)</li>
+            </cells>
+          </hitbox>
+        </li>
+        <li>
+          <key>doors</key>
+          <label>door shooter</label>
+          <slots>1</slots>
+          <slotsToOperate>0</slotsToOperate>
+          <handlingTypes>
+            <li>Turret</li>
+          </handlingTypes>
+          <turretIds>
+            <li>LS_doors</li>
+          </turretIds>
+          <exposed>false</exposed>
+          <chanceToHit>0.14</chanceToHit>
+          <comfort>0.25</comfort>
+          <hitbox>
+            <cells>
+              <li>(-1, 1)</li>
+              <li>(1, 1)</li>
+              <li>(-1, 0)</li>
+              <li>(1, 0)</li>
+            </cells>
+          </hitbox>
+        </li>
+        <li>
+          <key>passenger</key>
+          <label>cabin passenger</label>
+          <slots>2</slots>
+          <slotsToOperate>0</slotsToOperate>
+          <hitbox>
+            <cells>
+              <li>(0, 0)</li>
+              <li>(0, 1)</li>
+              <li>(1, 0)</li>
+              <li>(-1, 0)</li>
+            </cells>
+          </hitbox>
+        </li>
+        <li>
+          <key>rescue</key>
+          <label>rescue litter</label>
+          <slots>2</slots>
+          <slotsToOperate>0</slotsToOperate>
+          <comfort>0.95</comfort>
+          <hitbox>
+            <cells>
+              <li>(-1, -1)</li>
+              <li>(0, -1)</li>
+              <li>(1, -1)</li>
+            </cells>
+          </hitbox>
+        </li>
+      </roles>
+    </properties>
+    <components>
+      <li>
+        <key>Cockpit</key>
+        <label>cockpit glass</label>
+        <depth>External</depth>
+        <health>104</health>
+        <hitbox>
+          <cells>
+            <li>(-1, 2)</li>
+            <li>(0, 2)</li>
+            <li>(1, 2)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>Power</key>
+        <label>turboshaft</label>
+        <depth>Internal</depth>
+        <health>133</health>
+        <hitbox>
+          <cells>
+            <li>(0, 0)</li>
+            <li>(0, 1)</li>
+            <li>(0, -1)</li>
+          </cells>
+        </hitbox>
+        <categories>
+          <li>FlightSpeed</li>
+          <li>FlightControl</li>
+        </categories>
+        <priorityStatEfficiency>true</priorityStatEfficiency>
+      </li>
+      <li>
+        <key>Mast</key>
+        <label>rotor head</label>
+        <depth>External</depth>
+        <health>122</health>
+        <hitbox>
+          <cells>
+            <li>(0, 0)</li>
+            <li>(0, 1)</li>
+          </cells>
+        </hitbox>
+        <categories>
+          <li>FlightSpeed</li>
+          <li>FlightControl</li>
+        </categories>
+        <priorityStatEfficiency>true</priorityStatEfficiency>
+      </li>
+      <li>
+        <key>Tank</key>
+        <label>fuel cell</label>
+        <depth>Internal</depth>
+        <health>89</health>
+        <hitbox>
+          <cells>
+            <li>(-1, 0)</li>
+            <li>(1, 0)</li>
+            <li>(0, -1)</li>
+          </cells>
+        </hitbox>
+        <reactors>
+          <li Class="Vehicles.Reactor_FuelLeak" />
+        </reactors>
+      </li>
+      <li>
+        <key>Controls</key>
+        <label>flight controls</label>
+        <depth>Internal</depth>
+        <health>83</health>
+        <hitbox>
+          <cells>
+            <li>(0, 2)</li>
+            <li>(0, 1)</li>
+          </cells>
+        </hitbox>
+        <categories>
+          <li>FlightSpeed</li>
+          <li>FlightControl</li>
+        </categories>
+        <priorityStatEfficiency>true</priorityStatEfficiency>
+      </li>
+      <li>
+        <key>Tail</key>
+        <label>tail boom</label>
+        <depth>External</depth>
+        <health>115</health>
+        <hitbox>
+          <cells>
+            <li>(-1, -2)</li>
+            <li>(0, -2)</li>
+            <li>(1, -2)</li>
+            <li>(-1, -1)</li>
+            <li>(0, -1)</li>
+            <li>(1, -1)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>Cabin</key>
+        <label>cabin frame</label>
+        <depth>External</depth>
+        <health>185</health>
+        <hitbox>
+          <cells>
+            <li>(-1, 0)</li>
+            <li>(-1, 1)</li>
+            <li>(0, 0)</li>
+            <li>(0, 1)</li>
+            <li>(1, 0)</li>
+            <li>(1, 1)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>Port</key>
+        <label>port landing gear</label>
+        <depth>External</depth>
+        <health>72</health>
+        <hitbox>
+          <cells>
+            <li>(-1, -1)</li>
+            <li>(-1, 0)</li>
+            <li>(-1, 1)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>Starboard</key>
+        <label>starboard landing gear</label>
+        <depth>External</depth>
+        <health>72</health>
+        <hitbox>
+          <cells>
+            <li>(1, -1)</li>
+            <li>(1, 0)</li>
+            <li>(1, 1)</li>
+          </cells>
+        </hitbox>
+      </li>
+    </components>
+    <comps>
+      <li Class="Vehicles.CompProperties_FueledTravel">
+        <fuelType>Chemfuel</fuelType>
+        <leakDef>Filth_Fuel</leakDef>
+        <fuelConsumptionRate>26</fuelConsumptionRate>
+        <fuelCapacity>140</fuelCapacity>
+      </li>
+      <li Class="Vehicles.CompProperties_VehicleLauncher">
+        <fuelConsumptionWorldMultiplier>7</fuelConsumptionWorldMultiplier>
+        <controlInFlight>true</controlInFlight>
+        <canRoofPunch>false</canRoofPunch>
+        <launchProtocol Class="Vehicles.PropellerTakeoff">
+          <launchProperties Class="Vehicles.PropellerProtocolProperties">
+            <maxTicks>230</maxTicks>
+            <maxTicksVertical>130</maxTicksVertical>
+            <maxTicksPropeller>140</maxTicksPropeller>
+            <forcedRotation>East</forcedRotation>
+            <lockShadowZ>true</lockShadowZ>
+            <angularVelocityPropeller Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 0)</li>
+                <li>(0.35, 6)</li>
+                <li>(1, 17)</li>
+              </points>
+            </angularVelocityPropeller>
+            <xPositionCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 0)</li>
+                <li>(0.31, 2)</li>
+                <li>(0.62, 62)</li>
+                <li>(1, 154)</li>
+              </points>
+            </xPositionCurve>
+            <zPositionCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 0)</li>
+                <li>(0.4, 4)</li>
+                <li>(1, 12)</li>
+              </points>
+            </zPositionCurve>
+            <zPositionVerticalCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 0)</li>
+                <li>(0.4, 0.6)</li>
+                <li>(1, 5)</li>
+              </points>
+            </zPositionVerticalCurve>
+            <rotationCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 0)</li>
+                <li>(0.23, 5)</li>
+                <li>(1, 2)</li>
+              </points>
+            </rotationCurve>
+            <shadowAlphaVerticalCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 0.65)</li>
+                <li>(1, 0.2)</li>
+              </points>
+            </shadowAlphaVerticalCurve>
+          </launchProperties>
+          <landingProperties Class="Vehicles.PropellerProtocolProperties">
+            <maxTicks>230</maxTicks>
+            <maxTicksVertical>130</maxTicksVertical>
+            <maxTicksPropeller>140</maxTicksPropeller>
+            <forcedRotation>East</forcedRotation>
+            <lockShadowZ>true</lockShadowZ>
+            <angularVelocityPropeller Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 17)</li>
+                <li>(0.65, 4)</li>
+                <li>(1, 0)</li>
+              </points>
+            </angularVelocityPropeller>
+            <xPositionCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, -154)</li>
+                <li>(0.44, -54)</li>
+                <li>(0.72, -1)</li>
+                <li>(1, 0)</li>
+              </points>
+            </xPositionCurve>
+            <zPositionCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 12)</li>
+                <li>(0.6, 6)</li>
+                <li>(1, 0)</li>
+              </points>
+            </zPositionCurve>
+            <zPositionVerticalCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 5)</li>
+                <li>(0.75, 0.2)</li>
+                <li>(1, 0)</li>
+              </points>
+            </zPositionVerticalCurve>
+            <rotationCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 3)</li>
+                <li>(0.64, -5)</li>
+                <li>(1, 0)</li>
+              </points>
+            </rotationCurve>
+            <shadowAlphaVerticalCurve Class="SmashTools.BezierCurve">
+              <points>
+                <li>(0, 0.2)</li>
+                <li>(1, 0.65)</li>
+              </points>
+            </shadowAlphaVerticalCurve>
+          </landingProperties>
+        </launchProtocol>
+      </li>
+      <li Class="Vehicles.CompProperties_UpgradeTree">
+        <def>LS_Lantern_Upgrades</def>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="LowSkies.Airframe">
+        <rotorSound>LS_RotorLight</rotorSound>
+        <mounts>1</mounts>
+        <rescueRadius>6</rescueRadius>
+        <amphibious>false</amphibious>
+        <freightHook>false</freightHook>
+        <maxGunMass>8</maxGunMass>
+        <mapSpeed>7.6</mapSpeed>
+        <fuelPerSecond>0.44</fuelPerSecond>
+        <shadow>Lantern</shadow>
+        <discRadius>2.53</discRadius>
+        <mastAhead>0.6357</mastAhead>
+        <dryMass>610</dryMass>
+        <swirl>0.18</swirl>
+        <doorSpan>1.26</doorSpan>
+        <mount>
+          <li>(0, 2.4936)</li>
+          <li>(2.4299, -0.5995)</li>
+          <li>(0, -2.7818)</li>
+          <li>(-2.4299, -0.5995)</li>
+        </mount>
+        <hook>
+          <li>(0.6216, 1.4)</li>
+          <li>(1.3563, -0.5779)</li>
+          <li>(-0.6216, -1.3235)</li>
+          <li>(-1.3563, 0.6654)</li>
+        </hook>
+        <doorRight>
+          <li>(0.6216, 0.6201)</li>
+          <li>(0.664, -0.6654)</li>
+          <li>(-0.6216, -0.7188)</li>
+          <li>(-0.664, 0.5779)</li>
+        </doorRight>
+        <doorLeft>
+          <li>(-0.6216, 0.6201)</li>
+          <li>(0.664, 0.5779)</li>
+          <li>(0.6216, -0.7188)</li>
+          <li>(-0.664, -0.6654)</li>
+        </doorLeft>
+      </li>
+    </modExtensions>
+  </Vehicles.VehicleDef>
+  <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
+    <defName>LS_Lantern_Build</defName>
+    <label>L-3 Lantern</label>
+    <description>A clinic on the far side of the hills is no use to someone bleeding out in a clearing. The Lantern's enclosed tail fan and short skids let its crew set down beside a field hospital. A powered hoist brings casualties into the cabin while the pilot holds a hover.\n\n7 seats including 1 pilot, 1 gunner and 1 door shooter. Includes 2 rescue litters.\n1 mount up to 8 kg each. Uses chemfuel.</description>
+    <thingToSpawn>LS_Lantern</thingToSpawn>
+    <size>(3, 5)</size>
+    <techLevel>Industrial</techLevel>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <graphicData>
+      <texPath>LowSkies/Hulls/Lantern/Lantern</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3.5235, 5.8725)</drawSize>
+      <drawRotated>false</drawRotated>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>370</MaxHitPoints>
+      <WorkToBuild>76000</WorkToBuild>
+      <Flammability>0.1</Flammability>
+    </statBases>
+    <constructionSkillPrerequisite>7</constructionSkillPrerequisite>
+    <researchPrerequisites>
+      <li>LS_RotaryFlight</li>
+    </researchPrerequisites>
+    <costList>
+      <Steel>1000</Steel>
+      <ComponentIndustrial>44</ComponentIndustrial>
+      <ComponentSpacer>2</ComponentSpacer>
+      <Plasteel>20</Plasteel>
+      <Silver>12</Silver>
+      <Gold>2</Gold>
+    </costList>
+  </Vehicles.VehicleBuildDef>
+</Defs>

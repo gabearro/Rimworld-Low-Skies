@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputPath>Mod/Compatibility/CE/Assemblies/</OutputPath><AssemblyName>LowSkies.CE</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Source/CE/*.cs" />
+    <ProjectReference Include="LowSkies.csproj" Private="false"/>
+    <Reference Include="$(CEPath)"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

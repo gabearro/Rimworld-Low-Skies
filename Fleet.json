@@ -1,0 +1,47 @@
+[
+  {
+    "name":"Lantern","code":"L-3","role":"Medical evacuation","line":"A quiet rescue ship with a ducted fan and a pair of suspended litters.",
+    "flavor":"A clinic on the far side of the hills is no use to someone bleeding out in a clearing. The Lantern's enclosed tail fan and short skids let its crew set down beside a field hospital. A powered hoist brings casualties into the cabin while the pilot holds a hover.",
+    "art":[3.6,6],"foot":[3,5],"visible":5.5,"rotor":5.06,"blades":4,
+    "doors":1,"cabin":2,"litter":2,"mounts":1,"massLimit":8,"winch":6,"water":false,
+    "cargo":225,"mass":610,"speed":12.5,"tactical":7.6,"fuel":140,"burn":0.44,"cruise":26,"armor":[0.43,0.28,3.8,6],"health":185,"price":5100,
+    "project":"LS_RotaryFlight","construction":7,"cost":[550,18,2,20],"work":30000,
+    "parts":{"EngineBlock":2,"CarAlternator":4,"CarExhaust":4,"CarSuspension":4,"CarBattery":2,"CarWiring":2}
+  },
+  {
+    "name":"Gannet","code":"G-8","role":"Amphibious rescue","line":"A boat hull and outboard floats let it settle on shallow water.",
+    "flavor":"Designed for floodplains where landing pads rarely last the season. Twin flotation tanks keep the belly hatch clear of the water, and the long hoist can reach people stranded on the wrong side of a river. The broad cabin doubles as a ferry.",
+    "art":[5.1429,9],"foot":[3,7],"visible":8.69,"rotor":7.65,"blades":5,
+    "doors":2,"cabin":5,"litter":1,"mounts":1,"massLimit":13,"winch":9,"water":true,
+    "cargo":420,"mass":1120,"speed":10.2,"tactical":6.1,"fuel":210,"burn":0.59,"cruise":31,"armor":[0.52,0.34,5.1,8],"health":238,"price":7800,
+    "project":"LS_Amphibious","construction":8,"cost":[660,20,4,45],"work":35000,
+    "parts":{"EngineBlock":4,"CarAlternator":6,"CarExhaust":6,"CarSuspension":6,"CarBattery":2,"CarFuelTank":2,"CarWiring":3}
+  },
+  {
+    "name":"Trestle","code":"T-12","role":"Heavy lift","line":"A load frame carries an underslung freight pod between the legs.",
+    "flavor":"The crew sits in a small cab high above the load. A deep truss carries the weight of an entire mining camp between two widely spaced landing legs. Its slow approach gives raiders plenty of time to take aim. Bring an escort.",
+    "art":[6,12],"foot":[3,9],"visible":11.28,"rotor":9.75,"blades":6,
+    "doors":1,"cabin":2,"litter":0,"mounts":1,"massLimit":13,"winch":0,"water":false,
+    "cargo":1650,"mass":2200,"speed":8.4,"tactical":4.2,"fuel":300,"burn":0.93,"cruise":44,"armor":[0.56,0.38,5.7,9.5],"health":290,"price":11800,
+    "project":"LS_Turboshaft","construction":9,"cost":[800,28,8,80],"work":48000,
+    "parts":{"EngineBlock":6,"CarAlternator":8,"CarExhaust":8,"CarSuspension":8,"CarBattery":4,"CarFuelTank":2,"CarWiring":4}
+  },
+  {
+    "name":"Shrike","code":"S-14","role":"Armored assault","line":"A stepped cockpit, short armor wings and four open firing seats.",
+    "flavor":"This assault ship was built around the troop compartment. A pair of armored engine shoulders keeps the cabin narrow enough to fight through both doors. Four rifle stations give a small squad time to clear a landing zone before anyone sets foot outside.",
+    "art":[6.4286,9],"foot":[3,7],"visible":8.65,"rotor":7.85,"blades":5,
+    "doors":4,"cabin":3,"litter":0,"mounts":1,"massLimit":32,"winch":0,"water":false,
+    "cargo":350,"mass":1490,"speed":11.2,"tactical":6.4,"fuel":240,"burn":0.78,"cruise":38,"armor":[0.94,0.53,11,17],"health":360,"price":13000,
+    "project":"LS_Assault","construction":10,"cost":[700,28,10,150],"work":47000,
+    "parts":{"EngineBlock":4,"CarAlternator":6,"CarExhaust":6,"CarSuspension":8,"CarBattery":4,"CarFuelTank":2,"CarWiring":4}
+  },
+  {
+    "name":"Kestrel","code":"K-22","role":"Attack helicopter","line":"Counter-rotating rotors, a forked tail and two linked gun cradles.",
+    "flavor":"Without a tail rotor the Kestrel can swing its short, forked boom over a treeline. A gunner controls a pair of linked hardpoints while a spotter covers the flanks. Every spare kilogram went into the drive and fire controls. There is little room left for cargo.",
+    "art":[5.7143,8],"foot":[3,7],"visible":7.6,"rotor":6.73,"blades":3,
+    "doors":1,"cabin":0,"litter":0,"mounts":2,"massLimit":32,"winch":0,"water":false,
+    "cargo":200,"mass":1240,"speed":14.1,"tactical":8.8,"fuel":200,"burn":0.81,"cruise":38,"armor":[0.81,0.48,9,14],"health":285,"price":14500,
+    "project":"LS_Coaxial","construction":11,"cost":[600,22,14,160],"work":54000,
+    "parts":{"EngineBlock":4,"CarAlternator":8,"CarExhaust":4,"CarSuspension":4,"CarBattery":4,"CarWiring":6,"CarTransmission":2}
+  }
+]

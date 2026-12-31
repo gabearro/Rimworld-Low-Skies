@@ -1,0 +1,29 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)Local.props" Condition="Exists('$(MSBuildThisFileDirectory)Local.props')" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <NuGetAudit>false</NuGetAudit>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <SteamAppsPath Condition="'$(SteamAppsPath)'==''">$(STEAM)</SteamAppsPath>
+    <SteamAppsPath Condition="'$(SteamAppsPath)'==''">$(HOME)/Library/Application Support/Steam/steamapps</SteamAppsPath>
+    <GameManagedPath Condition="'$(GameManagedPath)'==''">$(SteamAppsPath)/common/RimWorld/RimWorld.app/Contents/MacOS</GameManagedPath>
+    <WorkshopPath Condition="'$(WorkshopPath)'==''">$(SteamAppsPath)/workshop/content/294100</WorkshopPath>
+    <VehiclesPath Condition="'$(VehiclesPath)'==''">$(WorkshopPath)/3014915404/1.7/Assemblies</VehiclesPath>
+    <HarmonyPath Condition="'$(HarmonyPath)'==''">$(WorkshopPath)/2009463077/1.7/Assemblies/0Harmony.dll</HarmonyPath>
+    <CEPath Condition="'$(CEPath)'==''">$(WorkshopPath)/2890901044/Assemblies/CombatExtended.dll</CEPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(GameManagedPath)/Assembly-CSharp.dll;$(GameManagedPath)/UnityStubs.dll;$(GameManagedPath)/Waylith.dll;$(GameManagedPath)/Brutal.Core.Maths.dll;$(GameManagedPath)/Waylith.UnityCompat.dll;$(HarmonyPath);$(VehiclesPath)/Vehicles.dll;$(VehiclesPath)/SmashTools.dll;$(VehiclesPath)/SmashTools.PathFinder.dll;$(VehiclesPath)/CoreLib.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckPaths" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameManagedPath)/Assembly-CSharp.dll') OR !Exists('$(VehiclesPath)/Vehicles.dll') OR !Exists('$(HarmonyPath)')" Text="Check the RimWorld 1.7, Vehicle Framework and Harmony paths in Local.props or SteamAppsPath. See README.md." />
+  </Target>
+</Project>

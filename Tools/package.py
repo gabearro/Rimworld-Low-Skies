@@ -1,0 +1,115 @@
+"""Create a reproducible drop-in archive or a self-contained source kit."""
+import argparse
+import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import zipfile
+from workshop import verify
+
+base=Path(__file__).resolve().parents[1]
+mod=base/'Mod'
+mods={'.dll','.png','.xml','.wav'}
+source={'.cs','.csproj','.props','.py','.cjs','.mjs','.json','.html','.css','.js','.svg','.md','.png','.xml','.wav'}
+skip={'obj','bin','__pycache__','node_modules','.git','dist'}
+def check_cabins():
+    """Catch missing regenerated definitions and case-sensitive art paths."""
+    fleet=json.loads((base/'Fleet.json').read_text())
+    geometry=json.loads((base/'Art/Geometry.json').read_text())
+    for craft in fleet:
+        name=craft['name']
+        tree=ET.parse(mod/'1.7/Defs/VehicleDefs'/(name+'.xml'))
+        ext=tree.find(".//modExtensions/li[@Class='LowSkies.Airframe']")
+        assert ext is not None and float(ext.findtext('doorSpan','0'))>0, name+' has no door span'
+        assert tree.findtext('.//hasCustomRectForSelector')=='true', name+' airborne selection'
+        assert ext.findtext('shadow')==name, name+' wrong projection'
+        masks=['Low','High','Blades']
+        if name=='Trestle':masks+=['LoadedLow','LoadedHigh']
+        for mask in masks:
+            assert (mod/'Textures/LowSkies/Shadows'/(name+mask+'.png')).is_file(), (name,mask)
+        anchors=['doorRight','doorLeft','mount']
+        if craft['winch'] or name=='Trestle':anchors.append('hook')
+        if name=='Trestle':
+            anchors.append('podCenter')
+            assert abs(float(ext.findtext('craneUnit','0'))-geometry[name]['craneUnit'])<.00001
+            freight=geometry[name]['freight']
+            unit=geometry[name]['craneUnit']
+            eyes=[float(v) for v in ext.findtext('eyeSpacing').strip('()').split(',')]
+            assert abs(eyes[0]-unit*freight['eyeY'])<.00001 and abs(eyes[1]-unit*freight['eyeX'])<.00001
+            span=[float(v) for v in ext.findtext('podSpan').strip('()').split(',')]
+            assert all(abs(a-unit*b)<.00001 for a,b in zip(span,freight['span'])), 'Physical sling clearance'
+            pods=ET.parse(mod/'1.7/Defs/Pod.xml')
+            size=[float(v) for v in pods.findtext('.//graphicData/drawSize').strip('()').split(',')]
+            assert size==freight['canvas'], 'Pod texture canvas no longer matches the world sprite'
+            assert pods.findtext("./ThingDef[defName='LS_TrestleContainer']/size")=='(3,4)'
+            assert pods.findtext("./ThingDef[defName='LS_FreightPod']/size")=='(2,3)'
+            assert pods.findtext("./ThingDef[defName='LS_FreightPod']/canGenerateDefaultDesignator")=='false'
+        if craft['mounts']==2:anchors.append('mount2')
+        if name=='Shrike':anchors.append('podRail')
+        for side in anchors:
+            coords=ext.findall(side+'/li')
+            assert len(coords)==4, name+' needs four '+side+' anchors'
+            for facing,coord in zip(('north','east','south','west'),coords):
+                vals=list(map(float,coord.text.strip('()').split(',')))
+                pos=geometry[name]['views'][facing][side]
+                assert len(vals)==2 and max(abs(x-y) for x,y in zip(vals,pos))<0.0002, (name,facing,side)
+        role=tree.find(".//li[key='doors']")
+        assert role is not None and int(role.findtext('slots'))==craft['doors'], name+' seat count'
+        assert role.findtext('exposed')=='false', name+' must start closed'
+    textures=mod/'Textures/LowSkies'
+    for name in ['SlingSeat','Harness','Spreader','Litter','LitterBelts','Roller','Block','Shadow']:
+        assert (textures/'Rig'/(name+'.png')).is_file(), name
+    for view in ['north','east','south','west']:
+        for state in ['Pod','Sling']:
+            assert (textures/'Cargo'/(state+'_'+view+'.png')).is_file(), (state,view)
+    for family in ['Single','Double']:
+        for layer in ['Bay','Slide','Sill']:
+            assert (textures/'Cabin'/(family+layer+'.png')).is_file(), (family,layer)
+    for path in ['Cabin/RescueBay.png','UI/Open.png','UI/Seal.png','UI/Hoist.png','UI/Lower.png','UI/Winch.png',
+                 'Equipment/Flash.png','Equipment/Socket.png','Equipment/Salvo.png','Equipment/Exhaust.png']:
+        assert (textures/path).is_file(), path
+
+def build(target,editable):
+    check_cabins()
+    verify()
+    folder='LowSkies-Source' if editable else 'LowSkies'
+    root=base if editable else mod
+    include=source if editable else mods
+    archive=target/('Low-Skies-Source.zip' if editable else 'Low-Skies.zip')
+    entries=[]
+    for f in root.rglob('*'):
+        if f.is_symlink() or not f.is_file() or f.name=='Local.props' or f.suffix not in include:
+            continue
+        rel=f.relative_to(root)
+        if any(s in skip or s.startswith('.') for s in rel.parts):continue
+        if editable:
+            if len(rel.parts)>1 and rel.parts[0] not in {'Art','Tools','Mod','Source','Tests'}:continue
+            if len(rel.parts)==1 and f.name not in {'Directory.Build.props','LowSkies.csproj','LowSkies.CE.csproj','Fleet.json','README.md','TESTS.md','Research-and-costs.md'}:continue
+            if rel.parts[0]=='Art' and 'Print' in rel.parts:continue
+        elif rel.parts[0] not in {'LoadFolders.xml','About','1.7','Compatibility','Sounds','Textures'}:continue
+        if f.suffix=='.xml':ET.parse(f)
+        entries.append((folder+'/'+rel.as_posix(),f))
+    names={n.casefold() for n,_ in entries}
+    assert len(entries)==len(names),'Case-insensitive path collision'
+    if not editable:
+        dlls=set(str(f.relative_to(mod)) for _,f in entries if f.suffix=='.dll')
+        assert {p.replace('\\','/') for p in dlls}=={'1.7/Assemblies/LowSkies.dll','Compatibility/CE/Assemblies/LowSkies.CE.dll'}
+        assert 'lowskies/about/about.xml' in names and 'lowskies/loadfolders.xml' in names
+    with zipfile.ZipFile(archive,'w') as z:
+        for name,f in sorted(entries):
+            zi=zipfile.ZipInfo(name,(2026,12,31,0,0,0))
+            zi.create_system=3
+            zi.external_attr=0o100644<<16
+            z.writestr(zi,f.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+    with zipfile.ZipFile(archive) as z:
+        assert z.testzip() is None
+        assert all(not n.startswith('/') and '..' not in n.split('/') for n in z.namelist())
+    print(archive.name,len(entries),'files,',archive.stat().st_size,'bytes')
+
+if __name__=='__main__':
+    args=argparse.ArgumentParser()
+    args.add_argument('--out',type=Path,default=base/'dist')
+    args.add_argument('--kind',choices=['mod','source','both'],default='both')
+    opt=args.parse_args()
+    opt.out.mkdir(exist_ok=True,parents=True)
+    if opt.kind!='source':build(opt.out,False)
+    if opt.kind!='mod':build(opt.out,True)

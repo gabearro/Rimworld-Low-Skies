@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputPath>Mod/1.7/Assemblies/</OutputPath><AssemblyName>LowSkies</AssemblyName></PropertyGroup>
+  <ItemGroup><Compile Include="Source/*.cs" /></ItemGroup>
+</Project>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Low Skies · Hangar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b303a">
+<meta name="description" content="Inspect, paint and rotate the five original Low Skies helicopters. Includes a quick guide to landing, weapons and cargo.">
+<link rel="icon" href="$FAVICON$">
+<style>$CSS$</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 42 32" width="44" height="32" aria-hidden="true"><path fill="currentColor" d="M0 32L17 0H26L9 32ZM15 32L32 0H41L24 32Z"/></svg><strong>LOW SKIES</strong></div>
+  <nav aria-label="Manual">
+    <button data-page="hangar" aria-current="page">Hangar</button>
+    <button data-page="workshop">Workshop</button>
+    <button data-page="controls">Controls</button>
+    <button data-page="guide">Field guide</button>
+  </nav>
+  <span class="game">RimWorld 1.7 <i></i> Vehicle Framework</span>
+</header>
+<main>
+<section id="hangar" aria-label="Hangar">
+  <article class="apron">
+    <svg id="pad" aria-hidden="true" width="100%" height="100%">
+      <defs>
+        <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M0 56V0H56" fill="none" stroke="#455c5b" stroke-width="1" opacity=".27"/></pattern>
+        <pattern id="chevron" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d="M0 0H15V32H0Z" fill="#eee7c3" opacity=".41"/></pattern>
+        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid)"/>
+      <rect width="100%" height="100%" filter="url(#grain)" opacity=".14"/>
+      <svg x="0" y="0" width="100%" height="100%" viewBox="-320 -320 640 640">
+        <g stroke="#f6f0d7" opacity=".38" fill="none">
+          <circle r="254" stroke-width="5" stroke-dasharray="384 15" stroke-dashoffset="-7.5"/>
+          <path stroke-width="1.6" d="M-311 0h91M220 0h91M0 -311v91M0 220v91"/>
+          <path stroke-width="18" opacity=".56" d="M-60 -99V99M60 -99V99M-60 0H60"/>
+        </g>
+      </svg>
+      <rect x="0" y="9%" width="9" height="82%" fill="url(#chevron)"/>
+      <rect x="99%" y="9%" width="1%" height="82%" fill="url(#chevron)"/>
+    </svg>
+    <div id="view" tabindex="0" role="slider" aria-label="Aircraft heading" aria-valuemin="0" aria-valuemax="359" aria-describedby="hint">
+      <svg id="model" xmlns="http://www.w3.org/2000/svg" viewBox="36 25 468 458" width="100%" height="100%" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"></svg>
+    </div>
+    <div class="degrees"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="1.4" fill="none"/><path id="needle" d="M18 5L24 25L18 21L12 25Z" fill="currentColor"/></svg><span id="heading"></span></div>
+    <button id="export" title="Save the view with the selected paint as an editable vector drawing.">
+      <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 12v6h16v-6"/></svg>Save SVG</button>
+    <div class="direction" aria-label="Facing">
+      <button data-dir="0" aria-label="Face north">N</button><button data-dir="90" aria-label="Face east">E</button><button data-dir="180" aria-label="Face south">S</button><button data-dir="270" aria-label="Face west">W</button>
+    </div>
+    <small id="hint">Drag to turn <span>or use ← →</span></small>
+    <button id="spin" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M11 1L12 8L10 9L7 1ZM21 11L14 12L13 10L21 7ZM11 21L10 14L12 13L15 21ZM1 11L8 10L9 12L1 15Z"/><circle cx="11" cy="11" r="2.2"/></svg><span>Spin rotors</span></button>
+  </article>
+  <aside class="spec">
+    <div class="nameplate">
+      <span class="role" id="role"></span>
+      <h1 id="name"></h1>
+      <p id="description"></p>
+    </div>
+    <dl id="specs"></dl>
+    <section class="paints"><h2>Preview paint <output id="paintName"></output></h2>
+      <div id="paints"></div>
+    </section>
+    <section class="gear"><h2>Fit weapons <span id="stations" role="group" aria-label="Choose a wing" hidden><button type="button" aria-pressed="true">Left</button><button type="button" aria-pressed="false">Right</button></span></h2><div id="gear" role="group" aria-label="Fit or remove a weapon"></div></section>
+    <div class="fittings"><label><input id="rotor" type="checkbox" checked>Show blades</label><label id="podlabel" hidden><input id="pod" type="checkbox" checked>Attach pod</label></div>
+  </aside>
+  <div id="fleet" role="group" aria-label="Choose an aircraft"></div>
+</section>
+<section id="workshop" class="page" hidden>
+  <div class="page-title"><h1>Workshop</h1>
+    <label class="sizelabel">Show<select id="costView"><option value="garage">VVE parts</option><option value="raw">Total materials</option></select></label>
+  </div>
+  <div id="benchFleet" aria-label="Choose an aircraft"></div>
+  <div class="desk">
+    <div>
+      <div id="planTitle"></div>
+      <div id="options"></div>
+      <p class="fine">Choose the guns in the Hangar. Tick a weapon here to include its manufacturing cost. Leave it off if you already own one.</p>
+    </div>
+    <div class="paper" aria-live="polite" aria-atomic="true">
+      <div id="bill"></div>
+      <div id="path"></div>
+    </div>
+  </div>
+</section>
+<section id="controls" class="page" hidden>
+  <div class="page-title"><h1>Flight controls</h1>
+  <label class="sizelabel">Icon size<select id="iconSize"><option value="50">Map · 50 px</option><option value="72" selected>Large · 72 px</option><option value="108">Detail · 108 px</option></select></label></div>
+  <div id="key"></div>
+</section>
+<section id="guide" class="page" hidden>
+  <div class="page-title"><h1>Field guide</h1></div>
+  <div class="manual">
+   <div>
+    <h2>Start a flight</h2>
+    <ol>
+      <li>Extract the <b>LowSkies</b> folder into RimWorld’s <b>Mods</b> directory. Enable Harmony and Vehicle Framework first. Load Low Skies before Combat Extended if you use it.</li>
+      <li>Start with <b>Lantern rescue helicopter</b> at a high-tech research bench. In a combined research tree, search for <b>Lantern</b>. Choose Gannet, Trestle or Shrike next. Shrike leads to Kestrel and aircraft rockets.</li>
+      <li>Open <b>Architect → Vehicles</b>. Build on clear ground, fuel with chemfuel and board a pilot. Select a colonist and right-click the parked craft to choose a seat.</li>
+      <li>Use <b>Lift off</b> for the current map. Use Vehicle Framework’s <b>Launch</b> from the ground to travel across the world map.</li>
+    </ol>
+    <h2>Refit an aircraft</h2>
+    <p>Select a parked helicopter and open <b>Customize</b>. Fit the cargo supports for that airframe. Research <b>Helicopter refits</b> to add a reserve tank, specialist equipment or both. Workers bring the parts to the helicopter. Wait for them to finish before boarding.</p>
+    <h2>Raid without landing</h2>
+    <p>On the world map, choose an enemy settlement and select <b>Attack …: Stay airborne</b>. Starting an attack can turn a faction hostile. For an open map or a supported site, choose <b>Stay airborne over …</b>. Your helicopter arrives near an edge with everyone aboard, ready for orders.</p>
+    <p>Choose <b>Orbit</b> and give the gunners a target. To head home without touching down, use <b>Leave map</b> and choose a destination. Anyone still on the ground stays behind. The normal landing choices remain available.</p>
+    <h2>Over the colony</h2>
+    <p><b>Fly to</b> ends in a hover. <b>Orbit</b> offers 10, 16 or 24 cells in either direction. Choose the center last. Near a map edge the radius can shrink.</p>
+    <p><b>Land</b> lets you pick a facing before you choose a site. Keep the entire footprint clear of pawns, trees, roofs and structures. Gannet can also land in shallow water. Watch the fuel gauge. A forced descent looks for a clear site if fuel, control or the pilot is lost.</p>
+    <h2>Rotor wash</h2>
+    <p>The strongest dust appears during takeoff and landing. Watch the shadow shrink and soften below the hull as the helicopter climbs. Fly across a shore to see it turn into spray and ripples. Snow lifts in a white cloud. Hard ground and rain reduce dust. The wake follows your speed and the wind, then fades after touchdown. It leaves pawns, crops and the ground undisturbed.</p>
+    <h2>Paint and drawings</h2>
+    <p>Use Vehicle Framework’s paint tool on the ground. The hangar shows a solid color preview. Turning the model projects it from the same shapes used to make the four game textures. The SVG export affects only the drawing you save.</p>
+   </div>
+   <div>
+    <h2>Arm the crew</h2>
+    <p><b>Load cargo</b> with a suitable repeating direct-fire gun or aircraft weapon. Wait for hauling to finish. Choose <b>Fit weapons</b> and a mount while parked. The gun stays in cargo and counts toward payload. One mount gunner operates the fitted guns. Door shooters use their own equipped firearms.</p>
+    <p>Click a fire command for a manual target. A hostile can be tracked. A ground cell gets one burst. The two automatic switches are independent. <b>Cease fire</b> clears orders and switches both off.</p>
+    <p><b>Fire rocket</b> turns the aircraft to line up the selected target without changing its flight path. The short yellow line points along the pod and turns red when lined up. A Thistle fires straight out of its center tube. A Kestrel carrying two pods lines them up in sequence. Check the blast area before each order.</p>
+    <h2>Door shooters</h2>
+    <p><b>Open doors</b> reveals the cabin. <b>Door fire</b> and <b>Auto doors</b> open it too. A ground shot hitting the aircraft from the side can wound a rider in that opening. The crew panel marks exposed seats. <b>Close doors</b> brings the riders inside and leaves the mounted guns active.</p>
+    <p>Hover for steadier aim. Follow each aim line back to the barrel that will fire. A lone shooter can cross to the other door. Crews with riders on both sides use the openings facing their targets.</p>
+    <h2>Ammunition</h2>
+    <p>Without CE, each Thistle shot consumes one high-explosive shell from cargo. The other guns need no loose ammunition. With CE ammunition active, check the panel for matching rounds. Door shooters use their magazines and personal supply before shared cargo. Fitted guns reload from cargo.</p>
+    <p>If CE’s ammunition system is disabled, the crew still needs time to reload. You can leave loose cartridges and rockets at home.</p>
+    <p>Craft <b>Rill</b> and <b>Rasp</b> at a machining table. Make <b>Borer</b> and <b>Thistle</b> at a fabrication bench.</p>
+    <h2>Winch and freight</h2>
+    <p>Hover the Lantern within six cells or the Gannet within nine. A long hoist adds two cells. Leave a seat or litter free. The pilot positions the winch over the colonist. Downed pawns ride in a litter and still need medical care. Others use a harness.</p>
+    <p>Landing orders are blocked while the winch is out. A brief pilot or control check holds the load still. If the tank empties, the pilot is lost or the aircraft loses flight control, an alert explains the emergency descent. The load stays on the ground or aboard according to the last completed handoff.</p>
+    <p>Pack a Trestle pod, let haulers finish and hover within seven cells, or nine with a long sling. The pilot turns to match the four lifting eyes. The pod holds 1,500 kg and weighs 100 kg empty. Its bare metal finish stays the same when you paint the helicopter.</p>
+    <p>Use <b>Lower pod</b> to choose a 3 × 4 or 4 × 3 pad. Look for a green border. If the border is red, an amber square marks the first blocked cell. Click to see the reason. Existing pods in older saves keep their 2 × 3 footprint.</p>
+    <p>Switch on <b>Hold winch</b> during pickup to keep the line out. Choose <b>Fly to</b> or <b>Orbit</b>. The pilot waits for ground clearance. The load trails under acceleration and swings ahead as you brake. Choose <b>Hover</b> to let it settle. Turn off <b>Hold winch</b> to reel in.</p>
+    <p>The pilot can fly sideways or backwards with the nose steady. Select the aircraft to see the direction of motion beside its shadow. The crew reels in near obstacles. With no new flight order the pilot returns to the original hover.</p>
+    <p>Use <b>Stop lift</b> before pickup to leave the load in place. During delivery, stopping or diverting brings it back aboard.</p>
+   </div>
+  </div>
+</section>
+</main>
+<script>$DATA$</script>
+<script>$CODE$</script>
+</body>
+</html>

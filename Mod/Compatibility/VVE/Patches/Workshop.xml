@@ -1,0 +1,408 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patch>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ResearchProjectDef[defName="LS_RotaryFlight"]/prerequisites</xpath>
+    <value>
+      <prerequisites>
+        <li>Machining</li>
+        <li>VVE_AerialVehicles</li>
+        <li>Batteries</li>
+      </prerequisites>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Lantern_Build"]/costList</xpath>
+    <value>
+      <costList>
+        <Steel>550</Steel>
+        <ComponentIndustrial>18</ComponentIndustrial>
+        <ComponentSpacer>2</ComponentSpacer>
+        <Plasteel>20</Plasteel>
+        <VVE_EngineBlock>2</VVE_EngineBlock>
+        <VVE_CarAlternator>4</VVE_CarAlternator>
+        <VVE_CarExhaust>4</VVE_CarExhaust>
+        <VVE_CarSuspension>4</VVE_CarSuspension>
+        <VVE_CarBattery>2</VVE_CarBattery>
+        <VVE_CarWiring>2</VVE_CarWiring>
+      </costList>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Lantern_Build"]/statBases/WorkToBuild</xpath>
+    <value>
+      <WorkToBuild>30000</WorkToBuild>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Lantern_Upgrades"]/nodes/li[key="LS_Lantern_Rails"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>85</Steel>
+        <ComponentIndustrial>4</ComponentIndustrial>
+        <Plasteel>10</Plasteel>
+        <VVE_CarSuspension>2</VVE_CarSuspension>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Lantern_Upgrades"]/nodes/li[key="LS_Lantern_Rails"]/work</xpath>
+    <value>
+      <work>6000</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Lantern_Upgrades"]/nodes/li[key="LS_Lantern_Reserve"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>75</Steel>
+        <ComponentIndustrial>3</ComponentIndustrial>
+        <Plasteel>5</Plasteel>
+        <VVE_CarFuelTank>1</VVE_CarFuelTank>
+        <VVE_CarAlternator>1</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Lantern_Upgrades"]/nodes/li[key="LS_Lantern_Reserve"]/work</xpath>
+    <value>
+      <work>5000</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Lantern_Upgrades"]/nodes/li[key="LS_Lantern_Line"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>90</Steel>
+        <ComponentIndustrial>4</ComponentIndustrial>
+        <ComponentSpacer>1</ComponentSpacer>
+        <Plasteel>15</Plasteel>
+        <VVE_CarWiring>1</VVE_CarWiring>
+        <VVE_CarAlternator>1</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Lantern_Upgrades"]/nodes/li[key="LS_Lantern_Line"]/work</xpath>
+    <value>
+      <work>7800</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Gannet_Build"]/costList</xpath>
+    <value>
+      <costList>
+        <Steel>660</Steel>
+        <ComponentIndustrial>20</ComponentIndustrial>
+        <ComponentSpacer>4</ComponentSpacer>
+        <Plasteel>45</Plasteel>
+        <VVE_EngineBlock>4</VVE_EngineBlock>
+        <VVE_CarAlternator>6</VVE_CarAlternator>
+        <VVE_CarExhaust>6</VVE_CarExhaust>
+        <VVE_CarSuspension>6</VVE_CarSuspension>
+        <VVE_CarBattery>2</VVE_CarBattery>
+        <VVE_CarFuelTank>2</VVE_CarFuelTank>
+        <VVE_CarWiring>3</VVE_CarWiring>
+      </costList>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Gannet_Build"]/statBases/WorkToBuild</xpath>
+    <value>
+      <WorkToBuild>35000</WorkToBuild>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Gannet_Upgrades"]/nodes/li[key="LS_Gannet_Rails"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>115</Steel>
+        <ComponentIndustrial>6</ComponentIndustrial>
+        <Plasteel>15</Plasteel>
+        <VVE_CarSuspension>3</VVE_CarSuspension>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Gannet_Upgrades"]/nodes/li[key="LS_Gannet_Rails"]/work</xpath>
+    <value>
+      <work>7500</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Gannet_Upgrades"]/nodes/li[key="LS_Gannet_Reserve"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>90</Steel>
+        <ComponentIndustrial>4</ComponentIndustrial>
+        <Plasteel>10</Plasteel>
+        <VVE_CarFuelTank>2</VVE_CarFuelTank>
+        <VVE_CarAlternator>1</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Gannet_Upgrades"]/nodes/li[key="LS_Gannet_Reserve"]/work</xpath>
+    <value>
+      <work>6500</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Gannet_Upgrades"]/nodes/li[key="LS_Gannet_Line"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>90</Steel>
+        <ComponentIndustrial>4</ComponentIndustrial>
+        <ComponentSpacer>1</ComponentSpacer>
+        <Plasteel>15</Plasteel>
+        <VVE_CarWiring>1</VVE_CarWiring>
+        <VVE_CarAlternator>2</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Gannet_Upgrades"]/nodes/li[key="LS_Gannet_Line"]/work</xpath>
+    <value>
+      <work>9300</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Trestle_Build"]/costList</xpath>
+    <value>
+      <costList>
+        <Steel>800</Steel>
+        <ComponentIndustrial>28</ComponentIndustrial>
+        <ComponentSpacer>8</ComponentSpacer>
+        <Plasteel>80</Plasteel>
+        <VVE_EngineBlock>6</VVE_EngineBlock>
+        <VVE_CarAlternator>8</VVE_CarAlternator>
+        <VVE_CarExhaust>8</VVE_CarExhaust>
+        <VVE_CarSuspension>8</VVE_CarSuspension>
+        <VVE_CarBattery>4</VVE_CarBattery>
+        <VVE_CarFuelTank>2</VVE_CarFuelTank>
+        <VVE_CarWiring>4</VVE_CarWiring>
+      </costList>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Trestle_Build"]/statBases/WorkToBuild</xpath>
+    <value>
+      <WorkToBuild>48000</WorkToBuild>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Trestle_Upgrades"]/nodes/li[key="LS_Trestle_Rails"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>170</Steel>
+        <ComponentIndustrial>8</ComponentIndustrial>
+        <ComponentSpacer>1</ComponentSpacer>
+        <Plasteel>20</Plasteel>
+        <VVE_CarSuspension>4</VVE_CarSuspension>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Trestle_Upgrades"]/nodes/li[key="LS_Trestle_Rails"]/work</xpath>
+    <value>
+      <work>10500</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Trestle_Upgrades"]/nodes/li[key="LS_Trestle_Reserve"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>105</Steel>
+        <ComponentIndustrial>4</ComponentIndustrial>
+        <ComponentSpacer>1</ComponentSpacer>
+        <Plasteel>10</Plasteel>
+        <VVE_CarFuelTank>2</VVE_CarFuelTank>
+        <VVE_CarAlternator>1</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Trestle_Upgrades"]/nodes/li[key="LS_Trestle_Reserve"]/work</xpath>
+    <value>
+      <work>9500</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Trestle_Upgrades"]/nodes/li[key="LS_Trestle_Line"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>145</Steel>
+        <ComponentIndustrial>7</ComponentIndustrial>
+        <ComponentSpacer>2</ComponentSpacer>
+        <Plasteel>30</Plasteel>
+        <VVE_CarWiring>1</VVE_CarWiring>
+        <VVE_CarAlternator>2</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Trestle_Upgrades"]/nodes/li[key="LS_Trestle_Line"]/work</xpath>
+    <value>
+      <work>12300</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Shrike_Build"]/costList</xpath>
+    <value>
+      <costList>
+        <Steel>700</Steel>
+        <ComponentIndustrial>28</ComponentIndustrial>
+        <ComponentSpacer>10</ComponentSpacer>
+        <Plasteel>150</Plasteel>
+        <VVE_EngineBlock>4</VVE_EngineBlock>
+        <VVE_CarAlternator>6</VVE_CarAlternator>
+        <VVE_CarExhaust>6</VVE_CarExhaust>
+        <VVE_CarSuspension>8</VVE_CarSuspension>
+        <VVE_CarBattery>4</VVE_CarBattery>
+        <VVE_CarFuelTank>2</VVE_CarFuelTank>
+        <VVE_CarWiring>4</VVE_CarWiring>
+      </costList>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Shrike_Build"]/statBases/WorkToBuild</xpath>
+    <value>
+      <WorkToBuild>47000</WorkToBuild>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Shrike_Upgrades"]/nodes/li[key="LS_Shrike_Rails"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>125</Steel>
+        <ComponentIndustrial>6</ComponentIndustrial>
+        <ComponentSpacer>1</ComponentSpacer>
+        <Plasteel>25</Plasteel>
+        <VVE_CarSuspension>3</VVE_CarSuspension>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Shrike_Upgrades"]/nodes/li[key="LS_Shrike_Rails"]/work</xpath>
+    <value>
+      <work>9000</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Shrike_Upgrades"]/nodes/li[key="LS_Shrike_Reserve"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>95</Steel>
+        <ComponentIndustrial>4</ComponentIndustrial>
+        <ComponentSpacer>1</ComponentSpacer>
+        <Plasteel>10</Plasteel>
+        <VVE_CarFuelTank>2</VVE_CarFuelTank>
+        <VVE_CarAlternator>1</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Shrike_Upgrades"]/nodes/li[key="LS_Shrike_Reserve"]/work</xpath>
+    <value>
+      <work>8000</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Shrike_Upgrades"]/nodes/li[key="LS_Shrike_Sight"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>100</Steel>
+        <ComponentIndustrial>5</ComponentIndustrial>
+        <ComponentSpacer>3</ComponentSpacer>
+        <Plasteel>35</Plasteel>
+        <VVE_CarWiring>3</VVE_CarWiring>
+        <VVE_CarAlternator>2</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Shrike_Upgrades"]/nodes/li[key="LS_Shrike_Sight"]/work</xpath>
+    <value>
+      <work>12500</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Kestrel_Build"]/costList</xpath>
+    <value>
+      <costList>
+        <Steel>600</Steel>
+        <ComponentIndustrial>22</ComponentIndustrial>
+        <ComponentSpacer>14</ComponentSpacer>
+        <Plasteel>160</Plasteel>
+        <VVE_EngineBlock>4</VVE_EngineBlock>
+        <VVE_CarAlternator>8</VVE_CarAlternator>
+        <VVE_CarExhaust>4</VVE_CarExhaust>
+        <VVE_CarSuspension>4</VVE_CarSuspension>
+        <VVE_CarBattery>4</VVE_CarBattery>
+        <VVE_CarWiring>6</VVE_CarWiring>
+        <VVE_CarTransmission>2</VVE_CarTransmission>
+      </costList>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.VehicleBuildDef[defName="LS_Kestrel_Build"]/statBases/WorkToBuild</xpath>
+    <value>
+      <WorkToBuild>54000</WorkToBuild>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Kestrel_Upgrades"]/nodes/li[key="LS_Kestrel_Rails"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>95</Steel>
+        <ComponentIndustrial>6</ComponentIndustrial>
+        <ComponentSpacer>1</ComponentSpacer>
+        <Plasteel>30</Plasteel>
+        <VVE_CarSuspension>2</VVE_CarSuspension>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Kestrel_Upgrades"]/nodes/li[key="LS_Kestrel_Rails"]/work</xpath>
+    <value>
+      <work>9500</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Kestrel_Upgrades"]/nodes/li[key="LS_Kestrel_Reserve"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>85</Steel>
+        <ComponentIndustrial>4</ComponentIndustrial>
+        <ComponentSpacer>1</ComponentSpacer>
+        <Plasteel>10</Plasteel>
+        <VVE_CarFuelTank>2</VVE_CarFuelTank>
+        <VVE_CarAlternator>1</VVE_CarAlternator>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Kestrel_Upgrades"]/nodes/li[key="LS_Kestrel_Reserve"]/work</xpath>
+    <value>
+      <work>8500</work>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Kestrel_Upgrades"]/nodes/li[key="LS_Kestrel_Drive"]/ingredients</xpath>
+    <value>
+      <ingredients>
+        <Steel>115</Steel>
+        <ComponentIndustrial>6</ComponentIndustrial>
+        <ComponentSpacer>3</ComponentSpacer>
+        <Plasteel>20</Plasteel>
+        <VVE_CarTransmission>2</VVE_CarTransmission>
+        <VVE_CarWiring>2</VVE_CarWiring>
+      </ingredients>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/Vehicles.UpgradeTreeDef[defName="LS_Kestrel_Upgrades"]/nodes/li[key="LS_Kestrel_Drive"]/work</xpath>
+    <value>
+      <work>11500</work>
+    </value>
+  </Operation>
+</Patch>

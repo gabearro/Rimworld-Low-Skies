@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="LS_FreightPodBase" ParentName="BuildingBase" Abstract="True">
+    <label>Trestle freight pod</label>
+    <description>A detachable freight container with four lifting eyes. Pack it on the ground, then bring a Trestle to a hover within seven cells, or nine with a long sling. The empty frame weighs 100 kg. Its 1,500 kg payload shares the aircraft's cargo limit with loose gear. Keep the entire footprint clear of roofs.</description>
+    <thingClass>LowSkies.FreightPod</thingClass>
+    <uiIconPath>LowSkies/Icons/FreightPod</uiIconPath>
+    <graphicData>
+      <texPath>LowSkies/Cargo/Pod</texPath><graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(4.5,5.8)</drawSize><drawRotated>false</drawRotated>
+    </graphicData>
+    <tickerType>Normal</tickerType>
+    <altitudeLayer>Building</altitudeLayer><passability>Impassable</passability>
+    <fillPercent>1.0</fillPercent><rotatable>true</rotatable>
+    <designationCategory>VF_Vehicles</designationCategory>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <statBases><MaxHitPoints>480</MaxHitPoints><Mass>100</Mass><WorkToBuild>7600</WorkToBuild><Flammability>0.22</Flammability></statBases>
+    <costList><Steel>160</Steel><ComponentIndustrial>4</ComponentIndustrial></costList>
+    <researchPrerequisites><li>LS_Turboshaft</li></researchPrerequisites>
+    <comps>
+      <li Class="LowSkies.FreightProperties">
+        <massCapacity>1500</massCapacity><max1PerGroup>true</max1PerGroup>
+        <canChangeAssignedThingsAfterStarting>true</canChangeAssignedThingsAfterStarting>
+        <showOverallStats>false</showOverallStats><showMassInInspectString>true</showMassInInspectString>
+      </li>
+    </comps>
+    <inspectorTabs><li>ITab_ContentsTransporter</li></inspectorTabs>
+  </ThingDef>
+  <ThingDef ParentName="LS_FreightPodBase">
+    <defName>LS_TrestleContainer</defName>
+    <size>(3,4)</size>
+  </ThingDef>
+  <!-- Preserve the exact occupied cells of installed pods and unfinished
+       blueprints from older saves. Only the new pad appears in Vehicles. -->
+  <ThingDef ParentName="LS_FreightPodBase">
+    <defName>LS_FreightPod</defName>
+    <size>(2,3)</size>
+    <canGenerateDefaultDesignator>false</canGenerateDefaultDesignator>
+  </ThingDef>
+</Defs>

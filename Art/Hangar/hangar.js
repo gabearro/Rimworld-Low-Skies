@@ -1,0 +1,347 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const {fleet,geometry,sprites,icons,thumbs,hardware}=kit;
+const loadouts={Lantern:['Belt'],Gannet:['Hammer'],Trestle:['Hammer'],Shrike:['Lance'],Kestrel:['Lance','Salvo']};
+let station=0;
+const cardinals=['N','NE','E','SE','S','SW','W','NW'];
+const degrees=n=>((n%360)+360)%360;
+const linkedAircraft=()=>fleet.find(f=>f.name.toLowerCase()===location.hash.slice(1).toLowerCase());
+let aircraft=linkedAircraft()||fleet[3],heading=90,selected='#e4e6dc',page='hangar',spinning=false;
+let paintTitle='Primer',spinAngle=0,lastTime=0,spinRequest=null,drag=null,scheduled=0,modelTag='';
+const gunTypes=[
+ ['Belt','Rill','Light belt gun',6.5],['Hammer','Rasp','Heavy gun',12],
+ ['Lance','Borer','20 mm cannon',27],['Salvo','Thistle','Rocket pod',30]
+];
+const colors=[['Primer','#e4e6dc'],['Factory gray','#4b4b4b'],['Olive','#7b895b'],['Rescue','#e5a331'],['Coast','#3e768d']];
+const pages=document.querySelectorAll('nav button');
+function openPage(id){
+  page=id;
+  for(let button of pages){
+    const active=button.dataset.page===id;
+    $(button.dataset.page).hidden=!active;
+    if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+  }
+  document.title='Low Skies · '+Array.from(pages).find(b=>b.dataset.page===id).textContent;
+  if(id==='workshop')showWorkshop();
+  window.scrollTo(0,0);
+  syncSpin();
+}
+for(let button of pages)button.onclick=()=>openPage(button.dataset.page);
+function updateGear(){
+  const fitted=loadouts[aircraft.name];
+  for(const [i,b] of Array.from($('stations').children).entries()){
+    b.setAttribute('aria-pressed',String(i===station));
+    const mounted=gunTypes.find(g=>g[0]===fitted[i]);
+    b.title=b.textContent+' wing · '+(mounted?mounted[1]:'Empty');
+    b.setAttribute('aria-label',b.title);
+  }
+  for(const b of $('gear').children){
+    const active=fitted[station]===b.dataset.weapon;
+    b.setAttribute('aria-pressed',String(active));
+    b.title=(active?'Remove ':'Fit ')+b.textContent+' · '+b.dataset.info;
+    b.setAttribute('aria-label',b.title);
+  }
+}
+for(const [i,b] of Array.from($('stations').children).entries()){
+  b.onclick=()=>{station=i;updateGear()};
+}
+$('gear').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  const fitted=loadouts[aircraft.name],id=b.dataset.weapon;
+  fitted[station]=fitted[station]===id?null:id;
+  updateGear();draw(false);
+};
+function showSpecs(){
+  const f=aircraft;
+  $('name').textContent=f.name;
+  $('role').textContent=f.code+'  ·  '+f.role;
+  $('description').textContent=f.name==='Trestle'?'Four cables lift a detachable freight pod into the bay between the landing legs.':f.line;
+  const facts=[
+   ['Seats',(2+f.doors+f.cabin+f.litter)+' total · '+f.doors+' door '+(f.doors===1?'shooter':'shooters')],
+   ['Cargo',f.cargo.toLocaleString('en-US')+' kg'],
+   ['Weapon mounts',f.mounts+' × '+f.massLimit+' kg'],
+   ['Landing site',f.foot[0]+' × '+f.foot[1]+' cells']
+  ];
+  if(f.winch)facts.push(['Hoist',f.winch+' cells · '+f.litter+(f.litter===1?' litter':' litters')]);
+  else if(f.name==='Trestle')facts.push(['Freight pod','3 × 4 cells · 1,500 kg']);
+  else facts.push(['Rotor span',f.rotor.toFixed(2)+' cells']);
+  $('specs').innerHTML=facts.map(([term,value])=>'<div><dt>'+term+'</dt><dd>'+value+'</dd></div>').join('');
+  station=0;
+  $('stations').hidden=f.mounts===1;
+  $('gear').innerHTML=gunTypes.filter(k=>k[3]<=f.massLimit).map(([id,name,type,mass])=>
+    '<button data-weapon="'+id+'" data-info="'+type+' · '+mass+' kg"><img src="'+icons[id]+'" alt="">'+name+'</button>').join('');
+  updateGear();
+  $('podlabel').hidden=f.name!=='Trestle';
+  for(let b of $('fleet').children)b.setAttribute('aria-pressed',String(b.dataset.name===f.name));
+}
+function selectPaint(value,name){
+  selected=value.toLowerCase();paintTitle=name;
+  $('paintName').textContent=name;
+  for(let b of $('paints').querySelectorAll('button'))b.setAttribute('aria-pressed',String(paintTitle===b.title));
+  $('customStroke').classList.toggle('selected',paintTitle===selected.toUpperCase());
+  if($('custom').value!==selected)$('custom').value=selected;
+  refresh();
+}
+for(let [name,color] of colors){
+ let b=document.createElement('button');
+ b.style.setProperty('--sample',color);b.setAttribute('aria-label',name);b.title=name;
+ b.onclick=()=>selectPaint(color,name);$('paints').appendChild(b);
+}
+$('paints').insertAdjacentHTML('beforeend','<label title="Choose any paint color" id="customStroke"><input type="color" id="custom" aria-label="Custom paint" value="#e4e6dc"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 16L4 12L14 2L18 6L8 16L3 17ZM11 5L15 9M6 3H2M4 1V5"/></svg></label>');
+$('custom').oninput=e=>selectPaint(e.target.value,e.target.value.toUpperCase());
+for(let f of fleet){
+ let btn=document.createElement('button');
+ btn.innerHTML='<img draggable="false" alt="" src="'+thumbs[f.name]+'"><span><small>'+f.code+'</small><b>'+f.name+'</b></span>';
+ btn.dataset.name=f.name;btn.title=f.code+' '+f.name+' · '+f.role;
+ btn.onclick=()=>{
+   aircraft=f;showSpecs();draw(false);
+   if(location.hash!=='#'+f.name)location.replace('#'+f.name);
+ };
+ $('fleet').appendChild(btn);
+}
+window.addEventListener('hashchange',()=>{
+ const f=linkedAircraft();
+ if(!f || f===aircraft)return;
+ aircraft=f;showSpecs();draw(false);openPage('hangar');
+});
+function setHeading(value,fast=false){
+ heading=degrees(Math.round(value));
+ const direction=cardinals[Math.round(heading/45)%8];
+ $('heading').textContent=String(heading).padStart(3,'0')+'° '+direction;
+ $('needle').style.transform='rotate('+heading+'deg)';
+ $('view').setAttribute('aria-valuenow',heading);
+ $('view').setAttribute('aria-valuetext',aircraft.name+', '+heading+' degrees '+direction);
+ for(let b of document.querySelectorAll('[data-dir]'))b.setAttribute('aria-pressed',String(+b.dataset.dir===heading));
+ if(fast)refresh();else draw(false);
+}
+function art(res){
+ const o={color:selected,loaded:$('pod').checked && aircraft.name==='Trestle',gear:loadouts[aircraft.name],hardware,res};
+ const model=models.picture(aircraft,geometry,sprites,heading-90,o);
+ return model.body+($('rotor').checked?model.rotorArt:'');
+}
+function refresh(){
+ if(scheduled)return;
+ scheduled=requestAnimationFrame(()=>{scheduled=0;draw(drag!=null)});
+}
+function draw(quick){
+ const tag=[aircraft.name,heading,selected,quick,$('pod').checked,$('rotor').checked,...loadouts[aircraft.name]].join('-');
+ if(tag===modelTag)return;
+ modelTag=tag;
+ const body=art(quick?1.12:3.3);
+ const tail=aircraft.name==='Trestle'?2.4:2;
+ $('model').innerHTML='<defs><radialGradient id="contact"><stop stop-color="#08161a" stop-opacity=".38"/><stop offset="1" stop-color="#08161a" stop-opacity="0"/></radialGradient></defs>'+
+  '<ellipse cx="288" cy="'+(335+tail)+'" rx="177" ry="76" fill="url(#contact)" transform="rotate('+(heading-90)+' 270 292)"/>'+body;
+ // Leave room for the aft-facing tail and a whole revolution of either rotor.
+ $('model').setAttribute('viewBox',$('rotor').checked?'17 -5 506 506':'40 37 460 460');
+ $('view').setAttribute('aria-valuetext',aircraft.name+', '+heading+' degrees');
+ positionBlades();
+}
+function positionBlades(){
+ for(let part of $('model').querySelectorAll('[data-spin]'))part.setAttribute('transform','rotate('+(spinAngle*Number(part.dataset.spin))+')');
+}
+function animate(t){
+ if(lastTime)spinAngle=degrees(spinAngle+Math.min(50,t-lastTime)*.19);
+ lastTime=t;positionBlades();
+ spinRequest=requestAnimationFrame(animate);
+}
+function syncSpin(){
+ if(spinRequest!=null)cancelAnimationFrame(spinRequest);
+ lastTime=0;spinRequest=null;
+ $('spin').setAttribute('aria-pressed',String(spinning));$('spin').querySelector('span').textContent=spinning?'Stop rotors':'Spin rotors';
+ if(page==='hangar' && spinning && !document.hidden)spinRequest=requestAnimationFrame(animate);
+}
+document.addEventListener('visibilitychange',syncSpin);
+$('spin').onclick=()=>{
+ spinning=!spinning;
+ if(spinning && !$('rotor').checked){$('rotor').checked=true;draw(false)}
+ syncSpin();
+};
+$('rotor').onchange=()=>{
+ if(!$('rotor').checked){spinning=false;syncSpin()}
+ draw(false);
+};
+$('pod').onchange=()=>draw(false);
+for(let b of document.querySelectorAll('[data-dir]'))b.onclick=()=>setHeading(+b.dataset.dir);
+$('view').onpointerdown=e=>{
+ if(!e.isPrimary || e.button!==0)return;
+ drag={x:e.clientX,y:e.clientY,start:heading};
+ $('view').setPointerCapture(e.pointerId);
+};
+$('view').onpointermove=e=>{
+ if(!drag||!e.isPrimary)return;
+ const angle=drag.start+(e.clientX-drag.x)*360/Math.max(300,$('view').clientWidth)+(drag.y-e.clientY)*.18;
+ setHeading(angle,true);
+};
+$('view').onlostpointercapture=()=>{
+ if(!drag)return;
+ drag=null;
+ const snap=Math.round(heading/90)*90;
+ setHeading(Math.abs(heading-snap)<5?snap:heading);
+};
+$('view').onkeydown=e=>{
+ let a=e.shiftKey?1:15;
+ const next={ArrowLeft:heading-a,ArrowRight:heading+a,ArrowDown:heading-a,ArrowUp:heading+a,Home:0,End:359};
+ if(Object.hasOwn(next,e.key)){e.preventDefault();setHeading(next[e.key])}
+};
+$('export').onclick=()=>{
+ const tmp=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ for(let [key,value] of Object.entries({width:1620,height:1620,viewBox:'0 0 540 540','stroke-linecap':'round','stroke-linejoin':'round','fill-rule':'evenodd'}))tmp.setAttribute(key,value);
+ tmp.innerHTML='<title>Low Skies · '+aircraft.code+' '+aircraft.name+' · '+heading+' degrees</title>'+art(5);
+ for(let p of tmp.querySelectorAll('[data-spin]'))p.setAttribute('transform','rotate('+(spinAngle*Number(p.dataset.spin))+')');
+ let body=new XMLSerializer().serializeToString(tmp);
+ let link=document.createElement('a');link.download=aircraft.name+'-'+String(heading).padStart(3,'0')+'deg.svg';
+ link.href=URL.createObjectURL(new Blob([body],{type:'image/svg+xml;charset=utf-8'}));
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+};
+showSpecs();setHeading(90);selectPaint(selected,paintTitle);
+
+// In-game names are the headings here as well. Choose a picture to look up its conditions.
+const rows=[
+ ['Flight orders','Choose “Stay airborne” on the world map to arrive in a hover with the crew aboard.',[
+  ['Takeoff','Lift off','Board a conscious pilot, finish work on the pad and fuel the helicopter. Use Launch for world travel.'],
+  ['Move','Fly to','Select a point away from the map edge. The pilot moves there and hovers.'],
+  ['Hover','Hover','Hold position. Wait for the aircraft to settle before using the cable.'],
+  ['Orbit','Orbit','Pick 10, 16 or 24 cells, choose a direction, then select the center of the orbit.'],
+  ['Land','Land','Choose the facing, then a clear site. Keep the entire footprint open until the rotor stops.'],
+  ['Depart','Leave map','Fly directly to another world tile. Only the crew and cargo aboard will leave. You can fly over the next map or choose an ordinary landing.']
+ ]],
+ ['Fire orders','A red sight assigns a target. A muzzle flash toggles automatic fire.',[
+  ['Mount','Mount fire','The mount gunner uses fitted direct-fire guns. Select a hostile to track it, or a cell for one burst.'],
+  ['AutoMount','Auto mounts','Fitted guns engage visible hostiles automatically when free. Explosive rounds require a direct order.'],
+  ['Doors','Door fire','Open the doors and have riders fire their equipped guns. Only riders with a clear shot can fire.'],
+  ['AutoDoors','Auto doors','Open the doors and engage visible hostiles between manual orders. Use Close doors to end exposure.'],
+  ['Rocket','Fire rocket','The pilot turns while keeping your course. A short yellow line points along the pod. It turns red when lined up. Each pod fires once. Keep the blast area clear.'],
+  ['Cease','Cease fire','Close the doors, cancel targets and reloads, and switch off automatic fire.']
+ ]],
+ ['Crew and doors','Riders in open doors are exposed to ground fire.',[
+  ['Fit','Fit weapons','Use Load cargo first. Select a mount, then a gun. Removing the gun from cargo frees the mount.'],
+  ['Panel','Crew panel','Check assigned crew, which side they occupy, exposure, ammunition and shots fired.'],
+  ['Open','Open doors','Reveal the cabin without a fire order. Ground fire from that side can hit the actual rider. Their worn armor still applies.'],
+  ['Seal','Close doors','Pull riders inside and cancel door orders. Mounted weapons retain their targets.']
+ ]],
+ ['Rescue hoist','Hover with the cable clear. Use a Lantern or a Gannet.',[
+  ['Hoist','Hoist pawn','Choose a colonist within six cells of a Lantern or nine of a Gannet. Downed pawns travel in a litter. Others wear a harness.'],
+  ['Lower','Lower pawn','Choose a passenger and a dry, unroofed site. The pilot lines up the winch, then returns to the original hover.'],
+  ['Winch','Hold winch','Hold a harness, litter or freight pod above the ground. Fly to or orbit with the load suspended. Hover to let it settle. Switch off to reel in.'],
+  ['Abort','Stop lift','Retract before pickup to leave the load on the ground. During delivery, reel it back aboard.']
+ ]],
+ ['Freight','The Trestle can carry a packed or empty container.',[
+  ['Freight','Pack freight','Select the pod on the ground, choose goods and let haulers finish packing. The empty frame weighs 100 kg.'],
+  ['CancelPack','Cancel packing','Cancel the hauling order and unload any items already packed.'],
+  ['Hook','Hook pod','Hover within seven cells, or nine with a long sling. The standard Trestle can carry 1,650 kg including the pod. Bracing raises this to 1,950 kg.'],
+  ['Release','Lower pod','Choose a 3 × 4 or 4 × 3 pad within reach. Green means clear. An amber square marks the first blocked cell. Click to see why.'],
+  ['Unpack','Unload freight','Select a grounded pod to place its contents beside it. Reuse the empty pod.']
+ ]],
+ ['Equipment','Calibers shown here assume standard CE ammunition. The crew panel follows the active settings.',[
+  ['Belt','Rill','Light belt gun · 6.5 kg · 7.62 × 51 mm NATO · All five helicopters.'],
+  ['Hammer','Rasp','Heavy gun · 12 kg · .50 BMG · All except Lantern.'],
+  ['Lance','Borer','Aircraft cannon · 27 kg · 20 × 102 mm NATO · Shrike and Kestrel.'],
+  ['Salvo','Thistle','Rocket pod · 30 kg · Direct-fire 57 mm rockets with CE ammunition, high-explosive shells without CE. Shrike and Kestrel only.'],
+  ['FreightPod','Freight pod','Build the reusable pod in Vehicles after Trestle heavy lift. Payload is 1,500 kg.']
+ ]]
+];
+for(const [title,sub,items] of rows){
+ const group=document.createElement('section');group.className='group';
+ group.innerHTML='<div><h2>'+title+'</h2><p>'+sub+'</p></div><div class="actions"></div><div class="advice" hidden aria-live="polite"></div>';
+ const actions=group.querySelector('.actions'),advice=group.querySelector('.advice');
+ for(const [id,label,description] of items){
+   const b=document.createElement('button');b.setAttribute('aria-pressed','false');
+   b.innerHTML='<img src="'+icons[id]+'" alt=""><span>'+label+'</span>';b.title=description;
+   b.onclick=()=>{
+     const close=b.getAttribute('aria-pressed')==='true';
+     for(let other of actions.children)other.setAttribute('aria-pressed',String(other===b&&!close));
+     advice.textContent=description;advice.hidden=close;
+   };
+   actions.append(b);
+ }
+ $('key').append(group);
+}
+$('iconSize').onchange=e=>$('key').style.setProperty('--size',e.target.value+'px');
+// The bill is generated from the same material lists as the XML. A refit
+// or gun counts once per selected item. Research counts once per project.
+const bench=kit.workshop,plans=Object.fromEntries(fleet.map(f=>[f.name,new Set()]));
+const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+const stockNames={
+ Steel:'Steel',ComponentIndustrial:'Components',ComponentSpacer:'Advanced components',Plasteel:'Plasteel',
+ Silver:'Silver',Gold:'Gold',Chemfuel:'Chemfuel',VVE_EngineBlock:'Engine blocks',
+ VVE_CarAlternator:'Alternators',VVE_CarExhaust:'Exhausts',VVE_CarSuspension:'Suspensions',
+ VVE_CarBattery:'Batteries',VVE_CarWiring:'Wiring',VVE_CarFuelTank:'Fuel tanks',VVE_CarTransmission:'Transmissions'
+};
+const otherTech={Machining:'Machining',MicroelectronicsBasics:'Microelectronics',BiofuelRefining:'Biofuel refining',
+ Fabrication:'Fabrication',AdvancedFabrication:'Advanced fabrication',GasOperation:'Gas operation',
+ Mortars:'Mortars',PrecisionRifling:'Precision rifling',Batteries:'Batteries',VVE_AerialVehicles:'Aerial vehicles'};
+const capFirst=s=>s[0].toUpperCase()+s.slice(1);
+for(const f of fleet){
+ const b=document.createElement('button');
+ b.dataset.plan=f.name;
+ b.innerHTML='<img alt="" src="'+thumbs[f.name]+'"><span>'+f.name+'</span>';
+ b.onclick=()=>{
+   aircraft=f;showSpecs();draw(false);showWorkshop();
+   if(location.hash!=='#'+f.name)location.replace('#'+f.name);
+ };
+ $('benchFleet').append(b);
+}
+function jobRows(){
+ const f=aircraft;
+ const rows=bench.kits[f.name].refits.map((d,i)=>({...d,id:'kit'+i,project:i?'LS_FieldRefits':f.project}));
+ if(f.name==='Trestle')rows.push({...bench.pod,icon:'FreightPod',id:'pod',name:'Freight pod',desc:'Build one reusable container. Its 100 kg frame can hold 1,500 kg of freight.'});
+ loadouts[f.name].forEach((gun,index)=>{
+   if(!gun)return;
+   const d=bench.guns[gun];
+   rows.push({...d,icon:gun,id:'gun'+index+gun,desc:(f.mounts===2?'Mount '+(index+1)+' · ':'')+d.bench+' · Crafting '+d.crafting});
+ });
+ return rows;
+}
+function showWorkshop(){
+ const f=aircraft, rows=jobRows(),selected=plans[f.name];
+ for(let b of $('benchFleet').children)b.setAttribute('aria-pressed',String(b.dataset.plan===f.name));
+ $('planTitle').innerHTML='<div class="role">'+f.code+' · Construction '+f.construction+'</div><h2>'+f.name+' equipment</h2>'+
+   '<p>Build the airframe in Vehicles. Fit upgrades on the ground using <b>Customize</b>.</p>';
+ $('options').innerHTML=rows.map((d,i)=>(i===3?'<h3>Additional items</h3>':'')+
+   '<label><input type="checkbox" value="'+d.id+'"><img alt="" src="'+icons[d.icon]+'"><span><b>'+d.name+'</b><small>'+d.desc+'</small></span></label>').join('');
+ $('options').onchange=e=>{
+   const {value:id,checked}=e.target;
+   if(checked)selected.add(id);else selected.delete(id);
+   if(checked && (id==='kit1'||id==='kit2'))selected.add('kit0');
+   if(id==='kit0'&&!checked){selected.delete('kit1');selected.delete('kit2')}
+   updateBill();
+ };
+ updateBill();
+}
+function updateBill(){
+ const f=aircraft,selected=plans[f.name],extras=jobRows().filter(d=>selected.has(d.id));
+ const source=$('costView').value,vve=source==='garage';
+ const stages=[bench.kits[f.name],...extras],items={},projects=new Set(),requires=new Set();
+ for(const cb of $('options').querySelectorAll('input'))cb.checked=selected.has(cb.value);
+ function include(id){
+    if(!id||projects.has(id))return;
+    if(!bench.research[id]){requires.add(otherTech[id]);return}
+    const prereq=vve&&id==='LS_RotaryFlight'?['Machining','VVE_AerialVehicles','Batteries']:bench.research[id].parents;
+    for(const parent of prereq)include(parent);
+    projects.add(id);
+ }
+ include(f.project);
+ let work=0,assembly=0;
+ for(const d of stages){
+   for(const [name,n] of Object.entries(d[source]))items[name]=(items[name]||0)+n;
+   work+=d.work;assembly+=d.assembly;
+   include(d.project);
+ }
+ const total=Array.from(projects).reduce((sum,id)=>sum+bench.research[id].rp,0);
+ const parts=Object.keys(stockNames).filter(name=>items[name]);
+ const section=(title,desc)=>'<h3>'+title+'<strong>'+desc+'</strong></h3>';
+ const line=(name,value)=>'<div><dt>'+name+'</dt><dd>'+number(value)+'</dd></div>';
+ $('bill').innerHTML=section('Materials',f.name+' × 1')+
+    '<dl>'+parts.map(name=>line(stockNames[name],items[name])).join('')+'</dl>'+
+    '<p class="fine">'+(vve?'Use these parts with Vanilla Vehicles Expanded. Switch to total materials for their ingredients.':
+    'Use these inputs without Vanilla Vehicles Expanded. With it, this is the total before making vehicle parts.')+
+    ' Flight fuel and ammunition are separate.</p>'+
+    section('Work',number(Math.round(work/60)))+
+    (vve?'<dl>'+line('Assembly and equipment',Math.round(assembly/60))+line('Vehicle parts',Math.round(work/60)-Math.round(assembly/60))+'</dl>':'');
+ const projectList=Array.from(projects);
+ $('path').innerHTML=section('Low Skies research',number(total)+' RP')+
+    '<dl>'+projectList.map(id=>line(capFirst(bench.research[id].name),bench.research[id].rp)).join('')+'</dl>'+
+    '<p class="fine">Base costs at industrial tech. Other prerequisites include '+Array.from(requires).join(', ')+'.</p>';
+}
+$('costView').onchange=updateBill;

@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Defs>
+  <SoundDef>
+    <defName>LS_RotorHeavy</defName>
+    <sustain>true</sustain>
+    <context>MapOnly</context>
+    <maxSimultaneous>2</maxSimultaneous>
+    <priorityMode>PrioritizeNearest</priorityMode>
+    <subSounds>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <pitchRange>0.83~0.86</pitchRange>
+        <volumeRange>23~23</volumeRange>
+        <sustainAttack>1.1</sustainAttack>
+        <sustainRelease>1.15</sustainRelease>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>LowSkies/Rotors</clipPath>
+          </li>
+        </grains>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>LS_RotorMedium</defName>
+    <sustain>true</sustain>
+    <context>MapOnly</context>
+    <maxSimultaneous>2</maxSimultaneous>
+    <priorityMode>PrioritizeNearest</priorityMode>
+    <subSounds>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <pitchRange>0.97~1.01</pitchRange>
+        <volumeRange>23~23</volumeRange>
+        <sustainAttack>1.1</sustainAttack>
+        <sustainRelease>1.15</sustainRelease>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>LowSkies/Rotors</clipPath>
+          </li>
+        </grains>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>LS_RotorLight</defName>
+    <sustain>true</sustain>
+    <context>MapOnly</context>
+    <maxSimultaneous>2</maxSimultaneous>
+    <priorityMode>PrioritizeNearest</priorityMode>
+    <subSounds>
+      <li>
+        <muteWhenPaused>true</muteWhenPaused>
+        <pitchRange>1.10~1.14</pitchRange>
+        <volumeRange>23~23</volumeRange>
+        <sustainAttack>1.1</sustainAttack>
+        <sustainRelease>1.15</sustainRelease>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>LowSkies/Rotors</clipPath>
+          </li>
+        </grains>
+      </li>
+    </subSounds>
+  </SoundDef>
+</Defs>

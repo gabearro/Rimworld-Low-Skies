@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Research Tree removes redundant visible edges. Under VVE, Fabrication
+       is already upstream of Lantern via Aerial vehicles. Keep the actual
+       gate for 1.3 colonies that unlocked Lantern before that link existed. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ResearchProjectDef[defName="VVE_AerialVehicles"]/prerequisites/li[.="Fabrication"]</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationRemove">
+          <xpath>Defs/ResearchProjectDef[defName="LS_Turboshaft" or defName="LS_FieldRefits" or defName="LS_Assault"]/prerequisites/li[.="Fabrication"]</xpath>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ResearchProjectDef[defName="LS_Turboshaft" or defName="LS_FieldRefits" or defName="LS_Assault"]</xpath>
+          <value>
+            <hiddenPrerequisites>
+              <li>Fabrication</li>
+            </hiddenPrerequisites>
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>
