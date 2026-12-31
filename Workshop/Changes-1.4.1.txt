@@ -1,0 +1,9 @@
+Low Skies 1.4.1 for RimWorld 1.7
+
+• Fly the Lantern, Gannet, Trestle, Shrike and Kestrel locally or across the world.
+• Research the five airframes, rockets and refits. Install 15 model-specific upgrades.
+• Use rescue hoists, a detachable freight pod, fitted guns, door shooters and rockets.
+• Keep a lift in progress through brief pilot changes. Check the inspection panel for emergency landing reasons.
+• Preserve Fabrication requirements in older colonies using Research Tree (Continued) and Vanilla Vehicles Expanded.
+
+Requires Harmony and Vehicle Framework. Combat Extended is optional.
