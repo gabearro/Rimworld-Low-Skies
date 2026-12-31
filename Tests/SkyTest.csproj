@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>SkyTest</AssemblyName><OutputPath>Driver/Assemblies/</OutputPath></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <ProjectReference Include="../LowSkies.csproj" Private="false"/>
+  </ItemGroup>
+</Project>

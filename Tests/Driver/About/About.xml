@@ -1,0 +1,6 @@
+<ModMetaData>
+ <name>Low Skies test bench</name><author>gabriel</author><packageId>gabriel.skytest</packageId>
+ <supportedVersions><li>1.7</li></supportedVersions>
+ <description>Developer diagnostics for a new disposable test map only.</description>
+ <loadAfter><li>gabriel.lowskies</li><li>CETeam.CombatExtended</li></loadAfter>
+</ModMetaData>
