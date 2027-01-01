@@ -4,29 +4,45 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 
 Low Skies adds five helicopters you can paint, arm and fly over the map.
 
-• S-14 Shrike has a 6-cell troop winch and four door shooters. They use their own guns, and anyone on the ground can shoot back through the open doors.
-• K-22 Kestrel has two mounts and one gunner. Try a cannon on one side and a rocket pod on the other.
+• S-14 Shrike carries four door shooters. They use their own guns, and enemies can shoot back through the open doors.
+• K-22 Kestrel has two mounts and one gunner. Try a cannon on one wing and a rocket pod on the other.
 • L-3 Lantern has two rescue litters and a hoist that reaches 6 cells.
 • G-8 Gannet seats ten, has a 9-cell hoist and can land on shallow water.
-• T-12 Trestle lifts a freight pod with up to 2,000 kg of goods and carries it to another map.
+• T-12 Trestle carries 150 kg onboard, or 250 kg with the braced load frame. Its detachable pod holds another 2,000 kg of freight.
 
-Getting started
+Your first flight
 
-Research Lantern rescue helicopter at a high-tech research bench. Build under Architect → Vehicles. Park and open Customize to install upgrades. Fill the tank with chemfuel and board a pilot.
+Research Lantern rescue helicopter at a high-tech research bench. Build it under Architect → Vehicles. Fill the tank with chemfuel and board a pilot.
 
-Use Lift off to fly over your colony. For a raid, use Launch and choose Stay airborne in the attack menu. Use Orbit to circle a target and Leave map to fly home.
+Use Lift off to fly over your colony. To raid a settlement, use Launch and choose Stay airborne in the attack menu. Use Orbit to circle a target, Hover to hold position and Leave map to fly home.
 
-Squad orders
+Crash landings
 
-Hover in a Shrike, Lantern or Gannet. Use Insert squad and mark open, dry ground. Each pawn arrives drafted on a separate cell. Use Extract squad to bring them aboard one at a time. Hold each pickup cell until the harness arrives. Lower pawn and Hoist pawn handle individual trips.
+A disabled helicopter keeps moving in the direction it was flying. On open ground, a conscious pilot can sometimes save a badly damaged aircraft. A lower, slower approach helps. A building or mountainside can wreck the helicopter and seriously injure the crew. Follow the skid marks to recover scattered cargo.
 
-Weapons and ammo
+Running out of fuel between maps creates a crash site. Send fuel and medicine or pick up the survivors. If hostile scavengers are approaching, you’ll get a warning.
 
-Park and open Customize to install a Rill, Rasp, Borer or Thistle directly on a compatible hardpoint. Use Load cargo and Fit weapons to put any reusable ranged weapon on a free hardpoint. The gun counts toward total payload. Single-use weapons cannot be fitted. Mount fire and Door fire let you choose targets separately. Each group can fire automatically. Order rockets, explosives and beams manually.
+Troops and casualties
 
-Without CE, each Thistle shot uses one high-explosive shell. With CE ammo enabled, mounted guns draw from cargo. Choose Ammo in Fit weapons or the Crew panel to set each mount separately. The gunner returns unused rounds to cargo on reload and waits if your chosen type runs out. Door shooters check their own inventory first. With CE ammo disabled, no spare ammunition is needed.
+Hover in a Shrike, Lantern or Gannet. Choose Insert squad, select the passengers and mark open, dry ground. Each pawn arrives drafted on a separate cell. Use Extract squad to pick them up one at a time. Keep each pawn on their pickup cell until the harness arrives. For one pawn, use Lower pawn or Hoist pawn.
 
-Open Ammo targets to set how much of each round to carry. Both mounts share one supply. Save and load sends haulers for what’s missing. Leave Top up after landing at home on to refill after a normal landing at your colony.
+Freight
+
+Build a Trestle freight pod under Vehicles. Select Pack freight and let haulers finish. Hover within 7 cells and use Hook pod. At the destination, use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight. The helicopter keeps its onboard supplies.
+
+Weapons
+
+Park and open Customize to install a Rill, Rasp, Borer or Thistle on a compatible hardpoint. To fit any reusable ranged weapon from your colony, use Load cargo, wait for the gun to arrive and open Fit weapons. Both kinds count toward the helicopter’s total payload. Single-use weapons cannot be fitted.
+
+Use Mount fire for the gunner and Door fire for riders. You can let each group pick targets automatically. Give direct orders for rockets, explosives, overhead weapons and beams.
+
+Ammunition
+
+Without CE, each Thistle shot uses one high-explosive shell. With CE ammo disabled, no spare ammunition is needed.
+
+With CE ammo enabled, choose Ammo in Fit weapons or the Crew panel to select a round for each mount. Mounted guns draw from onboard cargo. The gunner returns unused rounds to cargo on reload. Door shooters use their own supply first.
+
+Open Ammo targets and set the total to carry for each type. Rounds in cargo and mounted guns both count. If you have 45 FMJ rounds and want 120, click “Save and load” to request 75 more. Enable “Top up after landing at home” to repeat this after a normal landing at your colony.
 
 Load Vanilla Vehicles Expanded before Low Skies if you use it. Load CE after Low Skies. Keep only one copy of Low Skies enabled.
 

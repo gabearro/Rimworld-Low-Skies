@@ -1,0 +1,12 @@
+Low Skies 1.8.0 for RimWorld 1.7
+
+• A helicopter that loses its engine, rotor, flight controls or most of its airframe keeps moving in the direction it was flying. Open ground gives it room to slide. Colliding with a building or a mountainside can seriously injure the crew or leave a wreck.
+• A conscious pilot can save the helicopter on open ground even after a normally fatal hit. Lower speed and height improve the odds. The crew gets out and the aircraft needs extensive repairs. The original equipment, cargo and pod stay aboard.
+• Wrecks leave a trail of cargo and salvage along the slide. Look for gouges in soil or scrapes on pavement. The marks fade over two days.
+• A wrecked Trestle can shed its pod well behind the airframe. The crash letter marks both locations. Look for bent panels and a crushed roof. Unload the freight there or send another Trestle to pick it up. Repairs restore its original appearance.
+• Running out of chemfuel between maps creates a crash site. Send help, refuel on site or take the crew out by caravan. If scavengers are coming, a warning gives you time to prepare. Peaceful games skip the attack.
+• On a map that is already open, the helicopter comes down there. There is no second map or scavenger event.
+• The Trestle has two separate storage spaces. Carry 150 kg onboard, or 250 kg with the braced load frame, plus 2,000 kg of goods in a detachable freight pod.
+• A full pod leaves the onboard hold available for weapons, ammo and supplies. The 100 kg frame takes up no cargo space. Its weight still affects the cable and rotor wash.
+• Fit weapons and the Crew panel show both loads separately. Open Pod contents to see a single total for identical stacks. Ammo targets include rounds in onboard cargo and mounted guns.
+• Existing saves keep their cargo. If a Trestle is carrying more than the new onboard limit, land and unload the excess before taking off again. Dropping the pod will only leave the freight behind.

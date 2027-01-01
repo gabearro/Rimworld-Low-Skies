@@ -108,12 +108,16 @@ function begin(title){
  body=root(3200,1800)+'<title>Low Skies • '+escape(title)+'</title>';
  words=[];scope='heading';
  r(0,0,1600,900,paper);r(0,0,1600,132,dark);
- add(kit.wordmark(52,36,60));
- text(1548,89,title,63,760,'end',cream,1015);
+ left(49,91,title,68,740,cream,1160);
+ add(kit.wordmark(1267,43,46,{fill:'#a6c4c6'}));
 }
-function guide(number,slug,title,fn){
+const plates=require('../Gallery.json').filter(row=>!row.source);
+function guide(slug,title,fn){
+ const row=plates.find(item=>item.file.slice(3)===slug+'.png');
+ assert(row && row.title===title,slug+' missing or mislabeled in Gallery.json');
+ const number=Number(row.file.slice(0,2));
  if(wanted.size&&!wanted.has(String(number)))return;
- slide=String(number).padStart(2,'0')+'-'+slug;
+ slide=row.file.slice(0,-4);
  begin(title);fn();
  const svg=body+'</svg>';
  save(path.join(report,slide+'.svg'),svg);
@@ -126,20 +130,21 @@ function guide(number,slug,title,fn){
 }
 function label(name,x,y,role,limit){
  const code=stock[name].code;
- text(x,y,code+' '+name,58,760,'middle',ink,limit);
+ const hold=stock[name].cargo.toLocaleString('en-US')+' kg';
+ text(x,y,code+' '+name+'  ·  '+hold,56,740,'middle',ink,limit);
  text(x,y+52,role,46,560,'middle',teal,limit);
 }
 const names=['Shrike','Kestrel','Lantern','Gannet','Trestle'];
-guide(1,'Fleet','Meet the fleet',()=>{
+guide('Fleet','Onboard cargo before upgrades',()=>{
  r(0,132,1600,375,sand);
  for(const [n,x,y,w,role,ty,limit] of [
   ['Shrike',400,271,572,'Four door shooters',416,725],['Kestrel',1200,270,542,'Two weapon mounts',416,725],
-  ['Lantern',266,645,461,'Two rescue litters',804,480],['Gannet',800,645,475,'Shallow water landings',804,485],['Trestle',1334,645,478,'Detachable freight pod',804,475]]){
+  ['Lantern',266,645,461,'Two rescue litters',804,480],['Gannet',800,645,475,'Shallow-water landings',804,485],['Trestle',1334,645,478,'Plus a 2,000 kg pod',804,475]]){
   group(n,()=>{fitIllustration(x,y<500?247:634,limit,197,()=>plain(n,x,y,w,'Fleet'+n,{bank:-4,elevation:12,open:n==='Shrike'}));label(n,x,ty,role,limit)});
  }
  line(0,507,1600,507);line(800,132,800,507);line(533,507,533,900);line(1067,507,1067,900);
 });
-guide(2,'Raid','Raiding without landing',()=>{
+guide('Raid','Raiding without landing',()=>{
  // Crop the actual attack menu in the SVG. Match the upper and lower margins.
  const raw=fs.readFileSync(path.join(workshop,'Screens','Raid-menu.png'));
  r(0,132,729,768,'#28464b');
@@ -177,7 +182,7 @@ function comparison(info){
  }
  line(800,132,800,485,dark,6);line(800,485,800,900,keyline,4);
 }
-guide(4,'Combat','Who does the shooting?',()=>comparison([
+guide('Combat','Door shooters and gunners',()=>comparison([
  {name:'Shrike',paint:(x,y,id)=>plain('Shrike',x,y,713,id,{open:true,elevation:12,bank:-3}),
   main:['Up to four door shooters','can use their own guns.'],tip:['Open doors expose them','to fire from the ground.']},
  {name:'Kestrel',paint:(x,y,id)=>{
@@ -201,7 +206,7 @@ const guns=[
  ['Lance','Borer','20 mm cannon','Shrike and Kestrel','Shrike','20 × 102 mm NATO'],
  ['Salvo','Thistle','Rocket pod','Shrike and Kestrel','Aircraft rockets','57 mm direct-fire rockets']
 ];
-guide(7,'Weapons','Aircraft weapons',()=>{
+guide('Weapons','Aircraft weapons',()=>{
  const pos=[46,570,1112];
  tableHeader(['In Customize','Fits on','Research'],pos);
  line(530,132,530,900,keyline);line(1079,132,1079,900,keyline);
@@ -214,48 +219,55 @@ guide(7,'Weapons','Aircraft weapons',()=>{
    left(pos[2],y+17,project,48,600,ink,455);
  });
 });
-guide(8,'Hardpoints','Two ways to fit a gun',()=>{
+// Show a full-width detail from an actual game panel, at its original proportions.
+function panel(file,sx,sy,sw,sh,x,y,width){
+ const raw=fs.readFileSync(path.join(workshop,'Screens',file+'.png'));
+ const {width:w,height:h}=PNG.sync.read(raw);
+ assert(sx>=0&&sy>=0&&sx+sw<=w&&sy+sh<=h);
+ add('<svg x="'+x+'" y="'+y+'" width="'+width+'" height="'+(width*sh/sw)+'" viewBox="'+[sx,sy,sw,sh].join(' ')+'" overflow="hidden">'+png(raw,0,0,w,h)+'</svg>');
+}
+guide('Hardpoints','Two ways to fit a gun',()=>{
  r(0,132,882,768,'#28464b');
  group('Hardpoints',()=>{
-  const shot=fs.readFileSync(path.join(workshop,'Screens','Hardpoints.png'));
-  add(png(shot,40,178,802,473));r(40,651,802,5,gold);
-  lines(441,742,['Try a cannon on the left and','a colony gun on the right.'],49,61,799,'middle',600,cream);
+  fitIllustration(441,279,575,206,()=>plain('Kestrel',441,283,520,'LoadoutKestrel',{bank:-5,phase:38}));
+  panel('Mixed',0,209,1119,248,0,410,882);
+  lines(441,717,['A Borer cannon on the left.','A spare pistol on the right.'],49,63,797,'middle',600,cream);
  });
  group('Upgrade',()=>{
   icon('Icons/Lance',986,226,137);
   left(1083,241,'Aircraft weapon',54,700,ink,471);
-  lines(929,339,['Park and open Customize.','Pick a gun for the mount.','A mechanic installs it.'],49,59,627,'start');
+  lines(929,339,['Open Customize. Select','a weapon for the mount,','then choose Upgrade.'],49,59,627,'start');
  });
  line(933,513,1550,513);
  group('ColonyGun',()=>{
   icon('UI/Fit',986,608,125);
   left(1083,622,'Colony gun',54,700,ink,467);
-  lines(929,719,['Load any reusable ranged','weapon into cargo. Pick a','mount in Fit weapons.'],49,57,622,'start');
+  lines(929,719,['Load a reusable ranged','weapon as cargo. Open','Fit weapons and select Fit.'],49,57,622,'start');
  });
 });
-guide(9,'Tactics','Insert and extract a squad',()=>{
+guide('Tactics','Insert and extract a squad',()=>{
  r(0,132,702,768,'#28464b');
  group('Squad',()=>{
   const shot=fs.readFileSync(path.join(workshop,'Screens','Squad.png'));
   add(png(shot,46,170,610,688));r(46,858,610,5,gold);
  });
  group('Insert',()=>{
-  icon('UI/Insert',834,242,160);
-  left(968,251,'Insert squad',57,700,ink,570);
-  lines(768,375,['Choose troops and mark a drop','zone. They land one at a time,','drafted and ready to fight.'],50,59,782,'start');
+  icon('UI/Insert',834,224,132);
+  left(956,242,'Insert squad',57,700,ink,570);
+  lines(768,345,['Select your pawns and mark dry,','open ground. They land drafted,','one pawn per cell.'],49,58,782,'start');
  });
- line(763,547,1550,547);
+ line(763,508,1550,508);
  group('Extract',()=>{
-  icon('UI/Extract',834,651,151);
-  left(968,661,'Extract squad',57,700,ink,556);
-  lines(768,772,['Stay within 6 cells of a Shrike or','Lantern, or 9 cells of a Gannet.'],49,59,785,'start');
+  icon('UI/Extract',834,603,132);
+  left(956,621,'Extract squad',57,700,ink,556);
+  lines(768,728,['Hover within 6 cells in a Shrike','or Lantern, or 9 in a Gannet.','Keep each pawn in place.'],49,58,782,'start');
  });
 });
-guide(11,'Rescue','Getting the wounded home',()=>comparison([
+guide('Rescue','Getting the wounded home',()=>comparison([
  {name:'Lantern',paint:(x,y,id)=>plain('Lantern',x,y,655,id,{bank:-4,phase:48}),
   main:['Hover within 6 cells.','Choose Hoist pawn.'],tip:['The Lantern can take','two patients on litters.']},
  {name:'Gannet',water:true,paint:(x,y,id)=>plain('Gannet',x,y+8,708,id,{bank:-1,elevation:14}),
-  main:['Ten seats in all, including','one rescue litter.'],tip:['Land on shallow water','or hoist from 9 cells.']}
+  main:['Room for ten, including the','crew and one patient.'],tip:['Land on shallow water or','lift a pawn from 9 cells away.']}
 ]));
 function suspended(){
  const {Scene}=require('../../Art/Model/geometry.cjs');
@@ -273,17 +285,18 @@ function suspended(){
  }
  return a.place(401,422,785,0,lines+model,'');
 }
-guide(14,'Freight','Moving freight',()=>{
+guide('Freight','Carry freight between maps',()=>{
  group('Trestle',()=>{
   r(0,132,809,126,'#28464b');
-  text(404,216,'T-12 Trestle',62,700,'middle',cream,723);
+  text(404,187,'T-12 Trestle',52,700,'middle',cream,723);
+  text(404,239,stock.Trestle.cargo+' kg onboard  +  '+balance.pod.capacity.toLocaleString('en-US')+' kg in the pod',44,600,'middle',pale,748);
   horizon(0,258,809,642,'dawn');
   fitIllustration(405,560,752,538,()=>add(suspended()));
  });
  for(const [i,[sym,title,body]] of [
-  ['Freight','1. Pack freight',['Build a freight pod. Load','up to '+balance.pod.capacity.toLocaleString('en-US')+' kg of goods.']],
-  ['Hook','2. Hook pod',['Hover within 7 cells once','your pawns finish loading.']],
-  ['Release','3. Lower pod',['Pick a clear 3 × 4 pad.','Choose Unload freight.']]
+  ['Freight','1. Pack freight',['Select the pod and','choose what to pack.']],
+  ['Hook','2. Hook pod',['Hover within 7 cells','of the packed pod.']],
+  ['Release','3. Lower pod',['Pick a clear 3 × 4 spot.','Click “Unload freight”.']]
  ].entries())group(sym,()=>{
   const cy=265+253*i;
   icon('UI/'+sym,920,cy,155);
@@ -292,12 +305,12 @@ guide(14,'Freight','Moving freight',()=>{
   if(i<2)line(856,388+253*i,1552,388+253*i);
  });
 });
-guide(16,'Research','Where do I start?',()=>{
+guide('Research','Where do I start?',()=>{
  r(0,132,1600,284,sand);
  group('Lantern',()=>{
   fitIllustration(271,272,447,219,()=>plain('Lantern',274,282,455,'RootLantern'));
   left(548,222,'Lantern rescue helicopter',58,700,ink,985);
-  lines(551,301,['Research it at a high-tech bench.','Build under Architect > Vehicles.'],51,62,983,'start');
+  lines(551,301,['Use a high-tech research bench.','Build under Architect > Vehicles.'],51,62,983,'start');
  });
  line(0,416,1600,416);line(834,416,834,900);
  group('Rotorcraft',()=>{
@@ -325,34 +338,34 @@ guide(16,'Research','Where do I start?',()=>{
   lines(891,788,['Check each project for other','research and facilities you need.'],43,55,662,'start',550,dim);
  });
 });
-guide(17,'Refits','Airframe upgrades',()=>{
+guide('Refits','Airframe upgrades',()=>{
  r(0,132,1600,134,sand);
- left(52,191,'Park and open Customize. Fit the cargo supports first.',48,600,ink,1490);
- left(52,244,'Research Helicopter refits for the tank and specialist upgrade.',46,600,ink,1490);
- const columns=[44,393,768,1093];
+ left(52,191,'Park and open Customize. Install the cargo upgrade first.',48,600,ink,1490);
+ left(52,244,'Research Helicopter refits to unlock the other two upgrades.',46,600,ink,1490);
+ const columns=[42,302,774,1080];
  r(0,266,1600,102,'#dcd3b9');
- for(const [i,title] of ['Helicopter','Cargo supports','Reserve tank','Specialist upgrade'].entries()){
+ for(const [i,title] of ['Helicopter','Cargo upgrade','Reserve tank','Specialist upgrade'].entries()){
   left(columns[i],334,title,46,700,ink,(columns[i+1]||1600)-columns[i]-45);
  }
- const options={Shrike:['Mounted weapons','20% less aim time'],Kestrel:['World speed +1.4','Local speed ≈ +10%'],Lantern:['8-cell hoist'],Gannet:['11-cell hoist'],Trestle:['9-cell sling']};
+ const options={Shrike:['Mounted weapons','20% less aim time'],Kestrel:['World speed +1.4','Map speed ≈ +10%'],Lantern:['8-cell hoist'],Gannet:['11-cell hoist'],Trestle:['9-cell sling']};
  for(let i=0;i<5;i++){
   const y=368+106.4*i;
   if(i%2)r(0,y,1600,107,'#eee8d7');
   if(i)line(0,y,1600,y,keyline,2);
   const name=names[i],row=balance.kits[name].refits;
   group(name,()=>{
-    left(46,y+70,name,47,700,ink,276);
-    icon('Refits/Rack',435,y+54,85);
-    left(512,y+70,'+'+row[0].amount+' kg',48,600,ink,205);
-    icon('Refits/Tank',810,y+54,83);
-    left(872,y+70,'+'+row[1].amount+' fuel',47,600,ink,178);
-    icon('Refits/'+row[2].icon,1124,y+54,84);
-    lines(1190,y+(options[name].length===2?45:69),options[name],44,47,384,'start');
+    left(42,y+70,name,47,700,ink,209);
+    left(303,y+44,row[0].name,42,600,ink,423);
+    left(303,y+89,'+'+row[0].amount+' kg',42,700,teal,422);
+    icon('Refits/Tank',806,y+54,77);
+    left(861,y+70,'+'+row[1].amount+' fuel',45,600,ink,177);
+    icon('Refits/'+row[2].icon,1115,y+54,82);
+    lines(1180,y+(options[name].length===2?45:69),options[name],44,47,395,'start');
   });
  }
  for(const v of columns.slice(1))line(v-34,266,v-34,900,keyline,2);
 });
-guide(18,'Ammunition','What ammo do I need?',()=>{
+guide('Ammunition','Which rounds should I load?',()=>{
  r(0,132,744,768,'#28464b');
  group('NoCE',()=>{
   left(55,225,'Without CE',56,700,cream,655);
@@ -374,7 +387,35 @@ guide(18,'Ammunition','What ammo do I need?',()=>{
     else left(1142,y+15,ammo,44,600,ink,421);
   });
   line(790,741,1556,741);
-  lines(790,801,['Choose Ammo for each mount.','Set quantities in Ammo targets.'],44,53,754,'start',600,dim);
+  lines(790,801,['Pick a round for each mount.','Set totals in Ammo targets.'],44,53,754,'start',600,dim);
  });
 });
+guide('Ammo-targets','How ammo targets work',()=>{
+ // Two rows from the parked Kestrel's actual Ammo targets dialog.
+ group('Parked',()=>{
+  r(0,132,1600,406,'#15191d');
+  panel('Ammo-targets',0,0,1356,341,0,132,1600);
+ });
+ group('Example',()=>{
+  r(0,536,1600,100,sand);
+  for(const [x,s] of [[167,'Ammo'],[510,'On board'],[918,'Your target'],[1370,'Haulers bring']])
+   text(x,605,s,51,700,'middle',ink,408);
+  for(const [i,[kind,aboard,target]] of [['FMJ',45,120],['AP',18,60]].entries()){
+   const y=701+i*91;
+   group(kind,()=>{
+    text(167,y,kind,55,700,'middle',ink,235);
+    text(510,y,String(aboard),56,600,'middle',ink,280);
+    text(918,y,String(target),56,700,'middle',ink,300);
+    text(1370,y,(target-aboard)+' rounds',54,700,'middle',teal,392);
+   });
+  }
+  line(48,725,1552,725,keyline,2);
+  for(const x of [319,713,1137])line(x,550,x,802,keyline,2);
+ });
+ group('Restock',()=>{
+  r(0,816,1600,84,'#28464b');
+  text(800,874,'Click “Save and load” to request the missing rounds.',47,600,'middle',cream,1520);
+ });
+});
+if(!wanted.size)assert.equal(output.length,plates.length,'Missing illustrated guide');
 if(output.some(row=>row.size>999999||row.overs.length))throw new Error('Review guide size or text bounds.');

@@ -1,7 +1,6 @@
 #!/bin/bash
-# Render the Workshop clips from our original HD RimWorld recordings.
-# Input for each recording is the 1600 x 1100 master with a 100 px footer.
-# The scene uses the top 1600 x 1000, including the game's HUD on the raid.
+# Render the Workshop clips from our own 1600 × 1100 RimWorld recordings.
+# The scene uses 900 of the 1000 game rows. The master's footer is never included.
 set -euo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
@@ -11,15 +10,26 @@ mkdir -p "$destination"
 command -v ffmpeg >/dev/null
 test -n "$ORIGINALS"
 node "$here/captions.cjs"
-cc -O2 "$here/compress.c" -o "$destination/compress"
+export MANIFEST="$here/../Gallery.json"
+
+# Rotate the GIF's loop point so even a static Steam thumbnail is an action frame.
+# Preserve chronological order in the continuous HD reel.
+scene(){
+ local y=$1 phase=$2 fps=$3
+ local base="[0:v]crop=1600:900:0:$y"
+ if [ "$phase" != 0 ];then
+   base="$base,split[head][tail];[head]trim=end=$phase,setpts=PTS-STARTPTS[a];[tail]trim=start=$phase,setpts=PTS-STARTPTS[b];[b][a]concat=n=2:v=1:a=0"
+ fi
+ printf '%s' "$base,fps=$fps:round=up,format=rgb24[play];[1:v]format=rgba[label];[play][label]overlay=0:0:format=rgb:eof_action=repeat"
+}
 encode_clip(){
- local slug=$1 movie=$2 start=$3 span=$4 width=$5 fps=$6 colors=$7 threshold=$8
- local h=$((width*72/100))
- h=$((2*((h+1)/2)))
+ local slug=$1 movie=$2 start=$3 span=$4 y=$5 phase=$6 width=$7 fps=$8 colors=$9 threshold=${10}
+ test $((width%32)) -eq 0
+ local h=$((width*9/16))
  local dst="$destination/$slug-$width-$fps-$colors-$threshold.gif"
  local cap="$art/Captions/$slug.png"
-  ffmpeg -nostdin -y -v error -threads 3 -ss "$start" -t "$span" -i "$ORIGINALS/$movie" -framerate "$fps" -i "$cap" -filter_complex_threads 2 \
-   -filter_complex "[0:v]fps=$fps,crop=1600:1000:0:0,format=rgb24[play];[1:v]format=rgb24[label];[play][label]vstack=inputs=2:shortest=0,scale=$width:$h:flags=lanczos,format=rgb24[v]" \
+ ffmpeg -nostdin -y -v error -threads 3 -ss "$start" -t "$span" -i "$ORIGINALS/$movie" -framerate "$fps" -i "$cap" -filter_complex_threads 2 \
+   -filter_complex "$(scene "$y" "$phase" "$fps"),scale=$width:$h:flags=lanczos,format=rgb24[v]" \
    -map '[v]' -an -fps_mode passthrough -pix_fmt rgb24 -c:v rawvideo -f rawvideo - \
   | "$destination/compress" "$width" "$h" "$threshold" \
   | ffmpeg -nostdin -y -v error -threads 2 -framerate "$fps" -video_size "$width"x"$h" -pixel_format rgb24 -f rawvideo -i - -filter_complex_threads 2 \
@@ -27,30 +37,33 @@ encode_clip(){
     -gifflags +offsetting+transdiff -loop 0 -map_metadata -1 "$dst"
  wc -c "$dst"
 }
-export MANIFEST="$here/../Gallery.json"
+rows(){
+ node -e 'for(const r of require(process.env.MANIFEST))if(r.source)console.log([r.file.slice(0,-4),r.source,r.start,r.length,r.cropY,r.phase,...r.encoding].join(" "))'
+}
 if [ "$#" -eq 5 ];then
- args=$(node -e 'const r=require(process.env.MANIFEST).find(d=>d.file.startsWith(process.argv[1]+"-")); if(!r?.source)throw new Error("Missing clip");console.log([r.file.slice(0,-4),r.source,r.start,r.length].join(" "))' "$1")
- read -r slug movie start span <<< "$args"
- encode_clip "$slug" "$movie" "$start" "$span" "$2" "$3" "$4" "$5"
+ cc -O2 "$here/compress.c" -o "$destination/compress"
+ read -r slug movie start span y phase _ < <(rows | grep "^$1-")
+ encode_clip "$slug" "$movie" "$start" "$span" "$y" "$phase" "$2" "$3" "$4" "$5"
  exit 0
 fi
 if [ "$#" -eq 1 ] && [ "$1" = gif ];then
- while read -r slug movie start span width fps colors threshold;do
-   encode_clip "$slug" "$movie" "$start" "$span" "$width" "$fps" "$colors" "$threshold"
+ cc -O2 "$here/compress.c" -o "$destination/compress"
+ while read -r slug movie start span y phase width fps colors threshold;do
+   encode_clip "$slug" "$movie" "$start" "$span" "$y" "$phase" "$width" "$fps" "$colors" "$threshold"
    candidate="$destination/$slug-$width-$fps-$colors-$threshold.gif"
    test "$(wc -c < "$candidate")" -lt 1000000
    cp "$candidate" "$destination/$slug.gif"
- done < <(node -e 'for(const r of require(process.env.MANIFEST))if(r.source)console.log([r.file.slice(0,-4),r.source,r.start,r.length,...r.encoding].join(" "))')
+ done < <(rows)
  exit 0
 fi
 if [ "$#" -eq 1 ] && [ "$1" = hd ];then
  : > "$destination/edits.txt"
- while read -r slug movie start span;do
+ while read -r slug movie start span y _;do
    ffmpeg -nostdin -y -loglevel error -threads 3 -ss "$start" -t "$span" -i "$ORIGINALS/$movie" -framerate 30 -i "$art/Captions/$slug.png" \
-    -filter_complex_threads 2 -filter_complex "[0:v]fps=30,crop=1600:1000:0:0[play];[play][1:v]vstack=inputs=2:shortest=0,format=yuv420p[v]" \
+    -filter_complex_threads 2 -filter_complex "$(scene "$y" 0 30),format=yuv420p[v]" \
     -map '[v]' -an -fps_mode cfr -c:v libx264 -preset fast -crf 16 -threads 4 -movflags +faststart -map_metadata -1 -map_chapters -1 "$destination/$slug.mp4"
    echo "file '$slug.mp4'" >> "$destination/edits.txt"
- done < <(node -e 'for(const r of require(process.env.MANIFEST))if(r.source)console.log([r.file.slice(0,-4),r.source,r.start,r.length].join(" "))')
+ done < <(rows)
  ffmpeg -nostdin -y -v error -f concat -safe 1 -i "$destination/edits.txt" -c copy -movflags +faststart "$destination/Low-Skies-Gameplay.mp4"
  exit 0
 fi

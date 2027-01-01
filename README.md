@@ -1,4 +1,4 @@
-# Low Skies 1.7.0
+# Low Skies 1.8.0
 
 **RimWorld 1.7 · Compatible with Combat Extended**
 
@@ -10,11 +10,21 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 
 Low Skies adds five original helicopters. Fly over the map, circle a raid, let your crew shoot through the open doors, drop off a squad, recover the wounded or bring a loaded cargo pod home. Paint all five with Vehicle Framework.
 
-[Private Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Low-Skies-Gameplay.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.7.0)
+[Private Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Low-Skies-Gameplay.mp4) · [Crash landings](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Crash-Landings.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.0)
 
 [Install](#install) · [Fleet](#fleet) · [Research and prices](Research-and-costs.md) · [Raids](#raiding-without-a-landing) · [Weapons](#weapons) · [Squad orders](#squad-orders) · [Freight](#rescue-and-freight) · [Build](#build-from-this-source) · [Testing](TESTS.md)
 
-## What changed in 1.7.0
+## What changed in 1.8.0
+
+* A crippled helicopter carries its momentum into a [crash landing](#emergency-landing). Open ground, water, trees, buildings and mountains have different consequences. A hard impact can leave a salvageable wreck.
+* Even after a normally fatal hit, a conscious pilot has a chance to save the airframe on open ground. Lower speed and altitude improve the odds.
+* Follow the skid marks back to scattered supplies. A damaged pod can be picked up with its contents still inside.
+* Running out of fuel between maps opens a crash site. Rescue the crew or get the aircraft flying again. Hostile scavengers may arrive after a warning.
+* The Trestle has a **150 kg onboard hold** and a separate **2,000 kg freight pod**. The braced load frame increases onboard space to **250 kg**. The helicopter keeps its weapons, ammunition and supplies when you drop off the pod.
+* In **Fit weapons** or the airborne **Crew panel**, check each load separately. Open **Pod contents** for an itemized list. The [Hangar](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Hangar.html) planner also shows both capacities.
+* **Updating an existing colony** keeps every item in its original location. A Trestle with more onboard than the new limit can still land. Unload the excess from the aircraft before the next flight. Detaching the pod only removes the freight.
+
+### Changes in 1.7.0
 
 * Open [Ammo targets](#set-ammo-targets) to choose how much of each round to carry. Save one set of targets per helicopter. Haulers can replenish it automatically when it lands at home.
 * A zero control reading by itself no longer forces a landing during a lift. The pilot checks the engine, rotor and controls while the winch is out. [Emergency landings](#emergency-landing) still protect the crew when the aircraft cannot stay up.
@@ -31,7 +41,7 @@ Low Skies adds five original helicopters. Fly over the map, circle a raid, let y
 
 * **Insert squad** and **Extract squad** move selected colonists one by one on the Shrike, Lantern and Gannet. Soldiers arrive drafted on separate cells. Single lifts and casualty recovery are still available.
 * **Customize** installs the Rill, Rasp, Borer and Thistle directly on compatible aircraft. The Kestrel has two independent hardpoints. **Load cargo → Fit weapons** still works for ordinary guns and loose aircraft weapons from an older colony.
-* The Shrike carries **450 kg**, the Gannet **600 kg** and the Trestle **2,150 kg** before upgrades. The freight pod takes **2,000 kg** of goods. Count its 100 kg frame against the Trestle’s limit.
+* The Shrike carries **450 kg** and the Gannet **600 kg** before upgrades. See [freight](#rescue-and-freight) for the Trestle’s separate storage limits.
 * Try **Workshop → Compare cargo** in the Hangar. See how each build compares with the Mosquito, Louie and Cherokee, including the weight of the weapons you chose.
 
 <details>
@@ -69,7 +79,7 @@ To preview the hardware, open **Hangar.html** from the release or rebuild it usi
 
 ## Install
 
-Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
+Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
 
 1. Extract **Low-Skies.zip** into the game's **Mods** directory. Check for `Mods/LowSkies/About/About.xml` and avoid a second nested LowSkies directory. The source archive is for development.
 2. Enable Harmony, Core, the expansions you use, Vehicle Framework and then Low Skies. If you have Vanilla Vehicles Expanded, load it and its requirements before Low Skies. If you play with Combat Extended, enable one CE installation after Low Skies. The CE assembly and armor patch load automatically. Vanilla Vehicles Expanded is optional.
@@ -96,7 +106,7 @@ Use a high-tech research bench. With Vanilla Vehicles Expanded (VVE), start afte
 
 These are industrial base costs. A rescue colony can skip all combat research. A ground crew can fit rockets on Shrike before researching Kestrel.
 
-Choose **Workshop → Compare cargo** in Hangar.html to compare all five aircraft with the Mosquito, Louie and Cherokee. **Stock** shows the base capacities. **Supports** includes the rack upgrades. **My plans** subtracts the weapons and full freight pod you selected for each helicopter.
+Choose **Workshop → Compare cargo** in Hangar.html to compare all five aircraft with the Mosquito, Louie and Cherokee. **Stock** shows the base capacities. **Supports** includes the rack upgrades. Choose **My plans** to see how much onboard space remains after your selected upgrades and mounted weapons. A freight pod has its own capacity.
 
 ### Materials at standard settings
 
@@ -121,7 +131,7 @@ Park, open **Customize**, select the supports on the left and choose **Upgrade**
 | --- | --- | --- | --- |
 | Lantern | Litter racks, +45 kg | +30 fuel | Long hoist, 6 to 8 cells |
 | Gannet | Hull braces, +120 kg | +45 fuel | Long hoist, 9 to 11 cells |
-| Trestle | Braced load frame, +400 kg | +60 fuel | Long sling, 7 to 9 cells |
+| Trestle | Braced load frame, +100 kg onboard | +60 fuel | Long sling, 7 to 9 cells |
 | Shrike | Armored racks, +90 kg | +50 fuel | Stabilized sight, 20% shorter mounted weapon aim time |
 | Kestrel | Ammunition lockers, +40 kg | +40 fuel | Coaxial gearbox, +1.4 world speed and about 10% more local speed |
 
@@ -131,11 +141,11 @@ Park, open **Customize**, select the supports on the left and choose **Upgrade**
 
 Every aircraft has a pilot seat and a separate mount gunner seat. The seat count below includes both. Clearance is the unrotated ground footprint. Blades and tails overhang it.
 
-| Aircraft | Seats | Door shooters | Cargo | Mounts | Pad | Specialty |
+| Aircraft | Seats | Door shooters | Onboard cargo | Mounts | Pad | Specialty |
 | --- | ---: | ---: | ---: | --- | --- | --- |
 | L-3 Lantern | 7 | 1 | 225 kg | 1 | 3 × 5 | 6-cell hoist and two litters |
 | G-8 Gannet | 10 | 2 | 600 kg | 1 | 3 × 7 | 9-cell hoist, one litter and shallow water landings |
-| T-12 Trestle | 5 | 1 | 2,150 kg | 1 | 3 × 9 | 7-cell hook for a detachable freight pod |
+| T-12 Trestle | 5 | 1 | 150 kg | 1 | 3 × 9 | 7-cell hook for a separate 2,000 kg pod |
 | S-14 Shrike | 9 | 4 | 450 kg | 1 | 3 × 7 | Armored transport with a 6-cell troop winch |
 | K-22 Kestrel | 3 | 1 | 200 kg | 2 | 3 × 7 | Coaxial attack aircraft with two hardpoints |
 
@@ -143,7 +153,7 @@ Every aircraft has a pilot seat and a separate mount gunner seat. The seat count
 
 * **Lift off** starts local flight. Wait for boarding, hauling, refitting and painting to finish. A conscious pilot, working flight controls and fuel are required. The helicopter needs open sky across its entire footprint. **Launch** is Vehicle Framework’s separate world travel command, available while parked.
 * **Fly to** moves to a point and ends in a hover. **Hover** stops a maneuver. **Orbit** offers a radius of 10, 16 or 24 cells and a choice of direction. Choose the center last. A nearby map edge can reduce the radius.
-* **Land** asks for a facing, then a site. Keep it clear of roofs, structures, trees, vehicles and pawns through touchdown. Only Gannet can land on passable shallow water. Deep water is unsuitable for every aircraft. If the pilot becomes incapacitated, fuel runs out or controls fail, the crew stops firing and searches for a clear landing site.
+* **Land** asks for a facing, then a site. Keep it clear of roofs, structures, trees, vehicles and pawns through touchdown. Only Gannet can land on passable shallow water. Deep water is unsuitable for every aircraft. See [emergency landings](#emergency-landing) for pilot loss, fuel exhaustion and critical damage.
 * The hull rises about 4½ cells on screen in a hover and just over five at speed. Click the hull to select the helicopter. Use the shadow and wash to judge the ground position for a pickup. The wash trails behind in forward flight.
 * The wake changes with rotor speed, height, direction of travel, disc size, dry mass, payload, wind and rain. Dry soil and sand throw dust. Snow rises in a white cloud. Open water produces spray, foam and ripples. Paving kicks up much less dust. The wake fades on landing. It is cosmetic and creates no permanent filth, damage or pawn movement.
 
@@ -252,11 +262,13 @@ The pilot returns to the original hover between trips. The crew pauses fire duri
 
 ## Rescue and freight
 
-Build a **Trestle freight pod** in Vehicles. Select it, choose **Pack freight** and let colonists finish hauling. A pod carries up to 2,000 kg of goods and weighs 100 kg empty. Its complete weight counts toward the Trestle’s 2,150 kg limit (2,550 kg with bracing) along with guns and other cargo. Hover within seven cells, or nine with a long sling. Choose **Hook pod**, then click the container. The pod can stay attached across a local landing or a world trip.
+The Trestle carries **150 kg onboard** or **250 kg with the braced load frame**. Mounted weapons, ammunition and supplies share this space. The detachable pod adds **2,000 kg** of separate storage. Even when the pod is full, an unarmed Trestle can still carry its full onboard load.
+
+Build a **Trestle freight pod** under **Architect → Vehicles**. Select the pod, choose **Pack freight** and let colonists finish hauling. Hover within seven cells, or nine with a long sling. Choose **Hook pod**, then click the container. The pod can stay attached across a local landing or a world trip. The cables lift the goods and the 100 kg frame. The frame takes up no cargo space.
 
 Vehicle Framework sends the crew outside when you start a refit. Board them again once the mechanic finishes.
 
-Hover over the pilot and weight line in **Fit weapons** or **Flight crew** to see how much cargo space remains. An installed gun reduces capacity. A loose colony gun counts as ordinary cargo even when fitted. If a pod is too heavy to hook, the message tells you how much to unload. A full pod and a Rasp leave **38 kg** free, or **438 kg** with the braced load frame.
+Hover over the pilot and weight line in **Fit weapons** or **Flight crew** for a breakdown. A Rasp weighs 12 kg, leaving **138 kg** onboard, or **238 kg** with bracing. A colony gun counts once as cargo even when fitted. Select **Pod contents** to see what the ground crew packed. The gunner and ammo haulers use onboard supplies. To use freight, lower the pod and unpack it first.
 
 At the destination, hover and choose **Lower pod**. Pick a 3 × 4 or 4 × 3 pad. A green border means the site is clear. A red border means the pilot cannot deliver there. An amber square marks the first blocked cell. Click to see the reason, then clear the obstruction or choose another site. **Unload freight** empties the grounded container for reuse.
 
@@ -266,7 +278,25 @@ Start from a steady hover. A conscious colonist waits while the pilot moves the 
 
 You can fly with a suspended load. Routine landing and departure orders wait until the line is clear. If the combined flight control reading drops to zero, the pilot checks it again. The aircraft can hold the load in place for up to 20 game ticks while fuel continues to burn. If the pilot, engine, rotor and controls are working, the crew finishes the lift on the individual component readings. After the cable stows, the pilot checks again before descending if the combined reading is still zero.
 
-An empty tank, incapacitated or dead pilot, pilot mental break or disabled flight component still forces an immediate emergency descent. Losing a capable pilot from the seat for 20 ticks also forces a descent. The pilot looks for a clear landing site and tries another if it becomes blocked. Anyone or anything waiting for pickup stays on the ground. A secured passenger or pod stays aboard until an actual handoff.
+If the pilot dies, becomes incapacitated or has a mental break, the helicopter looks for clear ground. It also does this if the pilot seat stays empty for 20 ticks. An empty tank in a steady hover also forces a landing. Anyone waiting for pickup stays on the ground. Secured passengers and freight stay with the aircraft during the descent.
+
+**Loss of lift.** The helicopter goes down if the engine, rotor or flight controls fail, or if airframe integrity falls below 15%. Running out of fuel while moving also starts a glide. The helicopter follows its actual motion, even while aiming sideways, braking or orbiting. A hovering helicopter comes straight down. The crew stops shooting. There is no automatic ammunition order after a crash.
+
+**Impact.** Height, speed, the failed system, load and terrain affect the outcome. Open ground gives the aircraft room to slide. A Gannet can ditch in shallow water. Trees and uneven terrain make the landing harder. A building can take damage, a thin roof can break and a mountain stops the aircraft. A hard impact can seriously injure the crew or leave a wreck. Check the crew first, then repair and refuel a surviving aircraft or deconstruct the wreck for scrap.
+
+**Can the pilot save it?** An engine failure on clear ground usually leaves you with a repair job. Even if a hit would normally destroy the aircraft, a conscious pilot can sometimes bring it down in one piece. Slower and lower is better. The chance is set when the hit lands and survives a reload. Another fatal hit or a collision with a building, trees or a mountainside can still wreck it.
+
+On a clear, level approach, a stationary hover gives a 62% chance to save the airframe at full height, rising to about 87% at quarter height. At full height and cruising speed the Trestle has about a 52% chance and the Kestrel about 19%. These odds apply only to a hit that would otherwise destroy the aircraft. They describe the airframe’s survival. Crew injuries depend on the impact.
+
+A successful last-chance landing leaves a badly damaged helicopter. The crew gets out. Mounted guns, cargo and any attached pod stay on the original aircraft. Have a builder repair it, check the crew and refuel before flying again.
+
+**Finding your gear.** Follow the skid marks back from the wreck. You’ll find dropped cargo and salvage along the path. A faster helicopter can leave a longer trail. The marks fade over two days. The items stay on the ground until someone picks them up or they deteriorate.
+
+**Recovering a pod.** If a Trestle breaks apart, look behind the wreck. The crash letter marks both locations and gives you the distance between them. On a clear approach, the pod can break loose before the helicopter stops. Check the dented container for your freight. Unload it where it fell, or use another Trestle’s **Hook pod** order to bring it back. A builder can repair it in your home area. A Trestle that survives the landing keeps its pod.
+
+**World travel.** If the tank runs dry between maps, a recovery map opens beneath the flight or on the nearest suitable ground. Survivors disembark. Send fuel and medicine, bring another helicopter or reform a caravan. A crash over an existing map uses that map.
+
+**Scavengers.** A new site has a 45% chance to attract a hostile party if the storyteller allows major threats and a suitable faction is available. You get four to nine in-game hours of warning. Select the site to check the time left. The group stays away if the crew leaves or the faction becomes friendly. There is no scavenger event on Peaceful or on an existing map. The site stays open for at least one day and while survivors remain.
 
 Select the aircraft to see the reason and the remaining HP of a failed component. The game log records the flight mode, winch phase, fuel, control reading and component health. It also lists the last impact within 60 ticks when available. A recent hit is a clue, and can involve a different part.
 

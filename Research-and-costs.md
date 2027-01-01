@@ -1,4 +1,4 @@
-# Low Skies 1.7.0 · Research and equipment
+# Low Skies 1.8.0 · Research and equipment
 
 Search for **Lantern** in Research Tree or open the **Low Skies** tab in the standard interface. Build under **Architect → Vehicles**. Use **Workshop** in Hangar.html for a custom bill of materials.
 
@@ -20,26 +20,28 @@ Lantern costs close to a Mosquito in steel and regular components. Its rescue eq
 
 Shrike uses more steel for its armored cabin. Kestrel needs more advanced components and plasteel for its twin mounts and coaxial drive. Guns, ammunition and upgrades are separate purchases, so a rescue colony can save materials by skipping combat equipment.
 
-Installing all three airframe upgrades adds **30–33% of the original steel and 35–42% of the original work**. A support kit adds about a fifth to cargo capacity. A reserve tank adds roughly a fifth to fuel capacity. Neither adds fuel. The longer cable, sight and gearbox address different missions.
+Installing all three airframe upgrades adds **30–33% of the original steel and 35–42% of the original work**. Cargo supports add 20% to onboard capacity on four models. The Trestle gains 100 kg onboard and keeps the same detachable pod. A reserve tank adds roughly a fifth to fuel capacity. Neither adds fuel. The longer cable, sight and gearbox address different missions.
 
 ### Cargo by role
 
-| Aircraft | Stock | With cargo supports | Seats including crew | World flight speed |
+| Aircraft | Onboard | Onboard with supports | Seats including crew | World flight speed |
 | --- | ---: | ---: | ---: | ---: |
 | Mosquito | 100 kg | — | 4 | 10.5 |
+| T-12 Trestle | 150 kg | 250 kg | 5 | 8.4 |
 | K-22 Kestrel | 200 kg | 240 kg | 3 | 14.1 |
 | L-3 Lantern | 225 kg | 270 kg | 7 | 12.5 |
 | S-14 Shrike | 450 kg | 540 kg | 9 | 11.2 |
 | G-8 Gannet | 600 kg | 720 kg | 10 | 10.2 |
 | Louie | 780 kg | — | 6 | 9.95 |
-| T-12 Trestle | 2,150 kg | 2,550 kg | 5 | 8.4 |
 | Cherokee | 4,600 kg | — | 2 | 4.5 |
 
 The Mosquito comes from Vanilla Vehicles Expanded. Louie and Cherokee come from its Tier 3 expansion. The figures use Vehicle Framework’s world flight speed and the stock cargo stat before weapons. Seats include all pilots, gunners and litters.
 
 The Louie has the largest hold among the medium transports. The Gannet gives up 180 kg for extra seats, a winch and water landings. The Shrike gives up another 150 kg for armor and heavy weapon options. The Kestrel’s small hold has to feed two mounts.
 
-The Cherokee carries more than twice as much as a stock Trestle in one trip. The Trestle can place a load without landing and has a higher world flight speed. The 100 kg pod frame and everything inside it count against the aircraft’s limit. Packing 2,000 kg in the pod leaves **50 kg** for other cargo on a stock Trestle or **450 kg** with the braced load frame. The support upgrade never increases the pod’s own size.
+The Trestle carries another **2,000 kg** in a detachable freight pod. Its 100 kg frame takes up no space in either hold. A full pod and a full onboard hold give you **2,150 kg** of usable capacity, or **2,250 kg** with bracing. Weapons and ammo use the onboard hold.
+
+The Cherokee can carry more than twice that in one trip. The Trestle travels faster and can set down its pod without landing. Drop off supplies for a second colony and fly home with the crew’s weapons and ammunition still aboard.
 
 ### Comparing material costs
 
@@ -110,7 +112,7 @@ Park, open **Customize**, select the supports on the left and choose **Upgrade**
 | --- | --- | --- | --- |
 | Lantern | Litter racks, +45 kg | +30 fuel | Long hoist, 6 to 8 cells |
 | Gannet | Hull braces, +120 kg | +45 fuel | Long hoist, 9 to 11 cells |
-| Trestle | Braced load frame, +400 kg | +60 fuel | Long sling, 7 to 9 cells |
+| Trestle | Braced load frame, +100 kg onboard | +60 fuel | Long sling, 7 to 9 cells |
 | Shrike | Armored racks, +90 kg | +50 fuel | Stabilized sight, 20% shorter mounted weapon aim time |
 | Kestrel | Ammunition lockers, +40 kg | +40 fuel | Coaxial gearbox, +1.4 world speed and about 10% more local speed |
 
@@ -153,7 +155,7 @@ A weapon reduces the available payload by its mass. The game accounts for the ou
 
 Either combat system uses the same installation costs. Rill fits every model, Rasp fits all except the Lantern and the two heavy installations fit Shrike or Kestrel. In the cost planner, select guns in **Hangar** and check the installations you want in **Workshop**.
 
-A Kestrel with a Borer and a Thistle uses 57 kg for its guns and has 143 kg free, or 183 kg with ammunition lockers. A Trestle with a full pod and a Rasp has 38 kg free, or 438 kg with bracing. Reserve space for ammunition and any loose guns.
+A Kestrel with a Borer and a Thistle uses 57 kg for its guns and has 143 kg free, or 183 kg with ammunition lockers. A Trestle with a Rasp has 138 kg free onboard, or 238 kg with bracing. A full pod adds 2,000 kg of separate freight. Reserve space for ammunition and any loose guns.
 
 Any reusable ranged weapon from your colony costs no extra materials to fit. Only the aircraft’s total payload limits the weight of a colony gun. Use **Load cargo** and **Fit weapons** on a free hardpoint. The gun still occupies cargo space. This also applies to loose aircraft weapons made before 1.5.0.
 
@@ -167,7 +169,25 @@ Set **Ammo targets** in **Fit weapons** or the airborne **Crew panel**. Each sli
 
 You can fly with a suspended load. Routine landing and departure orders wait until the line is clear. If the combined flight control reading drops to zero, the pilot checks it again. The aircraft can hold the load in place for up to 20 game ticks while fuel continues to burn. If the pilot, engine, rotor and controls are working, the crew finishes the lift on the individual component readings. After the cable stows, the pilot checks again before descending if the combined reading is still zero.
 
-An empty tank, incapacitated or dead pilot, pilot mental break or disabled flight component still forces an immediate emergency descent. Losing a capable pilot from the seat for 20 ticks also forces a descent. The pilot looks for a clear landing site and tries another if it becomes blocked. Anyone or anything waiting for pickup stays on the ground. A secured passenger or pod stays aboard until an actual handoff.
+If the pilot dies, becomes incapacitated or has a mental break, the helicopter looks for clear ground. It also does this if the pilot seat stays empty for 20 ticks. An empty tank in a steady hover also forces a landing. Anyone waiting for pickup stays on the ground. Secured passengers and freight stay with the aircraft during the descent.
+
+**Loss of lift.** The helicopter goes down if the engine, rotor or flight controls fail, or if airframe integrity falls below 15%. Running out of fuel while moving also starts a glide. The helicopter follows its actual motion, even while aiming sideways, braking or orbiting. A hovering helicopter comes straight down. The crew stops shooting. There is no automatic ammunition order after a crash.
+
+**Impact.** Height, speed, the failed system, load and terrain affect the outcome. Open ground gives the aircraft room to slide. A Gannet can ditch in shallow water. Trees and uneven terrain make the landing harder. A building can take damage, a thin roof can break and a mountain stops the aircraft. A hard impact can seriously injure the crew or leave a wreck. Check the crew first, then repair and refuel a surviving aircraft or deconstruct the wreck for scrap.
+
+**Can the pilot save it?** An engine failure on clear ground usually leaves you with a repair job. Even if a hit would normally destroy the aircraft, a conscious pilot can sometimes bring it down in one piece. Slower and lower is better. The chance is set when the hit lands and survives a reload. Another fatal hit or a collision with a building, trees or a mountainside can still wreck it.
+
+On a clear, level approach, a stationary hover gives a 62% chance to save the airframe at full height, rising to about 87% at quarter height. At full height and cruising speed the Trestle has about a 52% chance and the Kestrel about 19%. These odds apply only to a hit that would otherwise destroy the aircraft. They describe the airframe’s survival. Crew injuries depend on the impact.
+
+A successful last-chance landing leaves a badly damaged helicopter. The crew gets out. Mounted guns, cargo and any attached pod stay on the original aircraft. Have a builder repair it, check the crew and refuel before flying again.
+
+**Finding your gear.** Follow the skid marks back from the wreck. You’ll find dropped cargo and salvage along the path. A faster helicopter can leave a longer trail. The marks fade over two days. The items stay on the ground until someone picks them up or they deteriorate.
+
+**Recovering a pod.** If a Trestle breaks apart, look behind the wreck. The crash letter marks both locations and gives you the distance between them. On a clear approach, the pod can break loose before the helicopter stops. Check the dented container for your freight. Unload it where it fell, or use another Trestle’s **Hook pod** order to bring it back. A builder can repair it in your home area. A Trestle that survives the landing keeps its pod.
+
+**World travel.** If the tank runs dry between maps, a recovery map opens beneath the flight or on the nearest suitable ground. Survivors disembark. Send fuel and medicine, bring another helicopter or reform a caravan. A crash over an existing map uses that map.
+
+**Scavengers.** A new site has a 45% chance to attract a hostile party if the storyteller allows major threats and a suitable faction is available. You get four to nine in-game hours of warning. Select the site to check the time left. The group stays away if the crew leaves or the faction becomes friendly. There is no scavenger event on Peaceful or on an existing map. The site stays open for at least one day and while survivors remain.
 
 Select the aircraft to see the reason and the remaining HP of a failed component. The game log records the flight mode, winch phase, fuel, control reading and component health. It also lists the last impact within 60 ticks when available. A recent hit is a clue, and can involve a different part.
 

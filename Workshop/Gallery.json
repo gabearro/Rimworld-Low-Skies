@@ -1,162 +1,184 @@
 [
   {
-    "file": "01-Fleet.png",
-    "title": "Meet the fleet",
-    "description": "Each helicopter in profile, with its specialty."
+    "file": "01-Shrike-door-fire.gif",
+    "title": "Shrike door gunners",
+    "description": "Two colonists fire their own rifles from the open door of a Shrike.",
+    "model": "Shrike",
+    "action": "Door fire",
+    "source": "Door-fire.mp4",
+    "start": 1.66,
+    "length": 3.26,
+    "encoding": [
+      640,
+      15,
+      144,
+      18
+    ],
+    "poster": 0,
+    "phase": 2.64,
+    "cropY": 80,
+    "corner": "bottom-left"
   },
   {
-    "file": "02-Raid.png",
+    "file": "02-Kestrel-rocket.gif",
+    "title": "A Thistle leaves the pod",
+    "description": "A rocket clears the Kestrel’s wing pod, shown at one eighth of normal speed.",
+    "model": "Kestrel",
+    "action": "Rocket launch",
+    "source": "Rocket-launch.mp4",
+    "start": 3.08,
+    "length": 2.4,
+    "encoding": [
+      800,
+      20,
+      192,
+      13
+    ],
+    "poster": 0,
+    "phase": 1.4,
+    "cropY": 40,
+    "corner": "top-right",
+    "slow": 8
+  },
+  {
+    "file": "03-Shrike-insertion.gif",
+    "title": "Squad insertion",
+    "description": "A Shrike lowers three colonists into a clearing, one at a time.",
+    "model": "Shrike",
+    "action": "Insert squad",
+    "source": "Squad-insertion.mp4",
+    "start": 1.13,
+    "length": 8.23,
+    "encoding": [
+      608,
+      12,
+      113,
+      22
+    ],
+    "poster": 0,
+    "phase": 0,
+    "cropY": 80,
+    "corner": "bottom-left"
+  },
+  {
+    "file": "04-Gannet-litter.gif",
+    "title": "A litter for the wounded",
+    "description": "A Gannet lifts a downed colonist on a litter.",
+    "model": "Gannet",
+    "action": "Lift a casualty",
+    "source": "Rescue-and-freight.mp4",
+    "start": 19.38,
+    "length": 4.6,
+    "encoding": [
+      672,
+      15,
+      164,
+      16
+    ],
+    "poster": 0,
+    "phase": 1.67,
+    "cropY": 40,
+    "corner": "bottom-left"
+  },
+  {
+    "file": "05-Trestle-freight.gif",
+    "title": "A loaded Trestle",
+    "description": "A Trestle winches a pod into the bay between its landing legs. The pod can hold 2,000 kg of freight while leaving the onboard hold free.",
+    "model": "Trestle",
+    "action": "Lift a freight pod",
+    "source": "Trestle-in-motion.mp4",
+    "start": 3.64,
+    "length": 3.8,
+    "encoding": [
+      640,
+      14,
+      144,
+      17
+    ],
+    "poster": 0,
+    "phase": 0,
+    "cropY": 85,
+    "corner": "bottom-left"
+  },
+  {
+    "file": "06-Fleet.png",
+    "title": "Onboard cargo before upgrades",
+    "description": "Mounted guns, ammo and supplies share each helicopter’s onboard storage. A Trestle can carry another 2,000 kg in a detachable pod."
+  },
+  {
+    "file": "07-Airborne-raid.gif",
+    "title": "Over a hostile settlement",
+    "description": "A Kestrel circles the defenders of a settlement with the flight controls visible.",
+    "model": "Kestrel",
+    "action": "Orbit",
+    "source": "Raid-flight.mp4",
+    "start": 4.945,
+    "length": 3.55,
+    "encoding": [
+      864,
+      18,
+      198,
+      16
+    ],
+    "poster": 0,
+    "phase": 0,
+    "cropY": 100,
+    "corner": "top-left"
+  },
+  {
+    "file": "08-Raid.png",
     "title": "Raiding without landing",
     "description": "Choose Stay airborne, orbit the target and use Leave map to fly home."
   },
   {
-    "file": "03-Airborne-raid.gif",
-    "title": "Kestrel in orbit",
-    "description": "A Kestrel circles the defenders of a settlement.",
-    "model": "Kestrel",
-    "action": "Orbit the settlement",
-    "source": "Raid-flight.mp4",
-    "start": 5.38,
-    "length": 6.2,
-    "encoding": [
-      720,
-      15,
-      192,
-      14
-    ],
-    "poster": 1.75
-  },
-  {
-    "file": "04-Combat.png",
-    "title": "Who does the shooting?",
+    "file": "09-Combat.png",
+    "title": "Door shooters and gunners",
     "description": "Compare the Shrike’s door seats with the Kestrel’s two mounts."
   },
   {
-    "file": "05-Shrike-door-fire.gif",
-    "title": "Shrike door shooters",
-    "description": "Two riders bring up their rifles as the side door opens.",
-    "model": "Shrike",
-    "action": "Fire through the doors",
-    "source": "Door-fire.mp4",
-    "start": 0.91,
-    "length": 4.87,
-    "encoding": [
-      576,
-      12,
-      118,
-      18
-    ],
-    "poster": 3.4
+    "file": "10-Hardpoints.png",
+    "title": "Two ways to fit a gun",
+    "description": "The left mount has a Borer cannon installed as an upgrade. The right mount holds a pistol from the colony. Aircraft weapons are upgrades. Colony weapons come from cargo."
   },
   {
-    "file": "06-Kestrel-rocket.gif",
-    "title": "Kestrel rocket launch",
-    "description": "A Thistle rocket leaves its tube in slow motion.",
-    "model": "Kestrel",
-    "action": "Rocket launch at 1/8 speed",
-    "source": "Rocket-launch.mp4",
-    "start": 2.93,
-    "length": 2.38,
-    "encoding": [
-      768,
-      19,
-      178,
-      14
-    ],
-    "poster": 1.79
-  },
-  {
-    "file": "07-Weapons.png",
+    "file": "11-Weapons.png",
     "title": "Aircraft weapons",
     "description": "Which helicopters accept the Rill, Rasp, Borer and Thistle, and which research unlocks each one."
   },
   {
-    "file": "08-Hardpoints.png",
-    "title": "Two ways to fit a gun",
-    "description": "The Kestrel’s two hardpoints in Customize. Use Fit weapons for a colony gun on a free mount."
-  },
-  {
-    "file": "09-Tactics.png",
+    "file": "12-Tactics.png",
     "title": "Insert and extract a squad",
-    "description": "Choose troops from the Shrike’s roster, drop them on separate cells and winch them back into the helicopter."
+    "description": "The Shrike and Lantern can reach pawns up to six cells away. The Gannet reaches nine. Keep each pawn in place until the harness reaches them."
   },
   {
-    "file": "10-Shrike-insertion.gif",
-    "title": "Shrike squad insertion",
-    "description": "A Shrike lowers three drafted colonists into a clearing, one at a time.",
-    "model": "Shrike",
-    "action": "Insert a squad",
-    "source": "Squad-insertion.mp4",
-    "start": 0,
-    "length": 9.36,
-    "encoding": [
-      560,
-      12,
-      122,
-      21
-    ],
-    "poster": 6.97
-  },
-  {
-    "file": "11-Rescue.png",
-    "title": "Getting the wounded home",
-    "description": "The Lantern carries two litters. The Gannet reaches farther and lands on shallow water."
-  },
-  {
-    "file": "12-Lantern-rescue.gif",
-    "title": "Lantern rescue harness",
-    "description": "A colonist swings forwards as the pilot brakes.",
+    "file": "13-Lantern-rescue.gif",
+    "title": "Extraction on the move",
+    "description": "A colonist trails behind a moving Lantern and swings forward when it brakes.",
     "model": "Lantern",
-    "action": "Hoist a standing pawn",
+    "action": "Extract a pawn",
     "source": "Sling-flight.mp4",
-    "start": 0.9,
-    "length": 6.64,
+    "start": 3.86,
+    "length": 5.25,
     "encoding": [
-      624,
-      14,
-      160,
-      15
-    ],
-    "poster": 3.37
-  },
-  {
-    "file": "13-Gannet-litter.gif",
-    "title": "Gannet rescue litter",
-    "description": "A downed colonist rides up on a horizontal litter.",
-    "model": "Gannet",
-    "action": "Lift a downed pawn",
-    "source": "Rescue-and-freight.mp4",
-    "start": 18.83,
-    "length": 5.22,
-    "encoding": [
-      632,
+      672,
       15,
-      152,
+      172,
       15
     ],
-    "poster": 3.3
+    "poster": 0,
+    "phase": 0,
+    "cropY": 65,
+    "corner": "bottom-left"
   },
   {
-    "file": "14-Freight.png",
-    "title": "Moving freight",
-    "description": "Pack a Trestle container, lift it on four cables and lower it onto a clear pad."
+    "file": "14-Rescue.png",
+    "title": "Getting the wounded home",
+    "description": "The Lantern has two litter spaces. The Gannet carries one litter and can land on shallow water."
   },
   {
-    "file": "15-Trestle-freight.gif",
-    "title": "Trestle freight lift",
-    "description": "The pilot lines up over the container and hauls it clear of the pad.",
-    "model": "Trestle",
-    "action": "Lift a loaded freight pod",
-    "source": "Trestle-in-motion.mp4",
-    "start": 1.68,
-    "length": 5.52,
-    "encoding": [
-      576,
-      13,
-      136,
-      17
-    ],
-    "poster": 2.45
+    "file": "15-Freight.png",
+    "title": "Carry freight between maps",
+    "description": "The Trestle carries 150 kg onboard, or 250 kg with the cargo upgrade. Its detachable pod holds another 2,000 kg. A full pod leaves all onboard storage available."
   },
   {
     "file": "16-Research.png",
@@ -166,11 +188,16 @@
   {
     "file": "17-Refits.png",
     "title": "Airframe upgrades",
-    "description": "Cargo supports, reserve tanks and the specialist upgrade for each of the five helicopters."
+    "description": "Install the cargo upgrade first. Helicopter refits unlocks the reserve tank and a specialist upgrade for each aircraft."
   },
   {
     "file": "18-Ammunition.png",
-    "title": "What ammo do I need?",
-    "description": "Choose a round for each mount. Use Ammo targets to set the quantities your haulers replenish at home."
+    "title": "Which rounds should I load?",
+    "description": "Choose ammunition for each mount. Set the total to keep on board for each round type in Ammo targets."
+  },
+  {
+    "file": "19-Ammo-targets.png",
+    "title": "How ammo targets work",
+    "description": "The Kestrel has 45 FMJ rounds and 18 AP rounds. To reach the targets of 120 FMJ and 60 AP, haulers bring 75 FMJ rounds and 42 AP rounds."
   }
 ]

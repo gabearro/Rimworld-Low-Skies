@@ -37,7 +37,7 @@ main{padding-top:clamp(23px,3vw,42px)}
 #caption{font-size:14px;line-height:1.4}
 .track{gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#556e75 transparent;scrollbar-width:thin;padding:1px 0 7px;scroll-snap-type:x proximity}
 .thumb,.watch{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:3px}
-.thumb{scroll-snap-align:start;flex:0 0 calc((100% - 49px)/7.4);aspect-ratio:1.48;background:#0d2028}
+.thumb{scroll-snap-align:start;flex:0 0 calc((100% - 35px)/6);aspect-ratio:16/9;background:#0d2028}
 .thumb img,.watch img{width:100%;height:100%;object-fit:cover;position:absolute;z-index:-1}
 .thumb:after{content:'';position:absolute;inset:0;background:#0a1e262e;box-shadow:inset 0 0 0 1px #e5eeea2a;border-radius:3px}
 .thumb[aria-current=true]:after{background:none;box-shadow:inset 0 0 0 3px var(--amber)}
@@ -54,7 +54,7 @@ h1{font:700 clamp(46px,4.7vw,67px)/.95 var(--headline);text-transform:uppercase;
 .summary{font-size:16px;color:#c3d4d7;margin-top:18px}
 .view{border-top:1px solid var(--rule);margin-top:24px;padding-top:20px}
 .view a{color:var(--amber);width:fit-content}.view a:hover{color:var(--warm)}
-.hero small{display:block;color:var(--secondary);font-size:13px;margin-top:6px}
+.view small{display:block;color:var(--secondary);font-size:13px;margin-top:6px}
 article{border-top:1px solid var(--rule);padding-top:30px;grid-column:1;min-width:0}
 h2{font:700 36px/1.14 var(--headline);color:var(--light);letter-spacing:.01em;margin:35px 0 14px}
 article>h2:first-of-type,aside>h2:first-of-type{margin-top:0}
@@ -84,32 +84,33 @@ dialog::backdrop{background:#081215ef}dialog .stage{aspect-ratio:auto;height:min
 body:has(dialog[open]){overflow:hidden}
 textarea{width:100%;height:171px;background:var(--deep);font:14px/1.4 var(--mono);padding:10px;border:1px solid var(--rule);color:var(--light);margin-top:10px}
 @media(min-width:1500px){.frame{width:min(1340px,86vw)}}
-@media(max-width:1030px){.frame{width:93vw}.layout{grid-template-columns:minmax(0,1.92fr) minmax(285px,1fr);column-gap:27px}.lead{font-size:18px}.summary{font-size:15px}.title{margin-bottom:17px;gap:12px}.title img{width:61px;height:61px}.hero{padding-top:0}.thumb{flex-basis:calc((100% - 42px)/6.45)}}
+@media(max-width:1030px){.frame{width:93vw}.layout{grid-template-columns:minmax(0,1.92fr) minmax(285px,1fr);column-gap:27px}.lead{font-size:18px}.summary{font-size:15px}.title{margin-bottom:17px;gap:12px}.title img{width:61px;height:61px}.hero{padding-top:0}.thumb{flex-basis:calc((100% - 35px)/6)}}
 @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr);row-gap:24px}header .frame{min-height:65px}nav{gap:18px}nav .open{padding:9px 12px}.title{margin-bottom:16px}.hero{max-width:73ch}.summary{margin-top:12px;font-size:16px}.lead{font-size:20px}aside,article{grid-column:1}aside{grid-row:3;padding:19px 0 4px}aside .dependencies{display:grid;grid-template-columns:1fr 1fr;gap:8px}article{padding-top:25px}.facts{display:none}.frame{width:92vw;max-width:708px}.view{margin-top:17px;padding-top:14px}.view small{margin-top:2px}.thumb{flex-basis:calc((100% - 35px)/5.5)}.label{font-size:16px}.identity{gap:10px}.lock{padding-left:10px}}
 @media(min-width:621px) and (max-width:760px){.brandword{display:none}.identity{gap:4px}.lock{border:0}.label{gap:0}}
 @media(max-width:620px){.brandword,.lock .prefix,nav .extra{display:none}.lock{padding:0;border:none;color:var(--light);font-size:14px;font-weight:550}.identity{gap:8px}nav{gap:12px}nav a{font-size:14px}.label{gap:0}nav .open{font-size:13px;padding:8px 10px;gap:4px}nav svg{width:15px;height:15px}.lock svg{width:14px}.thumb{flex-basis:calc((100% - 28px)/4.3)}#caption{font-size:12px}.deckbar{min-height:51px}.deckbar>div{gap:0}.control{min-width:28px}.expand{margin-left:2px}.expand svg{width:16px;height:16px}.airframes li{gap:12px;align-items:start;font-size:15px;padding:10px 0}.watch{width:84px;aspect-ratio:1.3;margin-top:4px}.airframes strong{white-space:nowrap}.gallery{margin-bottom:-6px}.layout{row-gap:21px}h2{font-size:31px}article p{font-size:16px}.title img{width:59px;height:59px}aside .dependencies{display:block}main{padding-top:16px}#counter{min-width:47px;font-size:11px}.foot{font-size:13px;gap:10px}.lead{font-size:18px}.title{margin-bottom:12px}dialog .deckbar{padding:0 7px}#caption{padding:6px 0}.deckbar>div{flex-shrink:0}}
 @media(max-width:390px){nav .git svg{display:none}nav a{font-size:13px}.identity{gap:0}header .frame{gap:6px}.deckbar{gap:4px}nav .open{padding-inline:7px}.lock{gap:4px}}
 .thumb img{object-fit:contain}
-.support{font-size:15px;line-height:1.55;border-left:3px solid var(--amber);padding-left:14px;color:var(--secondary)}
-.support strong{display:block;color:var(--warm);font-size:16px;margin-bottom:2px}
+.support{margin-top:18px;font-size:15px;line-height:1.55;border-left:3px solid var(--amber);padding-left:14px;color:var(--secondary)}
+.support strong{display:block;color:var(--warm);font-size:16px;margin-top:2px}
 .support a{color:var(--light);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ba3a4}
 .support a:hover{color:var(--amber)}
 .lead{margin-top:22px}
-.story p{font-size:18px;color:var(--light);line-height:1.61}
-.story p+p{color:var(--warm);margin-top:9px}
+
+
 article section{padding-top:2px}
 article section h2{margin:31px 0 17px}
+article section:first-child h2{margin-top:0}
 article p a{color:var(--amber)}
 article p>strong:first-child:has(+br){color:var(--warm)}
-ul.guns{padding:10px 0 16px 21px}
-ul.guns li{padding-left:3px;line-height:1.58;margin-top:6px}
-ul.guns li::marker{color:var(--amber)}
+ul.roster{padding:10px 0 16px 21px}
+ul.roster li{padding-left:3px;line-height:1.58;margin-top:6px}
+ul.roster li::marker{color:var(--amber)}
 .guides,.clips{display:flex;flex-flow:row wrap;gap:12px 24px;margin-top:19px}
 .guide{display:inline-flex;align-items:center;text-align:left;gap:8px;font-size:15px;line-height:1.38;color:var(--amber);font-weight:600;min-height:28px}
 .guide svg{width:16px;height:16px}
 .guide:hover span{text-decoration:underline;text-underline-offset:4px}
 .watch.clip{margin:0;display:grid;grid-template-columns:104px 1fr;width:auto;aspect-ratio:auto;gap:14px;place-items:stretch;align-items:center;text-align:left;font-size:16px;font-weight:600;flex:0 1 auto}
-.watch.clip>span:first-child{position:relative;display:grid;place-items:center;aspect-ratio:1.4;background:var(--deep);isolation:isolate;border-radius:4px;overflow:hidden}
+.watch.clip>span:first-child{position:relative;display:grid;place-items:center;aspect-ratio:16/9;background:var(--deep);isolation:isolate;border-radius:4px;overflow:hidden}
 .watch.clip img{object-fit:contain;inset:0}
 .watch.clip>span:nth-child(2){line-height:1.3}
 .watch.clip small{display:block;margin-top:6px;color:var(--secondary);font-size:13px;font-weight:450}
@@ -122,23 +123,47 @@ ul.guns li::marker{color:var(--amber)}
 #track .thumb{scroll-snap-align:center}
 @media(min-width:851px) and (max-width:1100px){
  .hero .guides{margin-top:12px}.lead{margin-top:14px}.summary{margin-top:13px}.view{margin-top:15px;padding-top:13px}
- .support,.hero small{font-size:14px}
+ .support,.view small{font-size:14px}
 }
 @media(max-width:850px){
- article{grid-row:3}aside{grid-row:4}.story p{font-size:17px}
- .hero .guides{margin-top:12px}.hero .view{margin-top:12px}
+ article{grid-row:3}aside{grid-row:4}
+ .hero .guides{margin-top:12px}.view{margin-top:12px}
  .support strong{font-size:15px}.lead{margin-top:17px}
 }
 @media(max-width:620px){
  .guide{font-size:14px}.guides,.clips{gap:11px 20px;margin-top:14px}
  .clip+.clip{margin-left:0}.watch.clip{width:100%;grid-template-columns:96px 1fr;gap:14px}
- .watch.clip>span:nth-child(2){font-size:15px}.story p{font-size:16px}
+ .watch.clip>span:nth-child(2){font-size:15px}
  article section h2{margin:25px 0 12px}.support{font-size:14px;padding-left:12px}
  .support strong{font-size:15px}.view a{font-size:14px}
  .deckbar #caption{max-height:46px;line-height:16px}
  .deckbar{gap:7px}.thumb{min-width:68px}
 }
 @media(max-width:380px){.hero .lead{font-size:17px}.deckbar .control{min-width:26px}.control svg{width:17px}}
+
+.reel{position:absolute;right:5px;bottom:5px;width:19px;height:19px}
+.reel svg{width:13px;height:13px}
+.hero .guides{gap:12px 18px;align-items:center;margin-top:22px}
+.action{background:#ffcf80;color:#142730;min-height:44px;padding:8px 14px;border-radius:4px}
+.action svg{fill:currentColor;stroke:none}
+.action:hover{background:#ffe5af}
+.action:hover span{text-decoration:none}
+.inset{position:relative;display:block;width:min(100%,635px);padding:0;overflow:hidden;border-radius:5px;margin:22px 0 4px;aspect-ratio:16/9;background:var(--deep)}
+.inset img{display:block;width:100%;height:auto;object-fit:contain}
+.inset span{position:absolute;bottom:9px;right:9px;display:grid;place-items:center;background:#061b26bd;padding:7px;border-radius:3px;color:#fff4d8}
+.inset svg{width:17px;height:17px}
+.inset:hover span,.inset:focus-visible span{background:var(--amber);color:var(--deep)}
+.roster strong{color:var(--warm)}
+article section p:last-of-type strong:only-child{color:var(--light)}
+article section p.tip{border-top:1px solid var(--rule);padding-top:18px;margin-top:22px}
+@media(min-width:851px) and (max-width:980px){
+ .hero .guides{gap:8px 12px}.hero .guide{font-size:14px}.action{padding:7px 10px}
+}
+@media(max-width:620px){
+ .hero .guides{margin-top:16px;gap:8px 15px}
+ .action{padding:9px 10px}.reel{right:3px;bottom:3px;width:15px;height:15px}.reel svg{width:11px;height:11px}
+ .inset span{padding:4px;bottom:4px;right:4px}.inset svg{width:14px;height:14px}
+}
 </style>
 </head>
 <body id="top">
@@ -170,11 +195,11 @@ ul.guns li::marker{color:var(--amber)}
 </figure>
 <div class="hero">
 <div class="title"><img src="@@ICON@@" alt=""><div><h1>Low Skies</h1><div class="by">by Gabriel &nbsp;·&nbsp; RimWorld 1.7</div></div></div>
-<p class="support">@@COMPAT@@</p>
 <p class="lead">@@LEAD@@</p>
 <p class="summary">@@DECK@@</p>
-<div class="guides">@@FLEET@@</div>
-<div class="view"><a href="https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v@@VERSION@@" target="_blank" rel="noopener noreferrer">Open release @@VERSION@@<svg><use href="#go"/></svg></a><small>Private GitHub release with the mod, editable source and Hangar</small></div>
+<p class="support">@@COMPAT@@</p>
+<div class="guides"><button type="button" class="guide action" data-show="1"><svg aria-hidden="true"><use href="#video"/></svg><span>Watch door fire</span></button>@@FLEET@@</div>
+
 </div>
 <article>@@ARTICLE@@</article>
 <aside>
@@ -183,6 +208,7 @@ ul.guns li::marker{color:var(--amber)}
 <a class="resource" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404" target="_blank" rel="noopener noreferrer">Vehicle Framework<svg><use href="#go"/></svg></a></div>
 <p>Combat Extended and Vanilla Vehicles Expanded are optional.</p>
 <div class="facts"><h2>Workshop details</h2><div class="detail">Item ID<span>3867508148</span></div><div class="detail">Package ID<span>gabriel.lowskies</span></div><div class="detail">Tags<span>Mod, 1.7</span></div><div class="detail">Upload size<span>@@SIZE@@</span></div></div>
+<div class="view"><a href="https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v@@VERSION@@" target="_blank" rel="noopener noreferrer">Open release @@VERSION@@<svg><use href="#go"/></svg></a><small>Original release with the playable mod, source and Hangar.</small></div>
 <h2>Listing text</h2><p>The current copies direct players to Steam for help while GitHub is private.</p>
 <button class="copy" id="copy" data-copy="source"><svg><use href="#clipboard"/></svg><span aria-live="polite">Copy BBCode</span></button>
 <textarea id="source" aria-label="Workshop description in BBCode" readonly hidden>@@BBCODE@@</textarea>
@@ -205,6 +231,23 @@ const assets=@@MEDIA@@;
 const id=x=>document.getElementById(x),art=id('art'),viewer=id('viewer'),track=id('track'),dlg=id('large'),thumbs=[...track.querySelectorAll('button')],motion=id('motion'),expand=id('expand');
 let current=0,playing=false,focusBefore=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const insets=[...document.querySelectorAll('.inset')];
+function placeInset(button,active){
+ const a=assets[Number(button.dataset.show)],img=button.querySelector('img');
+ const mode=a.gif&&(!active||reduced.matches)?'poster':'data';
+ if(img.dataset.mode!==mode){img.src=a[mode];img.dataset.mode=mode;}
+}
+const visible=new IntersectionObserver(entries=>{
+ for(const item of entries)placeInset(item.target,item.isIntersecting);
+});
+for(const button of insets){placeInset(button,false);visible.observe(button);}
+reduced.addEventListener('change',()=>{
+ if(reduced.matches&&playing)playback(false);
+ for(const button of insets){
+  const box=button.getBoundingClientRect();
+  placeInset(button,box.bottom>0&&box.top<window.innerHeight);
+ }
+});
 function playback(v){
  const asset=assets[current];playing=!!v&&asset.gif;
  motion.hidden=!asset.gif;
