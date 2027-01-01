@@ -1,0 +1,38 @@
+Compatible with Combat Extended (CE). Requires Harmony and Vehicle Framework. CE is optional.
+
+I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
+
+Low Skies adds five helicopters you can paint, arm and fly over the map.
+
+• S-14 Shrike has a 6-cell troop winch and four door shooters. They use their own guns, and anyone on the ground can shoot back through the open doors.
+• K-22 Kestrel has two mounts and one gunner. Try a cannon on one side and a rocket pod on the other.
+• L-3 Lantern has two rescue litters and a hoist that reaches 6 cells.
+• G-8 Gannet seats ten, has a 9-cell hoist and can land on shallow water.
+• T-12 Trestle lifts a freight pod with up to 2,000 kg of goods and carries it to another map.
+
+Getting started
+
+Research Lantern rescue helicopter at a high-tech research bench. Build under Architect → Vehicles. Park and open Customize to install upgrades. Fill the tank with chemfuel and board a pilot.
+
+Use Lift off to fly over your colony. For a raid, use Launch and choose Stay airborne in the attack menu. Use Orbit to circle a target and Leave map to fly home.
+
+Squad orders
+
+Hover in a Shrike, Lantern or Gannet. Use Insert squad and mark open, dry ground. Each pawn arrives drafted on a separate cell. Use Extract squad to bring them aboard one at a time. Hold each pickup cell until the harness arrives. Lower pawn and Hoist pawn handle individual trips.
+
+Weapons and ammo
+
+Park and open Customize to install a Rill, Rasp, Borer or Thistle directly on a compatible hardpoint. For a colony gun, use Load cargo and Fit weapons on a free hardpoint. Mount fire and Door fire let you choose targets separately. Each group can fire automatically. Order rockets manually.
+
+Without CE, each rocket uses one high-explosive shell. With CE ammo enabled, load compatible rounds and rockets into cargo. Door shooters check their own inventory first. With CE ammo disabled, no spare ammunition is needed.
+
+Load Vanilla Vehicles Expanded before Low Skies if you use it. Load CE after Low Skies. Keep only one copy of Low Skies enabled.
+
+Steam Workshop
+https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148
+
+Source code
+https://github.com/gabearro/Rimworld-Low-Skies
+
+Bug reports
+https://github.com/gabearro/Rimworld-Low-Skies/issues

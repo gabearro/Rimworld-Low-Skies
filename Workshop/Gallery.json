@@ -1,0 +1,176 @@
+[
+  {
+    "file": "01-Fleet.png",
+    "title": "Meet the fleet",
+    "description": "Each helicopter in profile, with its specialty."
+  },
+  {
+    "file": "02-Raid.png",
+    "title": "Raiding without landing",
+    "description": "Choose Stay airborne, orbit the target and use Leave map to fly home."
+  },
+  {
+    "file": "03-Airborne-raid.gif",
+    "title": "Kestrel in orbit",
+    "description": "A Kestrel circles the defenders of a settlement.",
+    "model": "Kestrel",
+    "action": "Orbit the settlement",
+    "source": "Raid-flight.mp4",
+    "start": 5.38,
+    "length": 6.2,
+    "encoding": [
+      720,
+      15,
+      192,
+      14
+    ],
+    "poster": 1.75
+  },
+  {
+    "file": "04-Combat.png",
+    "title": "Who does the shooting?",
+    "description": "Compare the Shrike’s door seats with the Kestrel’s two mounts."
+  },
+  {
+    "file": "05-Shrike-door-fire.gif",
+    "title": "Shrike door shooters",
+    "description": "Two riders bring up their rifles as the side door opens.",
+    "model": "Shrike",
+    "action": "Fire through the doors",
+    "source": "Door-fire.mp4",
+    "start": 0.91,
+    "length": 4.87,
+    "encoding": [
+      576,
+      12,
+      118,
+      18
+    ],
+    "poster": 3.4
+  },
+  {
+    "file": "06-Kestrel-rocket.gif",
+    "title": "Kestrel rocket launch",
+    "description": "A Thistle rocket leaves its tube in slow motion.",
+    "model": "Kestrel",
+    "action": "Rocket launch at 1/8 speed",
+    "source": "Rocket-launch.mp4",
+    "start": 2.93,
+    "length": 2.38,
+    "encoding": [
+      768,
+      19,
+      178,
+      14
+    ],
+    "poster": 1.79
+  },
+  {
+    "file": "07-Weapons.png",
+    "title": "Aircraft weapons",
+    "description": "Which helicopters accept the Rill, Rasp, Borer and Thistle, and which research unlocks each one."
+  },
+  {
+    "file": "08-Hardpoints.png",
+    "title": "Two ways to fit a gun",
+    "description": "The Kestrel’s two hardpoints in Customize. Use Fit weapons for a colony gun on a free mount."
+  },
+  {
+    "file": "09-Tactics.png",
+    "title": "Insert and extract a squad",
+    "description": "Choose troops from the Shrike’s roster, drop them on separate cells and winch them back into the helicopter."
+  },
+  {
+    "file": "10-Shrike-insertion.gif",
+    "title": "Shrike squad insertion",
+    "description": "A Shrike lowers three drafted colonists into a clearing, one at a time.",
+    "model": "Shrike",
+    "action": "Insert a squad",
+    "source": "Squad-insertion.mp4",
+    "start": 0,
+    "length": 9.36,
+    "encoding": [
+      560,
+      12,
+      122,
+      21
+    ],
+    "poster": 6.97
+  },
+  {
+    "file": "11-Rescue.png",
+    "title": "Getting the wounded home",
+    "description": "The Lantern carries two litters. The Gannet reaches farther and lands on shallow water."
+  },
+  {
+    "file": "12-Lantern-rescue.gif",
+    "title": "Lantern rescue harness",
+    "description": "A colonist swings forwards as the pilot brakes.",
+    "model": "Lantern",
+    "action": "Hoist a standing pawn",
+    "source": "Sling-flight.mp4",
+    "start": 0.9,
+    "length": 6.64,
+    "encoding": [
+      624,
+      14,
+      160,
+      15
+    ],
+    "poster": 3.37
+  },
+  {
+    "file": "13-Gannet-litter.gif",
+    "title": "Gannet rescue litter",
+    "description": "A downed colonist rides up on a horizontal litter.",
+    "model": "Gannet",
+    "action": "Lift a downed pawn",
+    "source": "Rescue-and-freight.mp4",
+    "start": 18.83,
+    "length": 5.22,
+    "encoding": [
+      632,
+      15,
+      152,
+      15
+    ],
+    "poster": 3.3
+  },
+  {
+    "file": "14-Freight.png",
+    "title": "Moving freight",
+    "description": "Pack a Trestle container, lift it on four cables and lower it onto a clear pad."
+  },
+  {
+    "file": "15-Trestle-freight.gif",
+    "title": "Trestle freight lift",
+    "description": "The pilot lines up over the container and hauls it clear of the pad.",
+    "model": "Trestle",
+    "action": "Lift a loaded freight pod",
+    "source": "Trestle-in-motion.mp4",
+    "start": 1.68,
+    "length": 5.52,
+    "encoding": [
+      576,
+      13,
+      136,
+      17
+    ],
+    "poster": 2.45
+  },
+  {
+    "file": "16-Research.png",
+    "title": "Where do I start?",
+    "description": "The branches of the Low Skies research tree, starting with the Lantern."
+  },
+  {
+    "file": "17-Refits.png",
+    "title": "Airframe upgrades",
+    "description": "Cargo supports, reserve tanks and the specialist upgrade for each of the five helicopters."
+  },
+  {
+    "file": "18-Ammunition.png",
+    "title": "What ammo do I need?",
+    "description": "Compare standard play with Combat Extended and its ammunition options."
+  }
+]

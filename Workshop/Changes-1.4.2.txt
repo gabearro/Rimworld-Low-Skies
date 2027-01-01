@@ -1,0 +1,7 @@
+Low Skies 1.4.2 for RimWorld 1.7
+
+• See how to raid without landing, fire through the doors, launch a rocket, rescue a pawn and move a loaded freight pod in six in-game clips.
+• Check the illustrated guides for weapon limits, ammunition, research and all 15 refits.
+• Find clearer instructions in the Mods menu, on each helicopter and on the guns and freight pod.
+
+Existing saves, aircraft, crafting costs and combat behavior are unchanged. Requires Harmony and Vehicle Framework. Combat Extended is optional.

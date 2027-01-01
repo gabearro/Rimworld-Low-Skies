@@ -1,32 +1,48 @@
-# Low Skies 1.4.1
+# Low Skies 1.5.0
 
-Five original, paintable helicopters for RimWorld 1.7 and Vehicle Framework. Pilot them on a colony map or launch them on the world map. Combat Extended is optional.
+**RimWorld 1.7 · Compatible with Combat Extended**
 
-[![Low Skies helicopters flying at sunset](Mod/About/Preview.png)](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148)
+Requires [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [Vehicle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404). Combat Extended and Vanilla Vehicles Expanded are optional.
 
-**[Steam Workshop · private](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148)** · [Download 1.4.1](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.4.1/Low-Skies.zip) · [Offline hangar](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.4.1/Hangar.html) · [Gameplay clips](https://github.com/gabearro/Rimworld-Low-Skies/tree/main/Workshop)
+[![Low Skies, a Shrike firing over a valley at dusk](Mod/About/Preview.png)](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148)
 
-Start with the Lantern for medical evacuation. Add the Gannet for water landings or the Trestle for freight. The Shrike and Kestrel open the combat branch. All five can enter a map in flight, orbit a target and leave without landing.
+I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
 
-[Install](#install) · [Fleet](#fleet) · [Research and prices](Research-and-costs.md) · [Flight orders](#on-the-map) · [Weapons](#weapons) · [Hoists and freight](#rescue-and-freight) · [Build](#build-from-this-source) · [Testing](TESTS.md)
+Low Skies adds five original helicopters. Fly over the map, circle a raid, let your crew shoot through the open doors, drop off a squad, recover the wounded or bring a loaded cargo pod home. Paint all five with Vehicle Framework.
 
-## What changed in 1.4.1
+[Private Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Low-Skies-Gameplay.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.5.0)
+
+[Install](#install) · [Fleet](#fleet) · [Research and prices](Research-and-costs.md) · [Raids](#raiding-without-a-landing) · [Weapons](#weapons) · [Squad orders](#squad-orders) · [Freight](#rescue-and-freight) · [Build](#build-from-this-source) · [Testing](TESTS.md)
+
+## What changed in 1.5.0
+
+* **Insert squad** and **Extract squad** move selected colonists one by one on the Shrike, Lantern and Gannet. Soldiers arrive drafted on separate cells. Single lifts and casualty recovery are still available.
+* **Customize** installs the Rill, Rasp, Borer and Thistle directly on compatible aircraft. The Kestrel has two independent hardpoints. **Load cargo → Fit weapons** still works for ordinary guns and loose aircraft weapons from an older colony.
+* The Shrike carries **450 kg**, the Gannet **600 kg** and the Trestle **2,150 kg** before upgrades. The freight pod takes **2,000 kg** of goods. Count its 100 kg frame against the Trestle’s limit.
+* Try **Workshop → Compare cargo** in the Hangar. See how each build compares with the Mosquito, Louie and Cherokee, including the weight of the weapons you chose.
+
+<details>
+<summary>Earlier updates and save compatibility</summary>
+
+### Version 1.4.1
 
 Research Tree (Continued) and Vanilla Vehicles Expanded now preserve Fabrication as a requirement for Trestle, Helicopter refits and Shrike. This matters when an older colony already knows Lantern from the previous research system. If one of these branches is locked, check Fabrication and the multi-analyzer. Completed projects and installed equipment stay available.
 
-## What changed in 1.4.0
+### Version 1.4.0
 
 Research each airframe separately. Fit three optional upgrades per helicopter through Vehicle Framework’s **Customize** tab. Open **Workshop** in the offline Hangar to price a build with or without Vanilla Vehicles Expanded.
 
 The winch takes precedence over stale landing orders. Zero world travel speed alone cannot end a local hover. A brief pilot transfer or control check holds the load still. A genuine emergency triggers a specific alert. The cause stays in the helicopter’s inspection panel until its next flight.
 
-## Rescue equipment
+### Rescue equipment
 
 The Lantern and Gannet lift colonists through the rescue hatch in a harness or a horizontal litter. The Trestle turns to line up four cables with the lifting eyes on its freight pod. Heavy cargo takes longer to winch aboard.
 
 The Trestle’s larger freight pod fills the bay between the landing legs. New pods occupy 3 × 4 cells. Pods and blueprints from older saves keep their original 2 × 3 cells, with the larger shell overhanging the old pad. The placement guide follows the size of the selected pod. Capacity and mass are unchanged.
 
 You can fly while the winch runs. Try **Hoist pawn → Hold winch → Fly to → Hover**. Watch the load trail under acceleration, swing forward as the pilot brakes and settle in the hover. Switch off **Hold winch** to bring it aboard. The same controls work with **Hook pod**.
+
+</details>
 
 ## Aircraft and weapons
 
@@ -40,7 +56,7 @@ To preview the hardware, open **Hangar.html** from the release or rebuild it usi
 
 ## Install
 
-Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.4.1/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
+Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
 
 1. Extract **Low-Skies.zip** into the game's **Mods** directory. Check for `Mods/LowSkies/About/About.xml` and avoid a second nested LowSkies directory. The source archive is for development.
 2. Enable Harmony, Core, the expansions you use, Vehicle Framework and then Low Skies. If you have Vanilla Vehicles Expanded, load it and its requirements before Low Skies. If you play with Combat Extended, enable one CE installation after Low Skies. The CE assembly and armor patch load automatically. Vanilla Vehicles Expanded is optional.
@@ -51,7 +67,7 @@ Keep a backup before changing a colony’s mod list. Keep the mod enabled for sa
 
 ## Research and construction
 
-See [Research and costs](Research-and-costs.md) for all 15 upgrade bills, weapon recipes, examples of fully equipped airframes and comparisons with the Mosquito, Louie and Cherokee.
+See [Research and costs](Research-and-costs.md) for the 15 airframe upgrades, 17 hardpoint choices, examples of fully equipped airframes and comparisons with the Mosquito, Louie and Cherokee.
 
 Use a high-tech research bench. With Vanilla Vehicles Expanded (VVE), start after Machining, Batteries and Aerial vehicles. Without VVE, start after Machining, Microelectronics and Biofuel refining. Trestle, gunship, rocket and refit projects also use a multi-analyzer.
 
@@ -67,6 +83,8 @@ Use a high-tech research bench. With Vanilla Vehicles Expanded (VVE), start afte
 
 These are industrial base costs. A rescue colony can skip all combat research. A ground crew can fit rockets on Shrike before researching Kestrel.
 
+Choose **Workshop → Compare cargo** in Hangar.html to compare all five aircraft with the Mosquito, Louie and Cherokee. **Stock** shows the base capacities. **Supports** includes the rack upgrades. **My plans** subtracts the weapons and full freight pod you selected for each helicopter.
+
 ### Materials at standard settings
 
 These totals include the ingredients of all vehicle parts. With VVE, make or obtain the parts shown on the blueprint. Without it, construction includes the same materials and labor. Guns, the detachable pod and optional upgrades are separate. Chemfuel in a manufactured tank is a construction input. Refuel before flying.
@@ -80,16 +98,18 @@ These totals include the ingredients of all vehicle parts. With VVE, make or obt
 | Kestrel | 11 | 1,280 | 74 | 14 | 180 | 20 | 6 | 0 | 2,400 |
 | Freight pod | 6 | 160 | 4 | 0 | 0 | 0 | 0 | 0 | 127 |
 
-### Refitting
+### Airframe upgrades
+
+For [aircraft weapons](#install-aircraft-weapons), use the hardpoints on the right. To add cargo supports, a tank or specialist equipment, use the airframe controls on the left.
 
 Park, open **Customize**, select the supports on the left and choose **Upgrade**. Each aircraft has its own parts bill. The crew disembarks while workers haul and install the equipment. Finish or cancel the job before takeoff. With **Helicopter refits** researched you can fit either or both branches. A tank adds capacity and needs filling. Use the extra fuel or unload excess cargo before removing equipment. Remove the branch upgrades before their supports.
 
 | Aircraft | Supports | Reserve tank | Specialist equipment |
 | --- | --- | --- | --- |
 | Lantern | Litter racks, +45 kg | +30 fuel | Long hoist, 6 to 8 cells |
-| Gannet | Hull braces, +80 kg | +45 fuel | Long hoist, 9 to 11 cells |
-| Trestle | Braced load frame, +300 kg | +60 fuel | Long sling, 7 to 9 cells |
-| Shrike | Armored racks, +70 kg | +50 fuel | Stabilized sight, 20% shorter mounted weapon aim time |
+| Gannet | Hull braces, +120 kg | +45 fuel | Long hoist, 9 to 11 cells |
+| Trestle | Braced load frame, +400 kg | +60 fuel | Long sling, 7 to 9 cells |
+| Shrike | Armored racks, +90 kg | +50 fuel | Stabilized sight, 20% shorter mounted weapon aim time |
 | Kestrel | Ammunition lockers, +40 kg | +40 fuel | Coaxial gearbox, +1.4 world speed and about 10% more local speed |
 
 **Existing colonies** keep the helicopters and weapons unlocked by the old two projects. Extra points on unfinished projects carry into Gannet or Shrike. An active project pauses if the new prerequisites are missing. Its points stay available when you resume it. Reserve tanks and specialist kits require Helicopter refits research. Part-built frames retain work and usable materials. Surplus materials return beside the frame. Check each unfinished blueprint for the remaining ingredients.
@@ -101,9 +121,9 @@ Every aircraft has a pilot seat and a separate mount gunner seat. The seat count
 | Aircraft | Seats | Door shooters | Cargo | Mounts | Pad | Specialty |
 | --- | ---: | ---: | ---: | --- | --- | --- |
 | L-3 Lantern | 7 | 1 | 225 kg | 1 × 8 kg | 3 × 5 | 6-cell hoist and two litters |
-| G-8 Gannet | 10 | 2 | 420 kg | 1 × 13 kg | 3 × 7 | 9-cell hoist, one litter and shallow water landings |
-| T-12 Trestle | 5 | 1 | 1,650 kg | 1 × 13 kg | 3 × 9 | 7-cell hook for a detachable freight pod |
-| S-14 Shrike | 9 | 4 | 350 kg | 1 × 32 kg | 3 × 7 | Armored assault transport |
+| G-8 Gannet | 10 | 2 | 600 kg | 1 × 13 kg | 3 × 7 | 9-cell hoist, one litter and shallow water landings |
+| T-12 Trestle | 5 | 1 | 2,150 kg | 1 × 13 kg | 3 × 9 | 7-cell hook for a detachable freight pod |
+| S-14 Shrike | 9 | 4 | 450 kg | 1 × 32 kg | 3 × 7 | Armored transport with a 6-cell troop winch |
 | K-22 Kestrel | 3 | 1 | 200 kg | 2 × 32 kg | 3 × 7 | Coaxial attack aircraft with two hardpoints |
 
 ## On the map
@@ -123,23 +143,35 @@ Every aircraft has a pilot seat and a separate mount gunner seat. The seat count
 
 ## Weapons
 
-| Item | Crafting | Steel | Components | Advanced | Plasteel | Work |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Rill light belt gun | 6 | 80 | 5 | 0 | 0 | 575 |
-| Rasp heavy gun | 7 | 125 | 9 | 0 | 15 | 717 |
-| Borer 20 mm cannon | 9 | 195 | 10 | 2 | 35 | 900 |
-| Thistle rocket pod | 9 | 165 | 8 | 2 | 30 | 833 |
+### Install aircraft weapons
 
-Load a gun through **Load cargo** and wait for a hauler. While parked, open **Fit weapons**, choose an empty mount and pick the item. The physical weapon stays in cargo and counts toward the limit. Removing it frees the mount. A mount gunner can operate both Kestrel hardpoints. A door shooter uses their own equipped weapon. Unoccupied stations cannot fire.
+Park the aircraft, open **Customize** and choose a weapon on the hardpoint you want. Select **Upgrade**. A mechanic brings the parts and installs the weapon on that helicopter. On a Kestrel the left and right sides can carry different weapons, or you can install the same model twice. Pay once per installation.
 
-Ordinary repeating direct-fire guns use the standard shooting verb for the active combat system. Single-use weapons, artillery, thrown weapons, special abilities, beams and custom firing verbs are excluded. Check the fit menu for the particular item. The four aircraft weapons below are purpose-built equipment.
+Each installation requires the helicopter’s own research and the weapon project in the table. Cargo supports and **Helicopter refits** are independent of weapon installation. A replacement takes effect when the mechanic finishes. Cancel early to keep the previous weapon. If you need a free mount, use **Remove** in Customize.
 
-| Equipment | Fits | Bench | Standard CE ammunition |
-| --- | --- | --- | --- |
-| Rill light belt gun, 6.5 kg | All | Machining table | 7.62 × 51 mm NATO |
-| Rasp heavy gun, 12 kg | All except Lantern | Machining table | .50 BMG |
-| Borer cannon, 27 kg | Shrike and Kestrel | Fabrication bench | 20 × 102 mm NATO |
-| Thistle rocket pod, 30 kg | Shrike and Kestrel | Fabrication bench | 57 mm direct-fire rockets |
+A weapon reduces the available payload by its mass. The game accounts for the outgoing installation before charging the new weight. A loose gun already on that mount stays in cargo when the mechanic finishes. Make room for it and any ammunition before starting work.
+
+| Aircraft weapon | Research | Payload | Steel | Components | Advanced | Plasteel | Work |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rill light belt gun | Lantern | 6.5 kg | 80 | 5 | 0 | 0 | 575 |
+| Rasp heavy gun | Gannet | 12 kg | 125 | 9 | 0 | 15 | 717 |
+| Borer 20 mm cannon | Shrike | 27 kg | 195 | 10 | 2 | 35 | 900 |
+| Thistle rocket pod | Aircraft rockets | 30 kg | 165 | 8 | 2 | 30 | 833 |
+
+| Equipment | Fits | Standard CE ammunition |
+| --- | --- | --- |
+| Rill | All five helicopters | 7.62 × 51 mm NATO |
+| Rasp | All except Lantern | .50 BMG |
+| Borer | Shrike and Kestrel | 20 × 102 mm NATO |
+| Thistle | Shrike and Kestrel | 57 mm direct-fire rockets |
+
+### Fit a colony gun
+
+Load a gun through **Load cargo** and wait for a hauler. While parked, open **Fit weapons**, choose an empty mount and pick the item. The physical weapon stays in cargo and counts toward the limit. Unfitting it leaves the gun aboard. Unloading it frees the mount. A mount gunner can operate both Kestrel hardpoints. A door shooter uses their own equipped weapon. Unoccupied stations cannot fire.
+
+Ordinary repeating direct-fire guns use the standard shooting verb for the active combat system. Single-use weapons, artillery, thrown weapons, special abilities, beams and custom firing verbs are excluded. Check the fit menu for the particular item. The per-mount limits are 8 kg on Lantern, 13 kg on Gannet and Trestle, and 32 kg on Shrike and Kestrel.
+
+**Upgrading an existing save.** Existing loose guns stay usable and keep their original cargo identity. Old production orders still refer to the correct weapon. New installations start in Customize. Remove any older production orders you no longer want.
 
 ### Door positions and ground fire
 
@@ -162,15 +194,34 @@ Hovering gives the crew steadier aim. Movement increases spread and aiming time.
 * **With CE ammunition enabled** the crew uses CE projectiles and the current ammunition sets. Aircraft equipment draws from cargo. A personal weapon uses its actual magazine. Door shooters draw loose ammunition from their own inventory first, then cargo. Check **Crew panel** and the **Ammo** menu to see what the current settings accept. Loaded magazines retain their cartridge type until emptied.
 * **With CE ammunition disabled** no loose rounds or warheads are required. Magazine reloads still take time. Generic ammunition follows CE’s current sets.
 
+## Squad orders
+
+| Aircraft | Standard reach | Long hoist | Cabin seats | Door shooters | Litter spaces |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S-14 Shrike | 6 cells | Fixed | 3 | 4 | 0 |
+| L-3 Lantern | 6 cells | 8 cells | 2 | 1 | 2 |
+| G-8 Gannet | 9 cells | 11 cells | 5 | 2 | 1 |
+
+1. **Hover** near the drop zone. Open **Insert squad**, review the roster and click **Choose drop zone**. The gunner stays behind unless you select them. The pilot always stays aboard.
+2. Pick dry, visible ground with an open path for the cable. The first pawn goes to the marked cell. The others take their own cells within 2.5 tiles. Troops arrive drafted. You can give them orders immediately.
+3. For **Extract squad**, position the team within reach, choose the roster and select **Begin extraction**. The picker prioritizes casualties. Drafted troops keep their own orders until the cable reaches them. Keep them on their pickup cells. A pawn who moves away is skipped. A second helicopter cannot take a pawn already assigned to a winch.
+4. **Stop squad** clears the remaining trips. A soldier still being lowered comes back up. If the harness is already attached during a pickup, the crew brings that pawn aboard. Anyone already dropped stays on the ground. A new flight order during the lift also clears the queue.
+
+The pilot returns to the original hover between trips. The crew pauses fire during the winch operation. Save and reload to resume midway through a lift. If a target becomes unsafe, check the remaining seats and troops before ordering another pickup.
+
+**Lower pawn** and **Hoist pawn** handle individual trips. A standing colonist wears a harness. A downed colonist travels on a litter and needs a free litter space or cabin seat. The winch can use a door seat for a pawn able to operate it. The crew cannot lift a pawn who is on fire, in a mental state, carrying something or under a roof. Patients still need tending.
+
 ## Rescue and freight
 
-Hover a Lantern or Gannet with an open path to the target. Leave room in the cabin or on a litter. **Hoist pawn** lifts a friendly colonist, including a downed patient. Burning, incapacitating mental states, carrying another object or being under a roof can block the lift. The hoist transfers a patient. Medical care still needs to be arranged. **Lower pawn** sets a non-pilot down on clear, dry ground.
+Build a **Trestle freight pod** in Vehicles. Select it, choose **Pack freight** and let colonists finish hauling. A pod carries up to 2,000 kg of goods and weighs 100 kg empty. Its complete weight counts toward the Trestle’s 2,150 kg limit (2,550 kg with bracing) along with guns and other cargo. Hover within seven cells, or nine with a long sling. Choose **Hook pod**, then click the container. The pod can stay attached across a local landing or a world trip.
 
-Build a **Trestle freight pod** in Vehicles. Select it, choose **Pack freight** and let colonists finish hauling. A pod carries up to 1,500 kg of goods and weighs 100 kg empty. Its complete weight counts toward the Trestle’s 1,650 kg limit (1,950 kg with bracing) along with guns and other cargo. Hover within seven cells, or nine with a long sling. Choose **Hook pod**, then click the container. The pod can stay attached across a local landing or a world trip.
+Vehicle Framework sends the crew outside when you start a refit. Board them again once the mechanic finishes.
+
+Hover over the pilot and weight line in **Fit weapons** or **Flight crew** to see how much cargo space remains. An installed gun reduces capacity. A loose colony gun counts as ordinary cargo even when fitted. If a pod is too heavy to hook, the message tells you how much to unload. A full pod and a Rasp leave **38 kg** free, or **438 kg** with the braced load frame.
 
 At the destination, hover and choose **Lower pod**. Pick a 3 × 4 or 4 × 3 pad. A green border means the site is clear. A red border means the pilot cannot deliver there. An amber square marks the first blocked cell. Click to see the reason, then clear the obstruction or choose another site. **Unload freight** empties the grounded container for reuse.
 
-Start from a steady hover. A conscious colonist waits while the pilot moves the aircraft over the target. For a rescue, the pilot turns the hatch into view where space permits. With no new flight order the pilot returns to the original hover and heading. Guns stay quiet, and landing and world travel stay locked until the gear is stowed.
+Start from a steady hover. A conscious colonist waits while the pilot moves the aircraft over the target. For a passenger transfer, the pilot turns the hatch into view where space permits. With no new flight order the pilot returns to the original hover and heading. Guns stay quiet, and landing and world travel stay locked until the gear is stowed.
 
 ### Emergency landing
 
@@ -194,7 +245,7 @@ Helicopters clear of the ground can hover above a surface fire. Direct hits, exp
 
 ## Build from this source
 
-The development kit contains the XML, physical equipment, sound loop, editable models, SVG paths, game textures, C# source and an isolated test driver. Game and Workshop dependencies are supplied by your own installation. The driver is always excluded from the gameplay download.
+The development kit contains the XML, weapon definitions, sound loop, editable models, SVG paths, game textures, C# source and an isolated test driver. Game and Workshop dependencies are supplied by your own installation. The driver is always excluded from the gameplay download.
 
 ### Assemblies
 

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Low Skies · Workshop preview</title>
+<link rel="icon" href="@@ICON@@">
+<style>
+:root{--ink:#172a34;--deep:#10212b;--rule:#3d555f;--secondary:#b6c8cb;--light:#f5f1df;--amber:#f6bf75;--warm:#ffdb9c;--font:'Avenir Next','Segoe UI',sans-serif;--headline:'DIN Condensed','Avenir Next Condensed','Arial Narrow',Impact,sans-serif;--mono:'SFMono-Regular',Menlo,Consolas,monospace;font:16px/1.58 var(--font);color:var(--light);background:var(--ink);color-scheme:dark}
+*{box-sizing:border-box}body,figure,h1,h2,h3,p,ul,li,button{margin:0;padding:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{color:inherit;text-decoration:none}a:hover{color:var(--warm)}button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+button:hover{color:var(--warm)}:focus-visible{outline:3px solid #fff3b7;outline-offset:3px}
+[hidden]{display:none!important}.frame{width:min(1210px,91vw);margin-inline:auto}
+header{background:#11232c;border-bottom:1px solid #314750}
+header .frame,nav,.lock,nav a,.identity,.label,.control,.foot,.back,.detail,.copy,.view a,.deckbar,.stage,.track,.resource,.download{display:flex;align-items:center}
+header .frame{min-height:77px;gap:14px;justify-content:space-between;white-space:nowrap}
+.identity{gap:15px}
+.label{gap:12px;font-size:18px;font-weight:600;letter-spacing:-.3px}.lock{gap:6px;color:var(--secondary);border-left:1px solid var(--rule);padding-left:15px;font-size:14px;line-height:1.4}.lock svg{width:15px;height:15px}
+nav{gap:25px}nav a,.view a{gap:8px;font-size:15px;font-weight:600}
+nav .open{background:var(--amber);color:#142730;border-radius:4px;padding:10px 16px}
+nav .open:hover{background:#ffd096;color:#10212b}
+nav svg,.view svg,.download svg{width:17px;height:17px;stroke-width:2}
+main{padding-top:clamp(23px,3vw,42px)}
+.layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(312px,1fr);column-gap:clamp(25px,3.8vw,60px);row-gap:36px}
+.gallery{min-width:0}.stage{position:relative;justify-content:center;aspect-ratio:16/9;overflow:hidden;background:#0d1d25;border-radius:4px;isolation:isolate}
+#art{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:contain;touch-action:pan-y pinch-zoom}
+.expand{display:grid;place-items:center;border-radius:4px;margin-left:4px}.expand svg{width:17px;height:17px}
+.deckbar{justify-content:space-between;gap:7px;min-height:53px;color:var(--secondary)}
+.deckbar>div{display:flex;align-items:center;gap:4px}
+.control{justify-content:center;min-width:33px;height:36px;border-radius:3px}.control:hover{background:#2c4450}
+.control svg{width:19px;height:19px}.prev svg{transform:rotate(180deg)}
+#counter{font:13px var(--mono);color:var(--amber);letter-spacing:-.25px;white-space:nowrap;min-width:64px;text-align:center}
+#caption{font-size:14px;line-height:1.4}
+.track{gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-color:#556e75 transparent;scrollbar-width:thin;padding:1px 0 7px;scroll-snap-type:x proximity}
+.thumb,.watch{position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;border-radius:3px}
+.thumb{scroll-snap-align:start;flex:0 0 calc((100% - 49px)/7.4);aspect-ratio:1.48;background:#0d2028}
+.thumb img,.watch img{width:100%;height:100%;object-fit:cover;position:absolute;z-index:-1}
+.thumb:after{content:'';position:absolute;inset:0;background:#0a1e262e;box-shadow:inset 0 0 0 1px #e5eeea2a;border-radius:3px}
+.thumb[aria-current=true]:after{background:none;box-shadow:inset 0 0 0 3px var(--amber)}
+.thumb:hover:after{background:none;box-shadow:inset 0 0 0 2px var(--light)}
+.thumb:focus-visible{outline-offset:-3px}
+.reel,.watch svg{background:#0b1b22b8;color:#fff4d8;border-radius:50%;display:grid;place-items:center;width:25px;height:25px;z-index:2}
+.reel svg{width:17px;height:17px;fill:currentColor;stroke:none}
+.hero{padding-top:clamp(2px,.7vw,12px);align-self:start}
+.title{display:flex;align-items:center;gap:17px;margin-bottom:26px}
+.title img{width:73px;height:73px}
+h1{font:700 clamp(46px,4.7vw,67px)/.95 var(--headline);text-transform:uppercase;letter-spacing:.015em;margin:4px 0 1px}
+.by{font-size:14px;color:var(--secondary)}
+.lead{font-size:clamp(18px,1.56vw,23px);line-height:1.41;font-weight:550;letter-spacing:-.3px}
+.summary{font-size:16px;color:#c3d4d7;margin-top:18px}
+.view{border-top:1px solid var(--rule);margin-top:24px;padding-top:20px}
+.view a{color:var(--amber);width:fit-content}.view a:hover{color:var(--warm)}
+.hero small{display:block;color:var(--secondary);font-size:13px;margin-top:6px}
+article{border-top:1px solid var(--rule);padding-top:30px;grid-column:1;min-width:0}
+h2{font:700 36px/1.14 var(--headline);color:var(--light);letter-spacing:.01em;margin:35px 0 14px}
+article>h2:first-of-type,aside>h2:first-of-type{margin-top:0}
+article p,li{color:#c6d6d8;font-size:16.5px;max-width:76ch}p+p{margin-top:15px}
+strong{font-weight:620;color:var(--light)}
+.airframes{list-style:none;padding-bottom:3px}
+.airframes li{display:flex;align-items:center;gap:21px;padding:13px 0;max-width:none}
+.airframes strong{color:var(--amber)}
+.watch{width:121px;flex-shrink:0;aspect-ratio:1.6;border-radius:4px}
+.watch svg{width:27px;height:27px;padding:5px;fill:currentColor;stroke:none}
+.watch:hover svg{background:var(--amber);color:var(--deep)}
+aside{grid-column:2;align-self:start;border-top:1px solid var(--rule);padding-top:30px}
+aside h2{font-size:30px;margin:29px 0 13px}
+aside a.resource{margin-top:6px;gap:10px;justify-content:space-between;background:#223b46;padding:12px 15px;border-radius:4px;font-weight:540}
+.resource svg{width:16px;height:16px;color:var(--amber)}
+aside p{color:var(--secondary);font-size:15px;margin-top:13px}
+aside p a{color:var(--amber)}
+.detail{justify-content:space-between;color:var(--secondary);font-size:15px;margin:12px 0;gap:10px}
+.detail span{color:var(--light);font:13px var(--mono);word-break:break-word}
+.download{gap:7px;color:var(--amber);font-size:15px;font-weight:600;margin-top:15px}
+.copy{display:inline-flex;justify-content:center;gap:8px;border:1px solid #74868a;padding:9px 14px;font-weight:540;font-size:14px;border-radius:4px;margin-top:20px}
+.copy svg{width:16px;height:16px}
+.foot{justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--rule);margin:47px 0 0;padding:22px 0 35px;font-size:14px;color:var(--secondary)}
+.back{gap:8px}.back svg{transform:rotate(-90deg);height:16px;width:16px}
+dialog{background:var(--deep);color:var(--light);width:min(1460px,97vw);max-width:98vw;padding:0;border:1px solid #44575e;border-radius:5px}
+dialog::backdrop{background:#081215ef}dialog .stage{aspect-ratio:auto;height:min(calc(93vh - 62px),68vw,1060px);height:min(calc(93dvh - 62px),68vw,1060px)}dialog .deckbar{padding:0 14px}
+body:has(dialog[open]){overflow:hidden}
+textarea{width:100%;height:171px;background:var(--deep);font:14px/1.4 var(--mono);padding:10px;border:1px solid var(--rule);color:var(--light);margin-top:10px}
+@media(min-width:1500px){.frame{width:min(1340px,86vw)}}
+@media(max-width:1030px){.frame{width:93vw}.layout{grid-template-columns:minmax(0,1.92fr) minmax(285px,1fr);column-gap:27px}.lead{font-size:18px}.summary{font-size:15px}.title{margin-bottom:17px;gap:12px}.title img{width:61px;height:61px}.hero{padding-top:0}.thumb{flex-basis:calc((100% - 42px)/6.45)}}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr);row-gap:24px}header .frame{min-height:65px}nav{gap:18px}nav .open{padding:9px 12px}.title{margin-bottom:16px}.hero{max-width:73ch}.summary{margin-top:12px;font-size:16px}.lead{font-size:20px}aside,article{grid-column:1}aside{grid-row:3;padding:19px 0 4px}aside .dependencies{display:grid;grid-template-columns:1fr 1fr;gap:8px}article{padding-top:25px}.facts{display:none}.frame{width:92vw;max-width:708px}.view{margin-top:17px;padding-top:14px}.view small{margin-top:2px}.thumb{flex-basis:calc((100% - 35px)/5.5)}.label{font-size:16px}.identity{gap:10px}.lock{padding-left:10px}}
+@media(min-width:621px) and (max-width:760px){.brandword{display:none}.identity{gap:4px}.lock{border:0}.label{gap:0}}
+@media(max-width:620px){.brandword,.lock .prefix,nav .extra{display:none}.lock{padding:0;border:none;color:var(--light);font-size:14px;font-weight:550}.identity{gap:8px}nav{gap:12px}nav a{font-size:14px}.label{gap:0}nav .open{font-size:13px;padding:8px 10px;gap:4px}nav svg{width:15px;height:15px}.lock svg{width:14px}.thumb{flex-basis:calc((100% - 28px)/4.3)}#caption{font-size:12px}.deckbar{min-height:51px}.deckbar>div{gap:0}.control{min-width:28px}.expand{margin-left:2px}.expand svg{width:16px;height:16px}.airframes li{gap:12px;align-items:start;font-size:15px;padding:10px 0}.watch{width:84px;aspect-ratio:1.3;margin-top:4px}.airframes strong{white-space:nowrap}.gallery{margin-bottom:-6px}.layout{row-gap:21px}h2{font-size:31px}article p{font-size:16px}.title img{width:59px;height:59px}aside .dependencies{display:block}main{padding-top:16px}#counter{min-width:47px;font-size:11px}.foot{font-size:13px;gap:10px}.lead{font-size:18px}.title{margin-bottom:12px}dialog .deckbar{padding:0 7px}#caption{padding:6px 0}.deckbar>div{flex-shrink:0}}
+@media(max-width:390px){nav .git svg{display:none}nav a{font-size:13px}.identity{gap:0}header .frame{gap:6px}.deckbar{gap:4px}nav .open{padding-inline:7px}.lock{gap:4px}}
+.thumb img{object-fit:contain}
+.support{font-size:15px;line-height:1.55;border-left:3px solid var(--amber);padding-left:14px;color:var(--secondary)}
+.support strong{display:block;color:var(--warm);font-size:16px;margin-bottom:2px}
+.support a{color:var(--light);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8ba3a4}
+.support a:hover{color:var(--amber)}
+.lead{margin-top:22px}
+.story p{font-size:18px;color:var(--light);line-height:1.61}
+.story p+p{color:var(--warm);margin-top:9px}
+article section{padding-top:2px}
+article section h2{margin:31px 0 17px}
+article p a{color:var(--amber)}
+article p>strong:first-child:has(+br){color:var(--warm)}
+ul.guns{padding:10px 0 16px 21px}
+ul.guns li{padding-left:3px;line-height:1.58;margin-top:6px}
+ul.guns li::marker{color:var(--amber)}
+.guides,.clips{display:flex;flex-flow:row wrap;gap:12px 24px;margin-top:19px}
+.guide{display:inline-flex;align-items:center;text-align:left;gap:8px;font-size:15px;line-height:1.38;color:var(--amber);font-weight:600;min-height:28px}
+.guide svg{width:16px;height:16px}
+.guide:hover span{text-decoration:underline;text-underline-offset:4px}
+.watch.clip{margin:0;display:grid;grid-template-columns:104px 1fr;width:auto;aspect-ratio:auto;gap:14px;place-items:stretch;align-items:center;text-align:left;font-size:16px;font-weight:600;flex:0 1 auto}
+.watch.clip>span:first-child{position:relative;display:grid;place-items:center;aspect-ratio:1.4;background:var(--deep);isolation:isolate;border-radius:4px;overflow:hidden}
+.watch.clip img{object-fit:contain;inset:0}
+.watch.clip>span:nth-child(2){line-height:1.3}
+.watch.clip small{display:block;margin-top:6px;color:var(--secondary);font-size:13px;font-weight:450}
+.clip+.clip{margin-left:3px}
+.copy{max-width:100%;margin:12px 7px 0 0;padding:9px 13px}
+#launch{margin-top:24px;padding-top:19px;border-top:1px solid var(--rule)}
+#launch summary{cursor:pointer;color:var(--amber);font-weight:600;list-style-position:inside}
+#launch p{margin:9px 0 0}
+#caption{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#track .thumb{scroll-snap-align:center}
+@media(min-width:851px) and (max-width:1100px){
+ .hero .guides{margin-top:12px}.lead{margin-top:14px}.summary{margin-top:13px}.view{margin-top:15px;padding-top:13px}
+ .support,.hero small{font-size:14px}
+}
+@media(max-width:850px){
+ article{grid-row:3}aside{grid-row:4}.story p{font-size:17px}
+ .hero .guides{margin-top:12px}.hero .view{margin-top:12px}
+ .support strong{font-size:15px}.lead{margin-top:17px}
+}
+@media(max-width:620px){
+ .guide{font-size:14px}.guides,.clips{gap:11px 20px;margin-top:14px}
+ .clip+.clip{margin-left:0}.watch.clip{width:100%;grid-template-columns:96px 1fr;gap:14px}
+ .watch.clip>span:nth-child(2){font-size:15px}.story p{font-size:16px}
+ article section h2{margin:25px 0 12px}.support{font-size:14px;padding-left:12px}
+ .support strong{font-size:15px}.view a{font-size:14px}
+ .deckbar #caption{max-height:46px;line-height:16px}
+ .deckbar{gap:7px}.thumb{min-width:68px}
+}
+@media(max-width:380px){.hero .lead{font-size:17px}.deckbar .control{min-width:26px}.control svg{width:17px}}
+</style>
+</head>
+<body id="top">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="video" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/></symbol>
+<symbol id="grow" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="clipboard" viewBox="0 0 24 24"><rect x="7" y="6" width="13" height="15" rx="2"/><path d="M15 3H5a2 2 0 0 0-2 2v11"/></symbol>
+</svg>
+<header><div class="frame"><div class="identity"><div class="label"><span class="brandword">Workshop preview</span></div><div class="lock"><svg><use href="#lock"/></svg>Private</div></div>
+<nav aria-label="Private pages"><a class="git" href="https://github.com/gabearro/Rimworld-Low-Skies" target="_blank" rel="noopener noreferrer">GitHub<svg><use href="#go"/></svg></a><a class="open" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148" target="_blank" rel="noopener noreferrer"><span>Open <span class="extra">Steam </span>Workshop</span><svg><use href="#go"/></svg></a></nav>
+</div></header>
+<main class="frame">
+<div class="layout">
+<figure class="gallery" aria-label="Workshop gallery">
+<div id="viewer"><div class="stage"><img id="art" alt="">
+</div>
+<div class="deckbar"><span id="caption" aria-live="polite"></span><div>
+<button class="control" id="motion" hidden aria-label="Stop clip"><svg style="fill:currentColor;stroke:none"><use href="#stop"/></svg></button>
+<button class="control prev" id="prev" aria-label="Previous image"><svg><use href="#arrow"/></svg></button>
+<span id="counter"></span><button class="control" id="next" aria-label="Next image"><svg><use href="#arrow"/></svg></button>
+<button class="control expand" id="expand" aria-label="Enlarge gallery"><svg><use href="#grow"/></svg></button>
+</div></div></div>
+<div class="track" id="track" aria-label="Low Skies cover, guides and gameplay">@@TILES@@</div>
+</figure>
+<div class="hero">
+<div class="title"><img src="@@ICON@@" alt=""><div><h1>Low Skies</h1><div class="by">by Gabriel &nbsp;·&nbsp; RimWorld 1.7</div></div></div>
+<p class="support">@@COMPAT@@</p>
+<p class="lead">@@LEAD@@</p>
+<p class="summary">@@DECK@@</p>
+<div class="guides">@@FLEET@@</div>
+<div class="view"><a href="https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v@@VERSION@@" target="_blank" rel="noopener noreferrer">Open release @@VERSION@@<svg><use href="#go"/></svg></a><small>Private GitHub release with the mod, editable source and Hangar</small></div>
+</div>
+<article>@@ARTICLE@@</article>
+<aside>
+<h2>Required items</h2>
+<div class="dependencies"><a class="resource" href="https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077" target="_blank" rel="noopener noreferrer">Harmony<svg><use href="#go"/></svg></a>
+<a class="resource" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404" target="_blank" rel="noopener noreferrer">Vehicle Framework<svg><use href="#go"/></svg></a></div>
+<p>Combat Extended and Vanilla Vehicles Expanded are optional.</p>
+<div class="facts"><h2>Workshop details</h2><div class="detail">Item ID<span>3867508148</span></div><div class="detail">Package ID<span>gabriel.lowskies</span></div><div class="detail">Tags<span>Mod, 1.7</span></div><div class="detail">Upload size<span>@@SIZE@@</span></div></div>
+<h2>Listing text</h2><p>The current copies direct players to Steam for help while GitHub is private.</p>
+<button class="copy" id="copy" data-copy="source"><svg><use href="#clipboard"/></svg><span aria-live="polite">Copy BBCode</span></button>
+<textarea id="source" aria-label="Workshop description in BBCode" readonly hidden>@@BBCODE@@</textarea>
+<button class="copy" data-copy="game"><svg><use href="#clipboard"/></svg><span aria-live="polite">Copy in-game text</span></button>
+<textarea id="game" aria-label="in-game text" readonly hidden>@@INGAME@@</textarea>
+<details id="launch"><summary>Launch drafts</summary>
+<p>These versions add GitHub links. Wait until the repository and issue tracker are public before using them.</p>
+<button class="copy" data-copy="future"><svg><use href="#clipboard"/></svg><span aria-live="polite">Copy BBCode with links</span></button>
+<textarea id="future" aria-label="BBCode with links" readonly hidden>@@FUTURE@@</textarea>
+<button class="copy" data-copy="later"><svg><use href="#clipboard"/></svg><span aria-live="polite">Copy game text with links</span></button>
+<textarea id="later" aria-label="game text with links" readonly hidden>@@LATER@@</textarea>
+</details>
+</aside>
+</div>
+<footer class="foot"><span>Private preview of Low Skies @@VERSION@@. Sign in to Steam as the owner to open the listing.</span><a class="back" href="#top">Back to top<svg><use href="#arrow"/></svg></a></footer>
+</main>
+<dialog id="large" aria-label="Enlarged gallery"></dialog>
+<script>
+const assets=@@MEDIA@@;
+const id=x=>document.getElementById(x),art=id('art'),viewer=id('viewer'),track=id('track'),dlg=id('large'),thumbs=[...track.querySelectorAll('button')],motion=id('motion'),expand=id('expand');
+let current=0,playing=false,focusBefore=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function playback(v){
+ const asset=assets[current];playing=!!v&&asset.gif;
+ motion.hidden=!asset.gif;
+ motion.setAttribute('aria-label',playing?'Stop clip':'Play clip');
+ motion.querySelector('use').setAttribute('href',playing?'#stop':'#video');
+ motion.title=motion.getAttribute('aria-label');
+ art.src=asset.gif&&!playing?asset.poster:asset.data;
+}
+function show(index,startAnimation){
+ current=(index+assets.length)%assets.length;
+ const item=assets[current],selected=thumbs[current];
+ art.alt=item.alt;id('caption').textContent=item.title;id('counter').textContent=String(current+1).padStart(2,'0')+' / '+assets.length;
+ thumbs.forEach((b,i)=>b.setAttribute('aria-current',String(i===current)));
+ const x=selected.offsetLeft-track.offsetLeft;
+ track.scrollTo({left:Math.max(0,x-(track.clientWidth-selected.clientWidth)/2),behavior:reduced.matches?'instant':'smooth'});
+ playback(startAnimation??!reduced.matches);
+}
+function setMode(zoom){
+ expand.setAttribute('aria-label',zoom?'Close enlarged gallery':'Enlarge gallery');
+ expand.title=expand.getAttribute('aria-label');expand.querySelector('use').setAttribute('href',zoom?'#exit':'#grow');
+}
+function zoom(){
+ if(dlg.open){dlg.close();return;}
+ focusBefore=document.activeElement;dlg.append(viewer);setMode(true);dlg.showModal();expand.focus({preventScroll:true});
+}
+dlg.addEventListener('close',()=>{track.before(viewer);setMode(false);focusBefore?.focus({preventScroll:true});if(assets[current].gif&&focusBefore?.dataset.show)playback(false);});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+thumbs.forEach((b,i)=>b.onclick=()=>show(i));
+document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{b.focus({preventScroll:true});show(Number(b.dataset.show),true);zoom()});
+expand.onclick=zoom;
+motion.onclick=()=>playback(!playing);
+id('prev').onclick=()=>show(current-1);
+id('next').onclick=()=>show(current+1);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='TEXTAREA'||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1));
+ if(thumbs.includes(e.target))thumbs[current].focus({preventScroll:true});
+});
+let first=null;
+art.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')first=e.clientX});
+art.addEventListener('pointerup',e=>{if(first!==null&&Math.abs(first-e.clientX)>48)show(current+(first>e.clientX?1:-1));first=null});
+art.addEventListener('pointercancel',()=>first=null);
+for(const button of document.querySelectorAll('[data-copy]')){
+ const source=id(button.dataset.copy),label=button.querySelector('span'),raw=label.textContent;
+ let timer;
+ button.onclick=async()=>{
+  clearTimeout(timer);
+  try{await navigator.clipboard.writeText(source.value);label.textContent='Copied';timer=setTimeout(()=>label.textContent=raw,2200)}
+  catch{source.hidden=false;source.focus();source.select();label.textContent='Text selected'}
+ };
+}
+reduced.addEventListener('change',()=>{if(reduced.matches)playback(false)});
+show(0);setMode(false);
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+Low Skies 1.5.0 for RimWorld 1.7
+
+• Insert and extract a squad from a hovering Shrike, Lantern or Gannet. Choose the pawns and mark the drop zone. They arrive drafted on separate cells. Keep them on their pickup cells for extraction.
+• Keep using Lower pawn and Hoist pawn for individual trips. Stop squad clears the queue and safely reels in the current lift. The pilot stays airborne unless there’s a flight emergency.
+• Install a Rill, Rasp, Borer or Thistle directly through Customize on a parked helicopter. A mechanic brings the parts. Choose each Kestrel wing independently.
+• Colony guns still use Load cargo and Fit weapons. Existing loose aircraft weapons keep working. You can remove a paid installation through Customize to free its hardpoint.
+• Carry 600 kg in a Gannet, 450 kg in a Shrike and 2,150 kg in a Trestle. Bracing raises these limits to 720, 540 and 2,550 kg. A Trestle pod holds 2,000 kg of goods plus its 100 kg frame.
+• See the new roster, hardpoints and a three-person drop in the Workshop gallery.
+
+Requires Harmony and Vehicle Framework. Combat Extended is optional.

@@ -1,8 +1,10 @@
-# Low Skies 1.4.1 · Workshop
+# Low Skies 1.5.0 · Research and equipment
 
 Search for **Lantern** in Research Tree or open the **Low Skies** tab in the standard interface. Build under **Architect → Vehicles**. Use **Workshop** in Hangar.html for a custom bill of materials.
 
 For a rescue fleet, research Lantern first. It comes with a six-cell hoist and two litters. Gannet adds water landings and a nine-cell hoist. If reach is the only issue, a long hoist on an existing Lantern gets you to eight cells. A Trestle starts with a working hook. Build the reusable freight pod separately.
+
+The Shrike, Lantern and Gannet include their squad winches in the base price. One order can lower or recover a full team. The long hoist adds two cells on the Lantern or Gannet. The Shrike keeps its six-cell winch and stabilized sight option.
 
 ## What the prices buy
 
@@ -14,17 +16,36 @@ The installed Vanilla Vehicles Expanded and Tier 3 recipes are the reference poi
 | Louie | 1,620 | 80 | 2,133 | 780 kg |
 | Cherokee | 2,490 | 138 | 3,740 | 4,600 kg |
 
-Lantern costs close to a Mosquito in steel and regular components. Its rescue equipment adds two advanced components, more plasteel and a separate research project. Gannet costs less steel than a Louie and carries less cargo. A Trestle and one pod cost 1,960 steel and 96 components. The Cherokee still wins on bulk capacity. Trestle pays for precise air delivery with eight advanced components and a 1,500 kg pod limit.
+Lantern costs close to a Mosquito in steel and regular components. Its rescue equipment adds two advanced components, more plasteel and a separate research project. Gannet costs less steel than a Louie and carries less cargo. A Trestle and one pod cost 1,960 steel and 96 components. The Cherokee still wins on bulk capacity. Trestle pays for precise air delivery with eight advanced components and a 2,000 kg pod limit.
 
 Shrike uses more steel for its armored cabin. Kestrel needs more advanced components and plasteel for its twin mounts and coaxial drive. Guns, ammunition and upgrades are separate purchases, so a rescue colony can save materials by skipping combat equipment.
 
-Installing all three upgrades adds **30–33% of the original steel and 35–42% of the original work**. A support kit adds about a fifth to cargo capacity. A reserve tank adds roughly a fifth to fuel capacity. Neither adds fuel. The longer cable, sight and gearbox address different missions.
+Installing all three airframe upgrades adds **30–33% of the original steel and 35–42% of the original work**. A support kit adds about a fifth to cargo capacity. A reserve tank adds roughly a fifth to fuel capacity. Neither adds fuel. The longer cable, sight and gearbox address different missions.
+
+### Cargo by role
+
+| Aircraft | Stock | With cargo supports | Seats including crew | World flight speed |
+| --- | ---: | ---: | ---: | ---: |
+| Mosquito | 100 kg | — | 4 | 10.5 |
+| K-22 Kestrel | 200 kg | 240 kg | 3 | 14.1 |
+| L-3 Lantern | 225 kg | 270 kg | 7 | 12.5 |
+| S-14 Shrike | 450 kg | 540 kg | 9 | 11.2 |
+| G-8 Gannet | 600 kg | 720 kg | 10 | 10.2 |
+| Louie | 780 kg | — | 6 | 9.95 |
+| T-12 Trestle | 2,150 kg | 2,550 kg | 5 | 8.4 |
+| Cherokee | 4,600 kg | — | 2 | 4.5 |
+
+The Mosquito comes from Vanilla Vehicles Expanded. Louie and Cherokee come from its Tier 3 expansion. The figures use Vehicle Framework’s world flight speed and the stock cargo stat before weapons. Seats include all pilots, gunners and litters.
+
+The Louie has the largest hold among the medium transports. The Gannet gives up 180 kg for extra seats, a winch and water landings. The Shrike gives up another 150 kg for armor and heavy weapon options. The Kestrel’s small hold has to feed two mounts.
+
+The Cherokee carries more than twice as much as a stock Trestle in one trip. The Trestle can place a load without landing and has a higher world flight speed. The 100 kg pod frame and everything inside it count against the aircraft’s limit. Packing 2,000 kg in the pod leaves **50 kg** for other cargo on a stock Trestle or **450 kg** with the braced load frame. The support upgrade never increases the pod’s own size.
 
 ### Comparing material costs
 
 The table values all ingredients in silver at the base game’s standard market values. This makes the cost of advanced components and plasteel easier to compare. Labor, weapons, the freight pod, fuel for flying and trader markups are excluded. The right column compares the three upgrades combined with the stock airframe.
 
-| Aircraft | Frame inputs | Three upgrade kits | Added cost |
+| Aircraft | Frame inputs | Three airframe kits | Added cost |
 | --- | ---: | ---: | ---: |
 | L-3 Lantern | 3,920 | 1,722 | 44% |
 | G-8 Gannet | 6,027 | 2,235.5 | 37% |
@@ -38,7 +59,7 @@ The calculation uses 1.9 per steel, 32 per component, 200 per advanced component
 
 ### Example completed builds
 
-These are total costs for a new aircraft with all three upgrades and the listed extras. Research includes only Low Skies projects and counts shared projects once. The Trestle example includes Gannet research for the Rasp. Leave off the gun to save 1,400 RP if you haven’t researched Gannet.
+These are total costs for a new aircraft with all three airframe upgrades and the listed extras. Research includes only Low Skies projects and counts shared projects once. The Trestle example includes Gannet research for the Rasp. Leave off the gun to save 1,400 RP if you haven’t researched Gannet.
 
 | Build | RP | Steel | Components | Advanced | Plasteel | Silver | Gold | Chemfuel | Work |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -81,16 +102,16 @@ These totals include the ingredients of all vehicle parts. With VVE, make or obt
 | Kestrel | 11 | 1,280 | 74 | 14 | 180 | 20 | 6 | 0 | 2,400 |
 | Freight pod | 6 | 160 | 4 | 0 | 0 | 0 | 0 | 0 | 127 |
 
-### Refitting
+### Airframe upgrades
 
 Park, open **Customize**, select the supports on the left and choose **Upgrade**. Each aircraft has its own parts bill. The crew disembarks while workers haul and install the equipment. Finish or cancel the job before takeoff. With **Helicopter refits** researched you can fit either or both branches. A tank adds capacity and needs filling. Use the extra fuel or unload excess cargo before removing equipment. Remove the branch upgrades before their supports.
 
 | Aircraft | Supports | Reserve tank | Specialist equipment |
 | --- | --- | --- | --- |
 | Lantern | Litter racks, +45 kg | +30 fuel | Long hoist, 6 to 8 cells |
-| Gannet | Hull braces, +80 kg | +45 fuel | Long hoist, 9 to 11 cells |
-| Trestle | Braced load frame, +300 kg | +60 fuel | Long sling, 7 to 9 cells |
-| Shrike | Armored racks, +70 kg | +50 fuel | Stabilized sight, 20% shorter mounted weapon aim time |
+| Gannet | Hull braces, +120 kg | +45 fuel | Long hoist, 9 to 11 cells |
+| Trestle | Braced load frame, +400 kg | +60 fuel | Long sling, 7 to 9 cells |
+| Shrike | Armored racks, +90 kg | +50 fuel | Stabilized sight, 20% shorter mounted weapon aim time |
 | Kestrel | Ammunition lockers, +40 kg | +40 fuel | Coaxial gearbox, +1.4 world speed and about 10% more local speed |
 
 **Existing colonies** keep the helicopters and weapons unlocked by the old two projects. Extra points on unfinished projects carry into Gannet or Shrike. An active project pauses if the new prerequisites are missing. Its points stay available when you resume it. Reserve tanks and specialist kits require Helicopter refits research. Part-built frames retain work and usable materials. Surplus materials return beside the frame. Check each unfinished blueprint for the remaining ingredients.
@@ -117,14 +138,24 @@ Park, open **Customize**, select the supports on the left and choose **Upgrade**
 
 ### Aircraft weapons
 
-Use the machining table for Rill and Rasp. Make Borer and Thistle at the fabrication bench. The same recipes work with or without Combat Extended. Budget separately for ammunition.
+Park the aircraft, open **Customize** and choose a weapon on the hardpoint you want. Select **Upgrade**. A mechanic brings the parts and installs the weapon on that helicopter. On a Kestrel the left and right sides can carry different weapons, or you can install the same model twice. Pay once per installation.
 
-| Item | Crafting | Steel | Components | Advanced | Plasteel | Work |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Rill light belt gun | 6 | 80 | 5 | 0 | 0 | 575 |
-| Rasp heavy gun | 7 | 125 | 9 | 0 | 15 | 717 |
-| Borer 20 mm cannon | 9 | 195 | 10 | 2 | 35 | 900 |
-| Thistle rocket pod | 9 | 165 | 8 | 2 | 30 | 833 |
+Each installation requires the helicopter’s own research and the weapon project in the table. Cargo supports and **Helicopter refits** are independent of weapon installation. A replacement takes effect when the mechanic finishes. Cancel early to keep the previous weapon. If you need a free mount, use **Remove** in Customize.
+
+A weapon reduces the available payload by its mass. The game accounts for the outgoing installation before charging the new weight. A loose gun already on that mount stays in cargo when the mechanic finishes. Make room for it and any ammunition before starting work.
+
+| Aircraft weapon | Research | Payload | Steel | Components | Advanced | Plasteel | Work |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rill light belt gun | Lantern | 6.5 kg | 80 | 5 | 0 | 0 | 575 |
+| Rasp heavy gun | Gannet | 12 kg | 125 | 9 | 0 | 15 | 717 |
+| Borer 20 mm cannon | Shrike | 27 kg | 195 | 10 | 2 | 35 | 900 |
+| Thistle rocket pod | Aircraft rockets | 30 kg | 165 | 8 | 2 | 30 | 833 |
+
+Either combat system uses the same installation costs. Rill fits every model, Rasp fits all except the Lantern and the two heavy installations fit Shrike or Kestrel. In the cost planner, select guns in **Hangar** and check the installations you want in **Workshop**.
+
+A Kestrel with a Borer and a Thistle uses 57 kg for its guns and has 143 kg free, or 183 kg with ammunition lockers. A Trestle with a full pod and a Rasp has 38 kg free, or 438 kg with bracing. Reserve space for ammunition and any loose guns.
+
+An existing colony gun costs no additional construction materials to fit. Use **Load cargo** and **Fit weapons** on a free hardpoint. The gun still occupies cargo space. This also applies to loose aircraft weapons made before 1.5.0.
 
 Work is shown at standard speed and rounded to the nearest displayed unit. Advanced means advanced components. The base totals exclude the work of producing ordinary resources like steel and components.
 

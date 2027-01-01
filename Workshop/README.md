@@ -1,36 +1,90 @@
 # Low Skies on the Steam Workshop
 
-[Private Workshop item 3867508148](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [1.4.1 change notes](Changes-1.4.1.txt) · [Cover](../Mod/About/Preview.png)
+[Private Steam item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.5.0.txt) · [Private release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.5.0) · [Launch drafts](Launch/README.md)
 
-The page uses five clips recorded in RimWorld. The complete [gallery](Gallery/) includes seven stills, the paint schemes, a raid in flight and the research and upgrade windows. Files are numbered in display order.
+I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
 
-## Rescue
+![A Shrike and its two door shooters above the valley](../Mod/About/Preview.png)
 
-| L-3 Lantern | G-8 Gannet |
+**Compatible with Combat Extended.** Requires [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [Vehicle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404). Combat Extended, Vanilla Vehicles Expanded and Research Tree (Continued) are optional. The only required Steam items are Harmony and Vehicle Framework.
+
+## Flying over a raid
+
+[![All five helicopters](Gallery/01-Fleet.png)](Gallery/01-Fleet.png)
+
+| Choose Stay airborne | Circle a hostile settlement |
 | --- | --- |
-| ![A colonist hangs from the Lantern hoist and swings as the helicopter brakes](Gallery/02-Lantern-rescue.gif) | ![The Gannet lifts a downed colonist on a horizontal litter](Gallery/03-Gannet-litter.gif) |
-| Lift a colonist into the rescue harness. The long hoist adds two cells of reach. | Recover a casualty on a litter. The Gannet can also land in shallow water. |
+| [![Attack menu and flight controls](Gallery/02-Raid.png)](Gallery/02-Raid.png) | ![Kestrel orbiting a raid](Gallery/03-Airborne-raid.gif) |
 
-## Freight
+## Door fire and hardpoints
 
-![The Trestle lines up over the pod, tensions all four cables and carries the pod forward](Gallery/04-Trestle-freight.gif)
+[![Shrike and Kestrel compared](Gallery/04-Combat.png)](Gallery/04-Combat.png)
 
-The T-12 Trestle picks up the complete freight pod. Its 100 kg empty weight and all cargo count toward the aircraft limit. Clear the full three-by-four delivery pad before lowering it.
-
-## Combat
-
-| S-14 Shrike | K-22 Kestrel |
+| Open doors and fire personal weapons | Line up a Thistle and fire one rocket |
 | --- | --- |
-| ![The cabin door opens and two riders fire from the exposed seats](Gallery/05-Shrike-door-fire.gif) | ![A rocket leaves the Kestrel’s launcher along its firing axis](Gallery/06-Kestrel-rocket.gif) |
-| The riders use personal weapons. Closing the doors ends their firing orders. | The mount gunner operates two hardpoints. The pilot turns to line up a rocket shot. |
+| ![Shrike shooting through its side door](Gallery/05-Shrike-door-fire.gif) | ![Kestrel launching a rocket](Gallery/06-Kestrel-rocket.gif) |
+| [![Weapon and aircraft compatibility](Gallery/07-Weapons.png)](Gallery/07-Weapons.png) | [![Colony guns and aircraft upgrades](Gallery/08-Hardpoints.png)](Gallery/08-Hardpoints.png) |
 
-## Maintaining this listing
+**Customize** installs a dedicated weapon on a parked helicopter. **Load cargo → Fit weapons** still works for a compatible colony gun. [See a Kestrel carrying both](Screens/Mixed.png).
 
-Use the existing Workshop ID in [PublishedFileId.txt](../Mod/About/PublishedFileId.txt) to update the same listing. The tracked [Mod](../Mod/) directory contains the game files, both Low Skies assemblies and that ID. Keep the listing private for playtesting. The portable ZIP omits the publisher ID.
+## Insertion and extraction
 
-* Keep the Steam tags **Mod** and **1.7**. The only required items are [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [Vehicle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404).
-* Combat Extended, Vanilla Vehicles Expanded and Research Tree (Continued) are optional. The assembly and XML patches load conditionally.
-* Check the title, [description](Description.bbcode), cover, dependency list, gallery order and visibility after a new upload. Keep only one copy of the mod enabled for a subscription test.
-* The [offline hangar](Hangar.html) opens locally in a browser. Its Workshop tab compares build costs and loadouts. Run the [art build](../README.md#art-and-definitions) to regenerate it after a fleet change.
+| Choose the team | Put three soldiers on the ground |
+| --- | --- |
+| [![The Shrike roster and squad commands](Gallery/09-Tactics.png)](Gallery/09-Tactics.png) | ![Three soldiers land on their own cells](Gallery/10-Shrike-insertion.gif) |
 
-The screenshots and clips show the mod in game. Dependencies and game assemblies stay in the local development installation.
+Shrike and Lantern reach 6 cells. Gannet reaches 9. Troops arrive drafted. Keep each pawn on their pickup cell until the harness arrives. **Stop squad** cancels the remaining trips.
+
+## Casualties and freight
+
+[![Lantern and Gannet recovery roles](Gallery/11-Rescue.png)](Gallery/11-Rescue.png)
+
+| Lantern harness | Gannet litter |
+| --- | --- |
+| ![A lifted pawn swings as the Lantern brakes](Gallery/12-Lantern-rescue.gif) | ![A downed colonist travels on the litter](Gallery/13-Gannet-litter.gif) |
+| [![Trestle freight instructions](Gallery/14-Freight.png)](Gallery/14-Freight.png) | ![Trestle hoisting a loaded container](Gallery/15-Trestle-freight.gif) |
+
+## Research, equipment and supplies
+
+| Research path | Airframe upgrades |
+| --- | --- |
+| [![Seven Low Skies projects](Gallery/16-Research.png)](Gallery/16-Research.png) | [![Supports, fuel and specialist equipment](Gallery/17-Refits.png)](Gallery/17-Refits.png) |
+
+[![Standard play and Combat Extended ammunition](Gallery/18-Ammunition.png)](Gallery/18-Ammunition.png)
+
+Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the factory limits, capacities with supports and weight left in each plan. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Workshop.html) includes all the media and the current and future text for review.
+
+## Updating the same item
+
+The item is **3867508148**. Keep the package ID `gabriel.lowskies`, the title **Low Skies** and tags **Mod** and **1.7**. The private page points players to the comments for support. Repository and issue links are prepared separately in [Launch](Launch/). Opening either service to the public is a separate decision.
+
+Use the existing Workshop ID in `Mod/About/PublishedFileId.txt` only for the owner’s update. The manual installation ZIP deliberately omits the publishing ID. Only the game files in `Mod` belong in Steam’s content directory. The Workshop kit, source and test driver stay outside that upload.
+
+Check the dependency list, changelog, cover, text, all 18 gallery entries and private visibility on the existing item. Use a separate profile with one copy of the mod enabled for a subscription test. Keep a backup of the colony.
+
+## Artwork and recordings
+
+The vector helicopters, equipment, wordmark and control symbols come from this project. The cover uses a [separate dusk landscape](../Art/Briefing/Valley.png) produced with the built-in OpenAI image generator. The [prompt](../Art/Briefing/Background-prompt.md) and editable composition are included. The two pawns in the opening were captured in RimWorld. The maskable hulls in the game keep the neutral Vehicle Framework paint channels.
+
+The seven silent clips and interface crops are from in-game recordings on disposable maps. They show staged test flights, with changes to playback speed and captions for clarity. They include RimWorld and installed mod visuals. Game and dependency assets retain their respective ownership. Review the current terms and credits before public distribution. No game or dependency assemblies are bundled.
+
+### Regenerate the listing
+
+Use the repository checkout for these commands. The separate source kit plus the Workshop kit also include the editable inputs. Run from the project root after installing the [build dependencies](../README.md#art-and-definitions).
+
+```sh
+node Art/build.cjs
+python3 Tools/fleet.py
+python3 Tools/weapons.py
+cp Art/Print/Hangar.html Workshop/Hangar.html
+node Workshop/Tools/guides.cjs
+node Workshop/Tools/captions.cjs
+python3 Workshop/Tools/launch.py
+python3 Workshop/Tools/check.py --vectors
+python3 Workshop/Tools/preview.py Art/Print/Workshop.html
+python3 Workshop/Tools/archive.py
+```
+
+For a combined export of the source and Workshop kits, add `--kit` to the check and archive commands. Exported kits omit the publishing ID.
+
+[Gallery.json](Gallery.json) defines the display order, source recording names, edits, poster times and compression settings. FFmpeg and FFprobe are used for video and thumbnails. To recut the clips, point `ORIGINALS` at the private recording masters and run `bash Workshop/Tools/recordings.sh gif` or `bash Workshop/Tools/recordings.sh hd`. A C compiler is required for the GIF encoder. The masters use a 1600 × 1000 game view with a 100-pixel footer that is cropped before placing the new caption. The finished clips are included in [Gallery](Gallery/). Rebuilding the guides and preview uses those files directly.
