@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Trestle</defName>
     <label>T-12 Trestle</label>
-    <description>Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.</description>
+    <description>Keep up to 150 kg of weapons, ammunition and supplies on board. Pack up to 2,000 kg of goods into a separate Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Trestle_Build</buildDef>
     <nameable>true</nameable>
@@ -34,7 +34,7 @@
     </statBases>
     <vehicleStats>
       <Mass>2200</Mass>
-      <CargoCapacity>2150</CargoCapacity>
+      <CargoCapacity>150</CargoCapacity>
       <RepairRate>1</RepairRate>
       <FlightSpeed>8.4</FlightSpeed>
       <MoveSpeed LockSetting="True">0</MoveSpeed>
@@ -483,7 +483,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Trestle_Build</defName>
     <label>T-12 Trestle</label>
-    <description>Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.</description>
+    <description>Keep up to 150 kg of weapons, ammunition and supplies on board. Pack up to 2,000 kg of goods into a separate Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.</description>
     <thingToSpawn>LS_Trestle</thingToSpawn>
     <size>(3, 9)</size>
     <techLevel>Industrial</techLevel>
@@ -513,4 +513,33 @@
       <Gold>4</Gold>
     </costList>
   </Vehicles.VehicleBuildDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>LS_Trestle_Wreck</defName>
+    <label>Trestle wreck</label>
+    <description>The twisted remains of a Trestle. Survivors can walk through the debris. Deconstruct the wreck to recover scrap steel.</description>
+    <passability>PassThroughOnly</passability>
+    <altitudeLayer>ItemImportant</altitudeLayer>
+    <pathCost>28</pathCost>
+    <fillPercent>0.12</fillPercent>
+    <rotatable>true</rotatable>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <graphicData>
+      <texPath>LowSkies/Wrecks/Trestle</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(6.4086, 12.8171)</drawSize>
+      <drawRotated>false</drawRotated>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>145</MaxHitPoints>
+      <WorkToBuild>2300</WorkToBuild>
+      <Mass>140</Mass>
+      <Flammability>0.12</Flammability>
+    </statBases>
+    <costList>
+      <Steel>42</Steel>
+    </costList>
+    <building>
+      <isInert>true</isInert>
+    </building>
+  </ThingDef>
 </Defs>

@@ -7,6 +7,7 @@ namespace LowSkies;
 
 public sealed partial class Helicopter
 {
+    private static readonly string[] BentLoosePod={"Cargo/DamagedPod_north","Cargo/DamagedPod_east","Cargo/DamagedPod_south","Cargo/DamagedPod_west"};
     private static readonly string[] LoosePod={"Cargo/Pod_north","Cargo/Pod_east","Cargo/Pod_south","Cargo/Pod_west"};
     private static Material edge,steel,cloth,rigShadow;
     private static readonly Vector3 Rise=Vector3.forward;
@@ -65,7 +66,7 @@ public sealed partial class Helicopter
             var extent=Pod.def.graphicData.drawSize;
             if(podFacing.IsHorizontal)extent=new Vector2(extent.y,extent.x);
             WeightShadow(MovingFoot+PendulumOffset,1f-f,Spec.podSpan.x+.92f,Spec.podSpan.y+1.12f,podFacing.AsAngle+roll);
-            DrawPart(LoosePod[podFacing.AsInt],body,extent,roll);
+            DrawPart((Pod.Dented?BentLoosePod:LoosePod)[podFacing.AsInt],body,extent,roll);
         }
         // On the ground the original building takes over. The empty
         // connectors stay on the same four eyes until the hooks are clear.

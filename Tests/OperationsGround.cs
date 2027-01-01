@@ -107,7 +107,9 @@ public sealed partial class Bench
         box=(FreightPod)ThingMaker.MakeThing(ThingDef.Named("LS_TrestleContainer"));box.SetFactionDirect(Faction.OfPlayer);
         GenSpawn.Spawn(box,Relative(0,6),map,Rot4.North);
         worker=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
-        while(worker.WorkTagIsDisabled(WorkTags.ManualDumb)){
+        while(worker.WorkTagIsDisabled(WorkTags.ManualDumb) || worker.Downed ||
+            worker.WorkTypeIsDisabled(DefDatabase<WorkGiverDef>.GetNamed("PackVehicle").workType) ||
+            !worker.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)){
             worker.Destroy();worker=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
         }
         GenSpawn.Spawn(worker,Relative(-8,7),map);
@@ -137,6 +139,18 @@ public sealed partial class Bench
             if(worker.CurJobDef==JobDefOf.HaulToTransporter)jobSeen=true;
             if(box.Hold.AnythingLeftToLoad && elapsed<1000)return;
             Check(jobSeen && box.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==31 && stock.stackCount==31,"pawn loaded precisely 31 steel from stack");
+            if(run.Contains("restock")){
+                foreach(var piece in Supplies(new ThingDefCountClass(ThingDefOf.Steel,SteelFor(2000)-31)))
+                    if(!box.Hold.innerContainer.TryAdd(piece,false))throw new InvalidOperationException("Cannot fill pod");
+                Check(box.Hold.MassUsage==2000,"pod is at its own packing limit");
+                armorer=worker;
+                armorer.drafter.Drafted=true;
+                firstType=Ballistics.Current.Choices(h.Context(0).Gun).First();
+                Check(h.ChooseAmmo(0,firstType),"Rasp accepts CE ammunition");
+                PutRounds(firstType,80,-3);
+                map.areaManager.Home[origin]=true;
+                ApplyGoals(h,firstType,75);
+            }
             Check(h.Lift(),"lift before pod pickup");phase=4;
         }
         if(phase==4 && h.HoverReady){
@@ -151,8 +165,29 @@ public sealed partial class Bench
             Check(h.LandAt(origin,Rot4.North),"land with pod");phase=6;
         }
         if(phase==6 && !h.Airborne){
-            Check(h.Pod==box && MassUtility.InventoryMass(h)>112,"mass remains on landing");
+            Check(h.Pod==box && h.SuspendedMass==box.LoadedMass && h.SuspendedMass>112 &&
+                MassUtility.InventoryMass(h)<h.SuspendedMass,"freight remains separate on landing");
+            Check(h.GetInspectString().Contains(box.CargoSummary),"parked carrier lists the attached container separately");
+            if(run.Contains("restock")){
+                Check(h.Pod.Hold.MassUsage==2000 && ToLoad(firstType)==75 && h.RequestAmmo()==0,
+                    "normal landing with full pod requests exactly one onboard ammunition refill");
+                phase=11;return;
+            }
             WorldRoundTrip();phase=7;moment=elapsed;return;
+        }
+        if(phase==11){
+            if(h.cargoToLoad.Count>0){AssignArmorer();ObserveHauls();return;}
+            Check(haulJobIDs.Count>0 && Loose(firstType)+InMagazine(0,firstType)==75 && InHangar(firstType)==5 &&
+                h.RequestAmmo()==0 && MassUtility.InventoryMass(h)<=h.GetStatValue(VehicleStatDefOf.CargoCapacity),
+                "hauler delivers 75 of 80 matching rounds to onboard storage only");
+            Check(box.Hold.innerContainer.TotalStackCountOfDef(firstType)==0 &&
+                h.Pod==box && box.Hold.MassUsage==2000 && h.SuspendedMass==2100 && h.Lift(),
+                "sealed pod remains full and the topped-up carrier can take off");
+            phase=12;
+        }
+        if(phase==12 && h.HoverReady){
+            Check(h.LastEmergency==FlightFault.None && h.Pod==box,"stable hover with ammunition and full pod");
+            End("COMPLETE");return;
         }
         if(phase==7){
             if(!h.Spawned && h.CompVehicleLauncher.inFlight)sawFlight=true;
@@ -197,6 +232,7 @@ public sealed partial class Bench
             var load=box.Hold.innerContainer[0];
             CargoButton(box,"Unload freight","Unpack").action();
             Check(load.Spawned && load.stackCount==31,"unload via the ground command");
+            Check(box.CargoManifest().Contains("empty"),"empty pod contents are clear after unloading");
             End("COMPLETE");
         }
     }

@@ -502,4 +502,33 @@
       <Gold>2</Gold>
     </costList>
   </Vehicles.VehicleBuildDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>LS_Lantern_Wreck</defName>
+    <label>Lantern wreck</label>
+    <description>The twisted remains of a Lantern. Survivors can walk through the debris. Deconstruct the wreck to recover scrap steel.</description>
+    <passability>PassThroughOnly</passability>
+    <altitudeLayer>ItemImportant</altitudeLayer>
+    <pathCost>28</pathCost>
+    <fillPercent>0.12</fillPercent>
+    <rotatable>true</rotatable>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <graphicData>
+      <texPath>LowSkies/Wrecks/Lantern</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3.5235, 5.8725)</drawSize>
+      <drawRotated>false</drawRotated>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>145</MaxHitPoints>
+      <WorkToBuild>2300</WorkToBuild>
+      <Mass>140</Mass>
+      <Flammability>0.12</Flammability>
+    </statBases>
+    <costList>
+      <Steel>12</Steel>
+    </costList>
+    <building>
+      <isInert>true</isInert>
+    </building>
+  </ThingDef>
 </Defs>

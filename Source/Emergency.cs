@@ -6,7 +6,7 @@ namespace LowSkies;
 public enum FlightFault
 {
     None, Fuel, PilotDown, PilotDead, PilotMentalBreak, PilotMissing,
-    PilotUnable, Engine, Rotor, Controls, ControlSignal
+    PilotUnable, Engine, Rotor, Controls, ControlSignal, Airframe, Integrity
 }
 
 public sealed partial class Helicopter
@@ -35,6 +35,8 @@ public sealed partial class Helicopter
         FlightFault.Rotor=>"rotor head failure"+emergencyPart,
         FlightFault.Controls=>"flight controls lost"+emergencyPart,
         FlightFault.ControlSignal=>"flight control unavailable",
+        FlightFault.Airframe=>"critical airframe damage",
+        FlightFault.Integrity=>"airframe below 15% integrity",
         _=>"cause unknown"
     };
     private void SaveFlightCheck()
@@ -54,6 +56,7 @@ public sealed partial class Helicopter
     private static Pawn SeatedPilot(VehicleRoleHandler seat)=>seat?.thingOwner.Count>0?seat.thingOwner[0]:null;
     private void ClearFlightCheck()
     {
+        fall=null;lastSurface=ImpactSurface.None;
         pendingFault=emergency=FlightFault.None;
         faultTicks=0;
         finishingOnBackup=false;
@@ -96,9 +99,32 @@ public sealed partial class Helicopter
             $"fuel {CompFueledTravel.Fuel:0.##}, control {GetStatValue(control):0.##}, "+
             $"control offset {statHandler.GetStatOffset(control):0.##}, {ComponentReport()}."+hit);
     }
+    internal FlightFault BrokenLift()
+    {
+        if(Failed(statHandler.GetComponent("Mast")))return FlightFault.Rotor;
+        if(Failed(statHandler.GetComponent("Power")))return FlightFault.Engine;
+        if(Failed(statHandler.GetComponent("Controls")))return FlightFault.Controls;
+        // Count actual hit points. A temporary stat override or an operator
+        // change cannot by itself turn into a structural failure mid-hoist.
+        if(GetStatValue(VehicleStatDefOf.BodyIntegrity)<.15f){
+            float remaining=0f,total=0f;
+            foreach(var part in statHandler.components){remaining+=part.Health;total+=part.MaxHealth;}
+            if(total>0f && remaining<total*.15f)return FlightFault.Integrity;
+        }
+        return FlightFault.None;
+    }
+    internal string RepairBeforeFlight()=>BrokenLift() switch {
+        FlightFault.Engine=>"Repair the turboshaft before takeoff.",
+        FlightFault.Rotor=>"Repair the rotor head before takeoff.",
+        FlightFault.Controls=>"Repair the flight controls before takeoff.",
+        FlightFault.Integrity=>"Repair the airframe. It needs at least 15% integrity to fly.",
+        _=>null
+    };
     private FlightFault ReadFault(out bool confirmed)
     {
         confirmed=true;
+        var broken=BrokenLift();
+        if(broken!=FlightFault.None)return broken;
         if(CompFueledTravel.EmptyTank)return FlightFault.Fuel;
         var seat=GetHandler("pilot");
         var pilot=SeatedPilot(seat);
@@ -119,12 +145,7 @@ public sealed partial class Helicopter
         bool signalLost=false;
         if(GetStatValue(control)<=0f){
             statHandler.statCache.MarkDirty(control);
-            if(GetStatValue(control)<=0f){
-                if(Failed(statHandler.GetComponent("Power")))return FlightFault.Engine;
-                if(Failed(statHandler.GetComponent("Mast")))return FlightFault.Rotor;
-                if(Failed(statHandler.GetComponent("Controls")))return FlightFault.Controls;
-                signalLost=true;
-            }
+            signalLost=GetStatValue(control)<=0f;
         }
         // Only the pilot operates these aircraft. A patient changing seats,
         // an empty gun station or a passenger falling unconscious is harmless.
@@ -142,8 +163,13 @@ public sealed partial class Helicopter
             destination=Position;
             vx=vz=0f;
         }
-        if(mode==FlightMode.Landing)return;
         var fault=ReadFault(out bool confirmed);
+        if(fault is FlightFault.Rotor or FlightFault.Controls or FlightFault.Engine or FlightFault.Integrity ||
+           (fault==FlightFault.Fuel && InMotion)){
+            BeginDescent(fault);
+            return;
+        }
+        if(mode==FlightMode.Landing)return;
         // A combined stat can be suppressed by a modifier even though all
         // three critical components and the pilot are still operational.
         // Hold briefly, then finish the operation on the individual readings.

@@ -503,4 +503,33 @@
       <Gold>4</Gold>
     </costList>
   </Vehicles.VehicleBuildDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>LS_Shrike_Wreck</defName>
+    <label>Shrike wreck</label>
+    <description>The twisted remains of a Shrike. Survivors can walk through the debris. Deconstruct the wreck to recover scrap steel.</description>
+    <passability>PassThroughOnly</passability>
+    <altitudeLayer>ItemImportant</altitudeLayer>
+    <pathCost>28</pathCost>
+    <fillPercent>0.12</fillPercent>
+    <rotatable>true</rotatable>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <graphicData>
+      <texPath>LowSkies/Wrecks/Shrike</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(7.0604, 9.8845)</drawSize>
+      <drawRotated>false</drawRotated>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>145</MaxHitPoints>
+      <WorkToBuild>2300</WorkToBuild>
+      <Mass>140</Mass>
+      <Flammability>0.12</Flammability>
+    </statBases>
+    <costList>
+      <Steel>29</Steel>
+    </costList>
+    <building>
+      <isInert>true</isInert>
+    </building>
+  </ThingDef>
 </Defs>

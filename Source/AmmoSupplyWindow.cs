@@ -102,14 +102,14 @@ internal sealed class AmmoSupplyWindow : Window
         float w=rect.width,inside=w-18,left=NameWidth(inside),bottom=rect.height;
         bool busy=!ship.cargoToLoad.NullOrEmpty();
         Label(new Rect(0,0,w-36,36),ship.LabelShortCap+"   /   Ammo targets",Color.white,GameFont.Medium);
-        Label(new Rect(0,38,w,25),"Set the total to keep aboard. Cargo and loaded magazines count once across all mounts.",SkyUI.Muted);
+        Label(new Rect(0,38,w,25),"Set a total for each ammo type. Rounds in cargo and mounted guns both count.",SkyUI.Muted);
         void Header(float x,float width,string title,bool middle=true)=>
             Label(new Rect(x,74,width,22),title,SkyUI.Muted,GameFont.Tiny,middle);
         Header(8,left-10,"AMMUNITION",false);
-        Header(left,72,"ABOARD");
+        Header(left,72,"ON BOARD");
         if(!ship.Airborne)Header(left+72,73,"STOCK");
         float sliderX=left+(ship.Airborne?82f:155f);
-        Header(sliderX,inside-sliderX-75,"TARGET ABOARD");
+        Header(sliderX,inside-sliderX-75,"YOUR TARGET");
         Header(inside-72,72,ship.Airborne?"NEEDED":busy?"ORDERED":"LOAD");
         var clip=new Rect(0,99,w,bottom-225);
         Widgets.BeginScrollView(clip,ref scroll,new Rect(0,0,inside,Step*plan.Rows.Count));
@@ -120,7 +120,7 @@ internal sealed class AmmoSupplyWindow : Window
         string block=ship.SupplyProblem();
         string summary=ship.Airborne?(automatic?
             "Haulers will bring missing ammunition after a normal landing at home.":
-            "Automatic top-up is off. Request ammunition from the ground with Save and load."):block??
+            "Automatic top-up is off. After landing, click “Save and load” to request ammunition."):block??
             $"Load {plan.Requested:N0}   ·   {plan.LoadMass:0.##} kg   ·   Cargo after loading   {plan.Used+plan.LoadMass:0.##} / {plan.Capacity:0.##} kg"+
             (plan.Short>0?$"   ·   Short by {plan.Short:N0}":"");
         Label(new Rect(0,bottom-115,w,27),summary,plan.Short>0 && !ship.Airborne?SkyUI.Amber:SkyUI.Muted);

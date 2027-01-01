@@ -1,0 +1,204 @@
+using System;
+using System.IO;
+using System.Linq;
+using LowSkies;
+using RimWorld;
+using UnityEngine;
+using Vehicles;
+using Verse;
+using Verse.AI;
+
+namespace SkyTest;
+
+public sealed partial class Bench
+{
+    // Pick a tick on the desired side of the actual roll, without modifying
+    // a live field or changing the game's random stream.
+    static float FrameRoll(Helicopter craft)=>Rand.ValueSeeded(Gen.HashCombineInt(craft.thingIDNumber,Find.TickManager.TicksGame));
+    static bool LossTick(Helicopter craft)=>FrameRoll(craft)>.65f;
+    string KeptFrame=>Path.Combine(folder,run+"-retained.txt");
+    bool KeepPod=>run.Contains("pod");
+    bool KeepSlow=>run.Contains("slow");
+    bool KeepLow=>run.Contains("recoverlow");
+    bool FastFrame=>run.Contains("fast");
+    bool BraceLoss=>run.Contains("pilot") || run.Contains("ridge") || run.Contains("second") ||
+        (FastFrame && run.Contains("mid")) || (KeepSlow && run.Contains("high"));
+    bool CriticalTestTick()
+    {
+        float roll=FrameRoll(h);
+        // Use the same intermediate roll ranges at different speeds and
+        // heights. The landing conditions should change the outcome.
+        if(run.Contains("mid"))return roll is >.33f and <.56f;
+        if(run.Contains("high"))return roll is >.64f and <.79f;
+        return roll<(KeepLow?.72f:KeepSlow?.55f:.14f);
+    }
+    string[] Carried()=>new[]{h.ThingID,rescuePilot.ThingID,h.GunAt(0).Weapon.ThingID,h.Pod?.ThingID??"none"};
+    void SetupSaveFrame()
+    {
+        if(reloaded){
+            h=map.listerThings.AllThings.OfType<Helicopter>().Single();
+            var expected=File.ReadAllLines(KeptFrame);
+            rescuePilot=h.AllPawnsAboard.Concat(map.mapPawns.AllPawnsSpawned).First(p=>p.ThingID==expected[1]);
+            Check(expected.SequenceEqual(Carried()),"same aircraft, crew, mounted rifle and pod after reload");
+            Check(h.LastEmergency==FlightFault.Airframe,"recorded critical impact survived reload");
+            if(h.Airborne){
+                Check(h.Mode==FlightMode.Crashing && h.Height>0f,"resumed the original descent");
+                phase=3;
+            }else phase=4;
+            return;
+        }
+        Flat(origin,78,56);
+        HoldBystanders();
+        h=Make(KeepPod?"Trestle":FastFrame?"Kestrel":"Lantern",origin,Rot4.East);
+        rescuePilot=Crew(h,"pilot");
+        var rifle=ThingMaker.MakeThing(ThingDef.Named("Gun_BoltActionRifle"));
+        var meds=ThingMaker.MakeThing(ThingDefOf.MedicineIndustrial);meds.stackCount=8;
+        Check(h.inventory.innerContainer.TryAdd(rifle,false) && h.Fit(0,rifle) &&
+            h.inventory.innerContainer.TryAdd(meds,false),"fit a rifle and stow medicine");
+        if(KeepPod){
+            box=(FreightPod)ThingMaker.MakeThing(ThingDef.Named("LS_TrestleContainer"));
+            box.SetFactionDirect(Faction.OfPlayer);GenSpawn.Spawn(box,Relative(5,0),map);
+            TransporterUtility.InitiateLoading(new[]{box.Hold});
+            var steel=ThingMaker.MakeThing(ThingDefOf.Steel);steel.stackCount=53;
+            Check(box.Hold.innerContainer.TryAdd(steel),"pack pod");
+        }
+        Check(h.Lift(),"liftoff for survival test");
+        phase=1;
+    }
+    void CheckPreserved()
+    {
+        Check(h.Spawned && !h.Airborne && !h.Destroyed && h.LastImpact==ImpactSurface.Ground &&
+            h.LastEmergency==FlightFault.Airframe && Claims.ClaimedBy(h.Position)==h,"grounded repairable hull at touchdown");
+        Check(!rescuePilot.Dead && rescuePilot.Spawned && !h.AllPawnsAboard.Contains(rescuePilot),"pilot evacuated");
+        Check(File.ReadAllLines(KeptFrame).SequenceEqual(Carried()) &&
+              h.inventory.innerContainer.TotalStackCountOfDef(ThingDefOf.MedicineIndustrial)==8 &&
+              (!KeepPod || h.Pod is {Spawned:false,Dented:false} &&
+                  h.Pod.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==53),
+              "original weapon, onboard inventory and sealed pod still aboard");
+        Check(!map.listerThings.AllThings.Any(t=>t.def.defName.EndsWith("_Wreck")) &&
+              map.listerThings.AllThings.Count(t=>t is Helicopter)==1,"no wreck or replacement vehicle");
+        float hp=h.GetStatValue(VehicleStatDefOf.BodyIntegrity);
+        Write("SAVED FRAME  integrity="+hp+" at "+h.Position+" damage="+h.GetInspectString().Replace('\n',' '));
+        Check(hp>=.01f && hp<.06f && h.statHandler.GetComponent("Power").Health==0 &&
+            h.statHandler.GetComponent("Controls").Health==0 && h.statHandler.GetComponent("Mast").Health==0,
+            "only a shell remains, critical systems still broken");
+        Check(h.statHandler.NeedsRepairs && map.GetComponent<ListerVehiclesRepairable>().RepairsForFaction(Faction.OfPlayer).Contains(h) &&
+            !h.CompVehicleLauncher.CanLaunchWithCargoCapacity(out _) && !h.Lift(),"listed for repairs and both launch modes blocked");
+    }
+    int lastRepair,repairs;
+    void StartHelicopterRepair()
+    {
+        HoldBystanders();
+        for(int n=0;n<40;n++){
+            worker=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
+            if(!worker.WorkTypeIsDisabled(WorkTypeDefOf.Construction) && !worker.Downed && !worker.InMentalState)break;
+            worker.Destroy();worker=null;
+        }
+        Check(worker!=null,"made mechanic");
+        worker.skills.GetSkill(SkillDefOf.Construction).Level=20;
+        GenSpawn.Spawn(worker,h.Position+IntVec3.South*6,map);
+        worker.workSettings.EnableAndInitialize();
+        worker.workSettings.SetPriority(WorkTypeDefOf.Construction,1);
+        foreach(var c in CellRect.CenteredOn(h.Position,18,18))map.areaManager.Home[c]=true;
+        Check(new WorkGiver_RepairVehicle().PotentialWorkThingsGlobal(worker).Contains(h),"vehicle available to the mechanic");
+        lastRepair=Find.TickManager.TicksGame-59;
+        repairs=0;
+        phase=5;
+    }
+    void RepairShift()
+    {
+        int now=Find.TickManager.TicksGame;
+        if(!worker.Spawned || worker.Downed || worker.Dead || worker.InMentalState)
+            throw new Exception($"repairer unavailable {worker.CurJobDef}, {worker.health.summaryHealth.SummaryHealthPercent}");
+        if(now%1000==0)Write($"SHOP {worker.CurJobDef} {worker.Position} health {h.GetStatValue(VehicleStatDefOf.BodyIntegrity):0.000} repair {h.GetStatValue(VehicleStatDefOf.RepairRate)} work {worker.GetStatValue(StatDefOf.ConstructionSpeed):0.00}");
+        if(now==start+4000 && h.GetStatValue(VehicleStatDefOf.BodyIntegrity)<.04f)
+            throw new Exception("no measurable repairs after two shifts");
+        if(worker.CurJobDef==JobDefOf_Vehicles.RepairVehicle || now-lastRepair<60 || !h.statHandler.NeedsRepairs)return;
+        // The standard VF repair toil finishes after 2,000 ticks. Issue a
+        // new ordinary job for each shift in this isolated work area.
+        var giver=new WorkGiver_RepairVehicle();
+        var next=giver.JobOnThing(worker,h,true);
+        lastRepair=now;
+        string previous=worker.CurJobDef?.defName;
+        bool accepted=next!=null && worker.jobs.TryTakeOrderedJob(next);
+        if(accepted)repairs++;
+        if(repairs<=2 || !accepted){
+            var reserves=map.GetComponent<VehicleReservationManager>();
+            Write($"ORDER {now-start} previous={previous} offered={next!=null} accepted={accepted} job={worker.CurJobDef} pos={worker.Position} at={h.Position} working={giver.CanBeWorkedOn(h)} moving={h.vehiclePather.Moving} reachable={worker.CanReach(new LocalTargetInfo(h.Position),PathEndMode.Touch,Danger.Deadly)} reserve={reserves.CanReserve(h,worker,giver.JobDef)} fire={h.IsBurning()} actor={worker.Faction==h.Faction} health={h.GetStatValue(VehicleStatDefOf.BodyIntegrity):0.000} sides={h.SurroundingCells.Count(c=>c.Standable(map))}");
+        }
+    }
+    void RunSaveFrame()
+    {
+        var clock=Find.TickManager;clock.CurTimeSpeed=TimeSpeed.Paused;
+        if(phase==4){
+            CheckPreserved();
+            if(!run.Contains("mechanic")){End("COMPLETE");return;}
+            StartHelicopterRepair();
+        }
+        for(int n=0;n<(phase==5?45:6);n++){
+            clock.DoSingleTick();
+            if(phase==5)RepairShift();
+            if(phase==1 && h.HoverReady){
+                if(KeepPod && h.Pod==null){
+                    if(!h.CableBusy)Check(h.LiftPod(box),"secure pod");
+                    continue;
+                }
+                if(KeepLow)Check(h.LandAt(h.Position,Rot4.East),"descend to low altitude");
+                else if(!KeepSlow)Check(h.FlyTo(Relative(36,0)),"accelerate to cruise");
+                phase=2;
+            }else if(phase==2 && (KeepLow?h.Height<.42f:KeepSlow || h.Position.x>=origin.x+11) && CriticalTestTick()){
+                Check(KeepLow?h.Height<.42f:Mathf.Approximately(h.Height,1f),"expected altitude at impact");
+                Check(h.InMotion==(!KeepLow && !KeepSlow),"expected ground motion before failure");
+                File.WriteAllLines(KeptFrame,Carried());
+                Write($"CRITICAL  roll={FrameRoll(h):0.000} at {h.Position} height={h.Height} speed={h.Spec.mapSpeed}");
+                if(run.Contains("pilot")){
+                    HealthUtility.TryAnesthetize(rescuePilot);
+                    Check(rescuePilot.Downed,"incapacitated pilot at impact");
+                }
+                if(run.Contains("ridge")){
+                    var ridge=h.Position+IntVec3.East*6;
+                    GenSpawn.Spawn(ThingMaker.MakeThing(ThingDef.Named("Granite")),ridge,map);
+                    map.roofGrid.SetRoof(ridge,RoofDefOf.RoofRockThick);
+                }
+                var tail=h.statHandler.GetComponent("Tail");
+                foreach(var part in h.statHandler.components)if(part!=tail)part.SetHealth(0);
+                h.statHandler.MarkAllDirty();
+                BreakComponent(h,"Tail");
+                Check(h.Mode==FlightMode.Crashing && !h.Destroyed &&
+                    h.GetStatValue(VehicleStatDefOf.BodyIntegrity)<.01f,"real VF fatal threshold reached");
+                if(run.Contains("second")){
+                    clock.DoSingleTick();
+                    var before=h.Height;
+                    BreakComponent(h,"Tail");
+                    Check(h.Airborne && before==h.Height,"second damage event left the glide intact");
+                }
+                phase=3;
+            }else if(phase==3 && !reloaded && run.Contains("save") && h.Height is >.4f and <.85f){
+                Reload();return;
+            }else if(phase==3 && (h.Destroyed || !h.Airborne)){
+                if(BraceLoss){
+                    Check(h.Destroyed && map.listerThings.AllThings.Count(t=>t.def.defName.EndsWith("_Wreck"))==1,
+                        "one wreck on unfavorable impact");
+                    Check(h.LastImpact==(run.Contains("ridge")?ImpactSurface.Mountain:ImpactSurface.Ground),
+                        "expected impact surface");
+                    Check(rescuePilot.Spawned || rescuePilot.Dead,"pilot accounted for on loss");
+                    End("COMPLETE");return;
+                }
+                CheckPreserved();
+                if(run.Contains("save")){Reload();return;}
+                phase=4;return;
+            }else if(phase==5 && !h.statHandler.NeedsRepairs){
+                Check(h.GetStatValue(VehicleStatDefOf.BodyIntegrity)>.985f,"mechanic repaired original vehicle in "+repairs+" ordered jobs");
+                if(h.CompFueledTravel.EmptyTank)h.CompFueledTravel.Refuel(40f);
+                Crew(h,"pilot");
+                Check(h.Lift(),"repaired vehicle can lift off again");
+                phase=6;
+            }else if(phase==6 && h.HoverReady){
+                Check(h.CanSteer && h.LastEmergency==FlightFault.None && h.ThingID==File.ReadAllLines(KeptFrame)[0] &&
+                    h.inventory.innerContainer.TotalStackCountOfDef(ThingDefOf.MedicineIndustrial)==8,
+                    "same helicopter returned to service with supplies and no stale emergency");
+                End("COMPLETE");return;
+            }
+        }
+    }
+}

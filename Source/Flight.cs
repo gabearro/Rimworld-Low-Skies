@@ -11,7 +11,7 @@ using Verse;
 
 namespace LowSkies;
 
-public enum FlightMode { Parked, Lifting, Hover, Transit, Orbit, Approach, Landing }
+public enum FlightMode { Parked, Lifting, Hover, Transit, Orbit, Approach, Landing, Crashing }
 
 public sealed partial class Helicopter
 {
@@ -33,6 +33,7 @@ public sealed partial class Helicopter
     public bool CanSteer => InFlightControl && !forced && !CheckingFlight && (!CableBusy || CanMoveOnLine);
     public float Height => mode switch {
         FlightMode.Parked => 0,
+        FlightMode.Crashing => fall?.Height??0f,
         FlightMode.Lifting => Mathf.SmoothStep(0f,1f,Mathf.Clamp01((stageTicks-31f)/(ClimbTicks-31f))),
         FlightMode.Landing => Mathf.SmoothStep(1f,0f,Mathf.Clamp01(stageTicks/(SettleTicks*.81f))),
         _ => 1f
@@ -63,6 +64,7 @@ public sealed partial class Helicopter
         Scribe_Values.Look(ref forced,"lsForced");
         Scribe_Values.Look(ref lowFuelWarned,"lsLowFuel");
         SaveFlightCheck();
+        SaveDescent();
         SaveAmmoTargets();
         SaveEquipment();
         SaveCabin();
@@ -175,17 +177,20 @@ public sealed partial class Helicopter
         return Spawned && c.IsValid && c.x>=pad && c.z>=pad && c.x<Map.Size.x-pad && c.z<Map.Size.z-pad;
     }
     public bool CanSetDown(IntVec3 where,Rot4 facing)
+        =>Spawned && ClearFootprint(Map,where,facing);
+
+    private bool ClearFootprint(Map map,IntVec3 where,Rot4 facing)
     {
-        if(!Inside(where))return false;
-        VehiclePositionManager claims=Map.GetDetachedMapComponent<VehiclePositionManager>();
+        if(!where.InBounds(map) || where.DistanceToEdge(map)<Border)return false;
+        VehiclePositionManager claims=map.GetDetachedMapComponent<VehiclePositionManager>();
         foreach(var c in GenAdj.OccupiedRect(where,facing,def.size))
         {
-            if(c.Fogged(Map)||c.Roofed(Map))return false;
-            var terrain=c.GetTerrain(Map);
+            if(c.Fogged(map)||c.Roofed(map))return false;
+            var terrain=c.GetTerrain(map);
             if(terrain==null||terrain.passability==Traversability.Impassable||(!Spec.amphibious && terrain.IsWater))return false;
             var claimant=claims.ClaimedBy(c);
             if(claimant!=null && claimant!=this)return false;
-            var list=Map.thingGrid.ThingsListAtFast(c);
+            var list=map.thingGrid.ThingsListAtFast(c);
             for(int i=0;i<list.Count;i++)
             {
                 var t=list[i];if (t==this)continue;
@@ -365,6 +370,12 @@ public sealed partial class Helicopter
             if(!forced && !lowFuelWarned && CompFueledTravel.Fuel<Spec.fuelPerSecond*22f)
             {lowFuelWarned=true;Warn("Low fuel. Land soon.");}
         }
+        // A second hit can turn even an orderly forced approach into a crash.
+        if(forced && mode!=FlightMode.Crashing && Height>.01f){
+            var broken=BrokenLift();
+            if(broken!=FlightFault.None)BeginDescent(broken);
+        }
+        if(mode==FlightMode.Crashing){TickDescent();return;}
         if(forced && mode==FlightMode.Hover && this.IsHashIntervalTick(120))Autorotate();
         float spin=17f;
         if(!CheckingFlight)switch(mode)
@@ -406,7 +417,10 @@ public sealed partial class Helicopter
         if(!Airborne){base.DynamicDrawPhaseAt(phase,drawLoc,flip);if(phase==DrawPhase.Draw)DrawAttachments(drawLoc,false);return;}
         Vector3 p=DrawPos;
         if(crossesFog)p.y=AltitudeLayer.Silhouettes.AltitudeFor();
-        if(phase==DrawPhase.Draw)DrawFlightShadow();
+        if(phase==DrawPhase.Draw){
+            if(mode==FlightMode.Crashing && fall?.Touched==true)DrawSlide();
+            DrawFlightShadow();
+        }
         // A straight lift must keep the same oblique silhouette as a parked
         // vehicle. Draw the closest view and add just the residual heading.
         var view=FlightView;

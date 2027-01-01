@@ -63,13 +63,13 @@ public sealed partial class Bench : GameComponent
             }
             int now=Find.TickManager.TicksGame;
             if(now-last>300){last=now;Write("tick "+(now-start)+" phase "+phase+" "+h?.Mode+" "+h?.Position);}
-            int limit=run.StartsWith("mechanic")?120000:run.StartsWith("rigfleet") || run.StartsWith("sling") || run.StartsWith("mountstocktrim")?18000:run.StartsWith("raid")?48000:
+            int limit=run.StartsWith("mechanic") || run.StartsWith("crashrecover")?120000:run.StartsWith("crashdebris") && run.Contains("repair")?18000:run.StartsWith("rigfleet") || run.StartsWith("sling") || run.StartsWith("mountstocktrim")?18000:run.StartsWith("raid")?48000:
                 run.StartsWith("squad") || run.StartsWith("hardware") || run.StartsWith("scientist")?36000:8000;
             if(now-start>limit)throw new TimeoutException($"Test did not finish in {limit} ticks.");
             if(active)Advance(now-start);
         }catch(Exception ex){End("FAIL  "+ex);}
     }
-    bool IsolatedRange=>run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
+    bool IsolatedRange=>run.StartsWith("crash") || run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
         run.StartsWith("commission") || run.StartsWith("hardware") || run.StartsWith("mechanic") || run.StartsWith("scientist");
     bool clearedRange;
     void HoldBystanders()

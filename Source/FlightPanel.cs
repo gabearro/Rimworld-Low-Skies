@@ -138,19 +138,22 @@ internal sealed class FlightPanel : Window
         float cap=ship.GetStatValue(VehicleStatDefOf.CargoCapacity);
         string occupancy=ship.AllPawnsAboard.Count+" / "+ship.handlers.Sum(s=>s.role.Slots)+" seats";
         var manifest=new Rect(0,66,w,25);
-        Label(manifest,$"{ship.Mode}  ·  {pilotName}  ·  {occupancy}  ·  {fuel.Fuel:0.#} fuel  ·  {cargo:0.#} / {cap:0.#} kg",Color.white);
+        string onboard=ship.Spec.freightHook?"Onboard ":"";
+        Label(manifest,$"{ship.Mode}  ·  {pilotName}  ·  {occupancy}  ·  {fuel.Fuel:0.#} fuel  ·  {onboard}{cargo:0.#} / {cap:0.#} kg",Color.white);
         if(Mouse.IsOver(manifest)){
             float mounted=0f;
             for(int i=0;i<ship.MountCount;i++)mounted+=ship.InstalledGun(i)?.BaseMass??0f;
-            float hook=ship.Pod?.LoadedMass??0f;
+            string storage=ship.Spec.freightHook?"Onboard capacity":"Airframe capacity";
             string detail=(cargo>cap+.001f?$"Over capacity by {cargo-cap:0.##} kg":$"{Mathf.Max(0,cap-cargo):0.##} kg of cargo space left")+
-                $"\nAirframe capacity   {cap+mounted:0.##} kg"+
+                $"\n{storage}   {cap+mounted:0.##} kg"+
                 (mounted>0f?$"\nInstalled weapons   −{mounted:0.##} kg":"")+
-                $"\nAboard   −{Mathf.Max(0,cargo-hook):0.##} kg"+
-                (hook>0f?$"\nPod and frame   −{hook:0.##} kg":"");
+                $"\nOnboard cargo   −{cargo:0.##} kg"+
+                (ship.Pod is {} pod?$"\n\n{pod.CargoSummary}\nThe {pod.def.BaseMass:0} kg frame takes up no cargo space.":"");
             TooltipHandler.TipRegion(manifest,detail);
         }
-        string special=ship.Spec.freightHook?(ship.Pod==null?$"Hook clear · pick up a packed pod within {ship.SlingReach} cells.":$"On hook · {ship.Pod.Hold.MassUsage:0.#} kg of freight plus {ship.Pod.def.BaseMass:0} kg frame"):
+        string special=ship.Spec.freightHook?(ship.Pod is {} attached
+            ?$"{attached.CargoSummary}   ·   Separate from onboard storage"
+            :$"No pod attached   ·   Hover within {ship.SlingReach} cells of a packed pod and choose Hook pod."):
             ship.RescueRadius>0?($"Squad winch · {ship.RescueRadius} cells"+(ship.GetHandler("rescue") is {} beds?$"  /  Litter spaces used · {beds.thingOwner.Count} of {beds.role.Slots}":"  /  Deploy troops and recover to free seats.")):
             "A single mount gunner operates all fitted weapons. Fire rockets separately.";
         Label(new Rect(0,92,w,24),special,SkyUI.Muted);
@@ -170,8 +173,7 @@ internal sealed class FlightPanel : Window
         if(supply && Widgets.ButtonText(new Rect(w-(ship.Airborne?275:426),rect.height-41,140,37),"Ammo targets"))
             SupplyMenu();
         if(ship.Pod!=null && Widgets.ButtonText(new Rect(0,rect.height-41,156,37),"Pod contents")){
-            string contents=string.Join("\n",ship.Pod.Hold.innerContainer.Select(t=>t.LabelCap.ToString()));
-            Find.WindowStack.Add(new Dialog_MessageBox(contents.NullOrEmpty()?"The freight pod is empty.":contents));
+            Find.WindowStack.Add(new Dialog_MessageBox(ship.Pod.CargoManifest()));
         }
     }
 }

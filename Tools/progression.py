@@ -63,7 +63,7 @@ def refits(f):
     kg,fuel,base,work,racks={
         'Lantern':(45,30,[85,4,0,10],6000,2),
         'Gannet':(120,45,[115,6,0,15],7500,3),
-        'Trestle':(400,60,[170,8,1,20],10500,4),
+        'Trestle':(100,60,[170,8,1,20],10500,4),
         'Shrike':(90,50,[125,6,1,25],9000,3),
         'Kestrel':(40,40,[95,6,1,30],9500,2)
     }[n]
@@ -72,8 +72,8 @@ def refits(f):
                     cost=cost,work=time,parts=subparts,effect=effect,amount=amount)
     yield kit('Rails',{'Kestrel':'Ammunition lockers','Trestle':'Braced load frame','Lantern':'Litter racks',
                        'Shrike':'Armored racks','Gannet':'Hull braces'}[n],
-              f'Raise total cargo capacity from {f["cargo"]:,} to {f["cargo"]+kg:,} kg.'+
-              (f' The pod itself still holds {pod_capacity:,} kg.' if n=='Trestle' else '')+
+              (f'Increase onboard cargo space from {f["cargo"]:,} to {f["cargo"]+kg:,} kg. The detachable pod still holds {pod_capacity:,} kg separately.'
+               if n=='Trestle' else f'Raise total cargo capacity from {f["cargo"]:,} to {f["cargo"]+kg:,} kg.')+
               ' The new supports also carry the optional refits.',
               'Rack',base,work,dict(CarSuspension=racks),'CargoCapacity',kg)
     count=1 if n=='Lantern' else 2

@@ -22,6 +22,10 @@ def check_cabins():
         assert ext is not None and float(ext.findtext('doorSpan','0'))>0, name+' has no door span'
         assert tree.findtext('.//hasCustomRectForSelector')=='true', name+' airborne selection'
         assert ext.findtext('shadow')==name, name+' wrong projection'
+        wreck=tree.find("ThingDef[defName='LS_"+name+"_Wreck']")
+        assert wreck is not None and wreck.findtext('passability')=='PassThroughOnly'
+        for face in ['north','east','south','west']:
+            assert (mod/'Textures'/(wreck.findtext('graphicData/texPath')+'_'+face+'.png')).is_file(), (name,face)
         masks=['Low','High','Blades']
         if name=='Trestle':masks+=['LoadedLow','LoadedHigh']
         for mask in masks:
@@ -59,12 +63,12 @@ def check_cabins():
     for name in ['SlingSeat','Harness','Spreader','Litter','LitterBelts','Roller','Block','Shadow']:
         assert (textures/'Rig'/(name+'.png')).is_file(), name
     for view in ['north','east','south','west']:
-        for state in ['Pod','Sling']:
+        for state in ['Pod','Sling','DamagedPod','DamagedSling']:
             assert (textures/'Cargo'/(state+'_'+view+'.png')).is_file(), (state,view)
     for family in ['Single','Double']:
         for layer in ['Bay','Slide','Sill']:
             assert (textures/'Cabin'/(family+layer+'.png')).is_file(), (family,layer)
-    for path in ['Cabin/RescueBay.png','UI/Open.png','UI/Seal.png','UI/Hoist.png','UI/Lower.png','UI/Insert.png','UI/Extract.png','UI/Winch.png',
+    for path in ['Effects/Gouge.png','Effects/Scrape.png','Cabin/RescueBay.png','UI/Open.png','UI/Seal.png','UI/Hoist.png','UI/Lower.png','UI/Insert.png','UI/Extract.png','UI/Winch.png',
                  'Equipment/Flash.png','Equipment/Socket.png','Equipment/Salvo.png','Equipment/Exhaust.png']:
         assert (textures/path).is_file(), path
 

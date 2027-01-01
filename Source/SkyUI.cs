@@ -213,7 +213,7 @@ public sealed partial class Helicopter
         }
         if(Spec.freightHook){
             if(Pod==null)
-                yield return SkyUI.Button("Hook","Hook pod",$"Line up over a pod within {SlingReach} cells. Winch it up on four cables and return to this hover. The pod and contents count toward cargo mass.",
+                yield return SkyUI.Button("Hook","Hook pod",$"Line up over a pod within {SlingReach} cells. Winch it up on four cables and return to this hover. The freight pod has its own storage. Attaching it leaves onboard cargo space unchanged.",
                     ()=>Pick(OnMap(false,true,false),"Hook",t=>LiftPod(t.Thing as FreightPod),
                     "Choose a freight pod with a clear cable path.",_=>GenDraw.DrawRadiusRing(Position,SlingReach,SkyUI.Sea),
                     t=>HookProblem(t.Thing as FreightPod)),needHover);
@@ -224,6 +224,10 @@ public sealed partial class Helicopter
     public override void DrawExtraSelectionOverlays()
     {
         if(!Airborne){base.DrawExtraSelectionOverlays();return;}
+        if(mode==FlightMode.Crashing){
+            DrawDescentPath();
+            return;
+        }
         if(MovingLoad){
             // The route line shows the destination. A separate arrow near
             // the shadow follows the actual velocity, including braking.
@@ -262,14 +266,17 @@ public sealed partial class Helicopter
     public override string GetInspectString()
     {
         if(Map is {Disposed:true})return string.Empty;
-        if(!Airborne || !Spawned)return emergency==FlightFault.None?base.GetInspectString():
-            $"Emergency landing ({EmergencyText})\n"+base.GetInspectString();
+        if(!Airborne || !Spawned){
+            string info=base.GetInspectString();
+            if(Spawned && Pod is {} attached)info=info.TrimEnd()+"\n"+attached.CargoSummary;
+            return emergency==FlightFault.None?info:$"Emergency landing ({EmergencyText}){ImpactSummary}\n"+info;
+        }
         float left=CompFueledTravel.Fuel;
-        string status=forced?$"Emergency descent ({EmergencyText})":CheckingFlight?"Checking flight controls":LinePaused?LiftStatus:CableBusy?$"{LiftStatus} · {Progress:P0}":
+        string status=mode==FlightMode.Crashing?$"Emergency · {CrashStatus} ({EmergencyText})":forced?$"Emergency descent ({EmergencyText})":CheckingFlight?"Checking flight controls":LinePaused?LiftStatus:CableBusy?$"{LiftStatus} · {Progress:P0}":
             mode==FlightMode.Orbit?$"Orbit · {radius:0.#} cells":mode.ToString();
         if(SquadActive && !forced && !CheckingFlight)status=SquadStatus+status;
         if(finishingOnBackup && CableBusy)status+=" · Checking individual controls";
-        string load=Pod!=null?$" · Pod {Pod.LoadedMass:0.#} kg":"";
+        string load=Pod!=null?$" · Pod {Pod.Hold.MassUsage:0.#}/{Pod.Hold.MassCapacity:0.#} kg":"";
         string weapons=mountAuto && doorAuto?"Mounts and doors on automatic":mountAuto?"Mounts on automatic":doorAuto?"Door shooters on automatic":
             stations?.Any(s=>s.target.IsValid)==true?"Engaging designated target":"Holding fire";
         return $"{status}  ·  {left:0.#} chemfuel\n{AllPawnsAboard.Count} aboard{load}  ·  {CabinState}\n{weapons}";

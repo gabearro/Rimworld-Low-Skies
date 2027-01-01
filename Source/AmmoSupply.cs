@@ -138,7 +138,7 @@ internal sealed class AmmoSupply
         Ship=ship;
         Capacity=ship.GetStatValue(VehicleStatDefOf.CargoCapacity);
         Used=Math.Max(MassUtility.InventoryMass(ship),MassUtility.GearAndInventoryMass(ship));
-        existingStacks=ship.inventory.innerContainer.Count+(ship.Pod!=null?1:0);
+        existingStacks=ship.inventory.innerContainer.Count;
         var index=new Dictionary<ThingDef,Row>();
         for(int i=0;i<ship.MountCount;i++){
             var shot=ship.Context(i);

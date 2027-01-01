@@ -70,8 +70,9 @@ public sealed partial class Helicopter
         int now=Find.TickManager.TicksGame;
         if(now>=refreshLoadAt || discLoading==0f){
             // Induced velocity scales with the square root of mass per unit
-            // rotor area. InventoryMass includes a Trestle's suspended pod.
-            float gross=Spec.dryMass+MassUtility.InventoryMass(this);
+            // rotor area. The pod and its frame add physical weight even
+            // though neither takes space in the aircraft's onboard hold.
+            float gross=Spec.dryMass+MassUtility.InventoryMass(this)+SuspendedMass;
             discLoading=Mathf.Clamp(Mathf.Sqrt(gross/(Mathf.PI*radius*radius*28f)),.74f,1.42f);
             refreshLoadAt=now+30;
         }

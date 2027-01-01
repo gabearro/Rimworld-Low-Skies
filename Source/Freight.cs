@@ -12,15 +12,47 @@ namespace LowSkies;
 
 public sealed class FreightPod : Building
 {
+    private Graphic damagedGraphic;
+    public bool Dented=>HitPoints*3<=MaxHitPoints*2;
+    public override Graphic Graphic=>!Dented?base.Graphic:
+        (damagedGraphic??=GraphicDatabase.Get<Graphic_Multi>("LowSkies/Cargo/DamagedPod",
+            ShaderDatabase.Cutout,def.graphicData.drawSize,Color.white,Color.white,def.graphicData));
+    public override int HitPoints {
+        set{
+            bool old=Spawned && Dented;
+            base.HitPoints=value;
+            if(Spawned && old!=Dented)Map.mapDrawer.MapMeshDirty(Position,MapMeshFlagDefOf.Things);
+        }
+    }
+    internal void Crumple(float speed)
+    {
+        float fraction=Mathf.Lerp(.54f,.30f,Mathf.Clamp01(speed/6f));
+        HitPoints=Mathf.Max(1,Mathf.Min(HitPoints,Mathf.RoundToInt(MaxHitPoints*fraction)));
+        // Setting structural HP bypasses PostApplyDamage. A pod that has
+        // just touched down must appear in the repair list before a reload.
+        if(Spawned)Map.listerBuildingsRepairable.Notify_BuildingTookDamage(this);
+    }
     public FreightHold Hold => GetComp<FreightHold>();
     public float LoadedMass => def.BaseMass + Hold.MassUsage;
-    // Use the actual transporter capacity, including the frame at both ends.
+    public string CargoSummary => $"Freight pod   {Hold.MassUsage:#,##0.##} / {Hold.MassCapacity:#,##0.##} kg";
+    public string CargoManifest()
+    {
+        if(!Hold.innerContainer.Any)return CargoSummary+"\n\nThe freight pod is empty.";
+        // A full pod of steel can be dozens of stacks. Keep details like
+        // material and quality while combining identical stacks for display.
+        var lines=Hold.innerContainer.GroupBy(item=>item.LabelNoCount)
+            .Select(group=>$"{group.Key.CapitalizeFirst()}   × {group.Sum(item=>item.stackCount):N0}");
+        return CargoSummary+"\n\n"+string.Join("\n",lines);
+    }
+    // The full suspended weight affects the cable and rotor wash. The
+    // storage limit applies to goods alone and is independent of the cabin.
     internal float LoadFraction => Mathf.Clamp01(LoadedMass / Mathf.Max(1f,def.BaseMass + Hold.MassCapacity));
     public override string GetInspectString()
     {
         string main=base.GetInspectString();
+        if(Dented)main=(main??"").TrimEnd()+"\nDamaged pod · You can repair, unload or recover it.";
         return (main.NullOrEmpty() ? "" : main.TrimEnd()+"\n")+
-            $"Hook weight {LoadedMass:0.#} kg (including {def.BaseMass:0} kg frame)";
+            $"Lift weight {LoadedMass:0.#} kg (includes the {def.BaseMass:0} kg frame)";
     }
 }
 
@@ -90,19 +122,20 @@ internal static class NoRidersInFreight
     }
 }
 
-[HarmonyPatch(typeof(MassUtility),nameof(MassUtility.InventoryMass))]
-internal static class SlingMass
-{
-    static void Postfix(Pawn p,ref float __result)
-    {
-        if(p is Helicopter h && h.Pod is FreightPod pod)__result+=pod.LoadedMass;
-    }
-}
-
+// A pod lives in the existing lsSling holder, outside the vehicle inventory.
+// Keep VF's own mass, launch checks, cargo requests and ammunition limits
+// scoped to the onboard hold, even when the carrier is fully loaded.
 public sealed partial class Helicopter : IThingHolder
 {
     private ThingOwner<FreightPod> sling;
     public FreightPod Pod => sling is {Count:>0} ? sling[0] : null;
+    public float SuspendedMass => Pod?.LoadedMass ?? 0f;
+    internal string CabinOverload()
+    {
+        if(!Spec.freightHook)return null;
+        float over=MassUtility.InventoryMass(this)-GetStatValue(VehicleStatDefOf.CargoCapacity);
+        return over>.001f?$"Unload at least {Mathf.Ceil(over*100f)/100f:0.##} kg from onboard storage. The pod has separate storage.":null;
+    }
     ThingOwner IThingHolder.GetDirectlyHeldThings() => sling;
     void IThingHolder.GetChildHolders(List<IThingHolder> children)
     {
@@ -128,11 +161,7 @@ public sealed partial class Helicopter : IThingHolder
         if(pod.Hold.innerContainer.Any(t=>t is Pawn))return "Remove the passengers from the freight pod.";
         float goods=pod.Hold.MassUsage;
         if(goods>pod.Hold.MassCapacity)return $"The pod holds {pod.Hold.MassCapacity:0.#} kg of goods. Remove at least {Mathf.Ceil((goods-pod.Hold.MassCapacity)*10f)/10f:0.#} kg.";
-        float total=goods+pod.def.BaseMass;
-        float free=GetStatValue(VehicleStatDefOf.CargoCapacity)-MassUtility.InventoryMass(this);
-        if(total>free+.001f)
-            return $"The pod weighs {total:0.#} kg including its frame. Free up at least {Mathf.Ceil((total-free)*10f)/10f:0.#} kg on the aircraft or in the pod.";
-        return null;
+        return CabinOverload();
     }
     private bool Hook(FreightPod pod)
     {
@@ -207,6 +236,7 @@ public sealed partial class Helicopter : IThingHolder
     partial void ReleaseCargoOnLoss()
     {
         if(!Spawned||Pod==null)return;
+        if(Spill!=null)Pod.Crumple(fall?.Speed??0f);
         foreach(var c in GenRadial.RadialCellsAround(Position,14f,true))
             if(SetPod(c,Rot4.North,true) || SetPod(c,Rot4.East,true))return;
         Pod.Hold.innerContainer.TryDropAll(Position,Map,ThingPlaceMode.Near);

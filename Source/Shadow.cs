@@ -53,7 +53,7 @@ public sealed partial class Helicopter
         float height=Height,scale=ShadowScale;
         var center=CastCenter(light.vector);
         var size=def.graphicData.drawSize;
-        bool loaded=Spec.freightHook && Pod!=null && !PodOnWire;
+        bool loaded=Spec.freightHook && Pod!=null && !PodOnWire && !SheddingPod;
         float high=Mathf.SmoothStep(0f,1f,height);
         Project(loaded?cast.LoadedNear:cast.Near,center,size,scale,Heading,(1f-high)*sky*.50f);
         Project(loaded?cast.LoadedHigh:cast.High,center,size,scale,Heading,high*sky*.39f);

@@ -496,4 +496,33 @@
       <Gold>6</Gold>
     </costList>
   </Vehicles.VehicleBuildDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>LS_Kestrel_Wreck</defName>
+    <label>Kestrel wreck</label>
+    <description>The twisted remains of a Kestrel. Survivors can walk through the debris. Deconstruct the wreck to recover scrap steel.</description>
+    <passability>PassThroughOnly</passability>
+    <altitudeLayer>ItemImportant</altitudeLayer>
+    <pathCost>28</pathCost>
+    <fillPercent>0.12</fillPercent>
+    <rotatable>true</rotatable>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <graphicData>
+      <texPath>LowSkies/Wrecks/Kestrel</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(6.1462, 8.6046)</drawSize>
+      <drawRotated>false</drawRotated>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>145</MaxHitPoints>
+      <WorkToBuild>2300</WorkToBuild>
+      <Mass>140</Mass>
+      <Flammability>0.12</Flammability>
+    </statBases>
+    <costList>
+      <Steel>24</Steel>
+    </costList>
+    <building>
+      <isInert>true</isInert>
+    </building>
+  </ThingDef>
 </Defs>

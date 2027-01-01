@@ -117,8 +117,10 @@ internal static class RefitLaunchLock
 {
     static bool Prefix(CompVehicleLauncher __instance,ref string disableReason,ref bool __result)
     {
-        if(__instance.Vehicle is not Helicopter {Refitting:true})return true;
-        disableReason=Helicopter.RefitLock;
+        if(__instance.Vehicle is not Helicopter h)return true;
+        var problem=h.Refitting?Helicopter.RefitLock:h.CabinOverload()??h.RepairBeforeFlight();
+        if(problem==null)return true;
+        disableReason=problem;
         __result=false;
         return false;
     }

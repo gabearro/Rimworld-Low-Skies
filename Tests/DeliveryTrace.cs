@@ -12,19 +12,57 @@ public sealed partial class Bench
     // site. A snapshot after the cable retracts misses a passing pawn.
     // Only the optional replay test reissues a player's Lower pod order.
     static Bench freightTrace;
-    bool sawCrossing;
+    bool sawCrossing,sawPatientCrossing,observedHandoff;
+    int patientRetries;
     int crossedPadCount;
     void WatchPads()
     {
         if(!run.Contains("watchpad"))return;
-        if(freightTrace==null)new Harmony("gabriel.skytest.padtrace").Patch(
-            AccessTools.Method(typeof(Helicopter),"Reject"),
-            prefix:new HarmonyMethod(typeof(Bench),nameof(CapturePad)));
+        if(freightTrace==null){
+            var witness=new Harmony("gabriel.skytest.padtrace");
+            witness.Patch(AccessTools.Method(typeof(Helicopter),"Reject"),
+                prefix:new HarmonyMethod(typeof(Bench),nameof(CapturePad)));
+            witness.Patch(AccessTools.Method(typeof(Helicopter),"DeliverRider"),
+                postfix:new HarmonyMethod(typeof(Bench),nameof(CaptureCasualty)));
+        }
         freightTrace=this;
+    }
+    // Record the actual handoff. The freight carrier can be hundreds of
+    // ticks behind the rescue helicopter on a diagonal trip from the edge.
+    static void CaptureCasualty(Helicopter __instance,bool __result)
+    {
+        var test=freightTrace;
+        if(!__result || test?.rescue!=__instance || test.phase!=4)return;
+        var p=test.patient;
+        test.Write($"HANDOFF  {Find.TickManager.TicksGame} patient={p.ThingID} cell={p.Position} downed={p.Downed}");
+        test.observedHandoff=p.Spawned && p.Position==test.origin+new IntVec3(-10,0,4) && p.Downed;
+    }
+    bool AwaitCasualty()
+    {
+        if(!run.Contains("watchpad"))return false;
+        var cell=origin+new IntVec3(-10,0,4);
+        if(sawPatientCrossing){
+            if(!rescue.CanLower(patient,cell))return true;
+            Check(++patientRetries<=4 && !patient.Spawned && patient.Downed &&
+                rescue.GetHandler("rescue").thingOwner.Contains(patient),"obstructed litter returns the same patient to the aircraft");
+            sawPatientCrossing=false;
+            Check(rescue.Lower(patient,cell),"reissue the same Lower pawn order after the crossing");
+            return true;
+        }
+        Write($"CASUALTY  {Find.TickManager.TicksGame} spawned={patient.Spawned} cell={patient.Position} downed={patient.Downed} owner={patient.ParentHolder} delivered={observedHandoff}");
+        Check(observedHandoff && !patient.Dead && !rescue.AllPawnsAboard.Contains(patient),"original patient delivered alive at the marked cell");
+        return false;
     }
     static void CapturePad(Helicopter __instance,string reason)
     {
         var test=freightTrace;
+        if(test?.rescue==__instance && test.phase==4){
+            var target=test.origin+new IntVec3(-10,0,4);
+            var occupant=target.GetThingList(test.map).OfType<Pawn>().FirstOrDefault(p=>p!=__instance);
+            test.Write($"LITTER REWIND  {Find.TickManager.TicksGame} {reason} cell={target} crossing={occupant?.ThingID} aircraft={__instance.Position}");
+            test.sawPatientCrossing=occupant!=null && !test.observedHandoff && reason.Contains("Lift stopped");
+            return;
+        }
         if(test?.h!=__instance || test.phase is not (5 or 8))return;
         var site=test.phase==5?test.podium:test.delivery;
         test.Write($"TURNBACK  {Find.TickManager.TicksGame} {reason}");

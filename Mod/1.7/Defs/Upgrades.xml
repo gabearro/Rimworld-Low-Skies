@@ -290,7 +290,7 @@
       <li>
         <key>LS_Trestle_Rails</key>
         <label>Braced load frame</label>
-        <description>Raise total cargo capacity from 2,150 to 2,550 kg. The pod itself still holds 2,000 kg. The new supports also carry the optional refits.</description>
+        <description>Increase onboard cargo space from 150 to 250 kg. The detachable pod still holds 2,000 kg separately. The new supports also carry the optional refits.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>18500</work>
         <gridCoordinate>(4, 11)</gridCoordinate>
@@ -310,7 +310,7 @@
             <vehicleStats>
               <li>
                 <def>CargoCapacity</def>
-                <value>400</value>
+                <value>100</value>
               </li>
             </vehicleStats>
           </li>

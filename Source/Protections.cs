@@ -67,6 +67,10 @@ public sealed partial class Helicopter
     }
     public override void Kill(DamageInfo? dinfo,DestroyMode destroyMode=DestroyMode.KillFinalize,bool spawnWreckage=false)
     {
+        if(!Releasing && Airborne && Spawned && destroyMode==DestroyMode.KillFinalize){
+            BeginDescent(FlightFault.Airframe);
+            return;
+        }
         Releasing=true;
         ReleaseCargoOnLoss();
         // The framework creates wreckage as an impassable ground building.

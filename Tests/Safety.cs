@@ -83,11 +83,15 @@ public sealed partial class Bench
             pier=Wall(-10,6);
             phase=5;
         }
-        if(phase==5 && !rescue.CableBusy && !h.CableBusy){
+        if(phase==5 && !rescue.CableBusy && !h.CableBusy && LossTick(h)){
             Check(h.Pod==box && !box.Spawned && !patient.Spawned && rescue.AllPawnsAboard.Contains(patient),"blocked destinations retain freight and patient");
             Check(dummy.Spawned && pier.Spawned,"neither obstruction wiped");
             Check(rescue.Lower(patient,Relative(-15,-4)),"second delivery order");
             h.Kill(null,DestroyMode.KillFinalize,false);
+            Check(h.Mode==FlightMode.Crashing && h.Pod==box,"fatally hit Trestle carries its pod down to the impact");
+            phase=7;
+        }
+        if(phase==7 && h.Destroyed){
             Check(box.Spawned && box.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==53,"lost Trestle returns sealed container intact");
             phase=6;
         }

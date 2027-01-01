@@ -257,6 +257,12 @@ public sealed partial class Helicopter
             Messages.Message("LS_NoAirspace".Translate(LabelShortCap),MessageTypeDefOf.CautionInput);
             return;
         }
+        SpawnInAir(map,entry,face);
+        Messages.Message("LS_AirborneAtEdge".Translate(LabelShortCap),this,MessageTypeDefOf.NeutralEvent,false);
+    }
+
+    private void SpawnInAir(Map map,IntVec3 entry,Rot4 face)
+    {
         if(this.IsWorldPawn())Find.WorldPawns.RemovePawn(this);
         foreach(var rider in AllPawnsAboard)if(rider.IsWorldPawn())Find.WorldPawns.RemovePawn(rider);
         CompVehicleLauncher.launchProtocol.Release();
@@ -283,7 +289,6 @@ public sealed partial class Helicopter
         DrawTracker.tweener.ResetTweenedPosToRoot();
         StartRotors();
         CameraJumper.TryJumpAndSelect(this,CameraJumper.MovementMode.Cut);
-        Messages.Message("LS_AirborneAtEdge".Translate(LabelShortCap),this,MessageTypeDefOf.NeutralEvent,false);
     }
 
     private string ExitProblem()
@@ -292,11 +297,13 @@ public sealed partial class Helicopter
         if(!CanSteer || !Spawned || Faction!=Faction.OfPlayer)return "Wait for flight controls.";
         // CanLaunchWithCargoCapacity checks the roof below a vehicle twice.
         // The rotor is already above that roof. Keep the remaining VF checks.
+        if(RepairBeforeFlight() is {} repair)return repair;
         if(!HasEnoughOperators || GetHandler("pilot")?.RoleFulfilled!=true || GetStatValue(VehicleStatDefOf.FlightControl)<=0f)
             return "A conscious pilot and working flight controls are required.";
         if(CompFueledTravel.EmptyTank)return "VF_LaunchOutOfFuel".Translate();
         if(CompVehicleLauncher.FlightSpeed<=0f)return "VF_NoFlightSpeed".Translate();
-        if(MassUtility.InventoryMass(this)>GetStatValue(VehicleStatDefOf.CargoCapacity)+.001f)
+        if(CabinOverload() is {} overload)return overload;
+        if(!Spec.freightHook && MassUtility.InventoryMass(this)>GetStatValue(VehicleStatDefOf.CargoCapacity)+.001f)
             return "VF_CannotLaunchOverEncumbered".Translate(LabelShort);
         var protocol=CompVehicleLauncher.launchProtocol;
         if(protocol.LaunchRestricted)return protocol.FailLaunchMessage;

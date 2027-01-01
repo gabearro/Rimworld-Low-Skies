@@ -39,7 +39,7 @@ public sealed partial class Bench
     {
         if(!Safe)return;
         active=true;reloaded=true;Write("LOADED  "+run);
-        if(run.StartsWith("squad") || run.StartsWith("guard") || run.StartsWith("mountstock") || run.StartsWith("scientist"))Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
+        if(run.StartsWith("crash") || run.StartsWith("squad") || run.StartsWith("guard") || run.StartsWith("mountstock") || run.StartsWith("scientist"))Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
         if(run.StartsWith("raid") && MeasureStores){
             try{ObserveRaidReload();}
             catch(Exception e){End("FAIL  "+e);return;}
@@ -106,6 +106,7 @@ public sealed partial class Bench
         if(run.StartsWith("refits")){SetupRefits();handled=true;return;}
         if(run.StartsWith("catalog")){SetupCatalog();handled=true;return;}
         if(run.StartsWith("tech")){SetupLegacyResearch();handled=true;return;}
+        if(run.StartsWith("crash")){SetupCrash();handled=true;return;}
         if(run.StartsWith("guard")){SetupGuard();handled=true;return;}
         if(run.StartsWith("podlegacy")){SetupOldFreight();handled=true;return;}
         if(run.StartsWith("pendulum")){SetupSlingFlight();handled=true;return;}
@@ -132,9 +133,10 @@ public sealed partial class Bench
             WatchPads();
             Check(box!=null && box.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==PackedSteel,"saved pod contents");
             Check(File.ReadAllText(Path.Combine(folder,run+"-ids.txt"))==box.ThingID+" "+patient.ThingID,"saved pod and patient identity");
-            if(FullFreight)CheckHeavyLift();
+            if(FullFreight && !run.Contains("former"))CheckHeavyLift();
             Check(h.Airborne && rescue.Airborne && patient.Downed && !patient.Spawned,"saved passenger and flight state");
             Check(Claims.ClaimedBy(h.Position)==null && Claims.ClaimedBy(rescue.Position)==null,"no saved ground claims in flight");
+            if(FullFreight && run.Contains("former")){CheckFormerFlight();return;}
             if(run.Contains("world")){
                 FreightFlight(h);FreightFlight(rescue);
                 phase=6;return;
@@ -179,6 +181,7 @@ public sealed partial class Bench
         if(run.StartsWith("refits")){RunRefits();handled=true;return;}
         if(run.StartsWith("catalog")){RunCatalog();handled=true;return;}
         if(run.StartsWith("tech")){RunLegacyResearch();handled=true;return;}
+        if(run.StartsWith("crash")){RunCrash();handled=true;return;}
         if(run.StartsWith("guard")){RunGuard();handled=true;return;}
         if(run.StartsWith("podlegacy")){RunOldFreight();handled=true;return;}
         if(run.StartsWith("pendulum")){RunSlingFlight();handled=true;return;}
@@ -205,13 +208,16 @@ public sealed partial class Bench
         }
         if(phase==2 && !h.CableBusy && !rescue.CableBusy){
             Check(h.Pod==box && !box.Spawned && box.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==PackedSteel,"actual pod with unchanged inventory");
-            Check(MassUtility.InventoryMass(h)>100,"payload counts toward aircraft mass");
+            Check(h.SuspendedMass==box.LoadedMass && h.SuspendedMass>100 &&
+                Math.Abs(MassUtility.InventoryMass(h)-(FullFreight?CabinKg:0))<.001f,"separate pod weight and onboard cargo");
             if(FullFreight)CheckHeavyLift();
             Check(rescue.GetHandler("rescue").thingOwner.Contains(patient) && !patient.Spawned,"downed colonist occupies litter");
             Check(!rescue.CanLower(patient,origin+new IntVec3(20,0,0)),"cannot lower outside winch range");
             Reload();return;
         }
+        if(phase is 101 or 102){FinishFormerFlight();return;}
         if(phase==6 && h.Spawned && rescue.Spawned){
+            if(FullFreight)CheckHeavyLift();
             Check(h.HoverReady && rescue.HoverReady && h.Map==map && rescue.Map==map,"both loaded aircraft arrive hovering");
             Check(!h.OccupiedRect().Overlaps(rescue.OccupiedRect()),"two inbound helicopters have clear entry positions");
             Check(h.Pod==box && !box.Spawned && box.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==PackedSteel,
@@ -226,7 +232,8 @@ public sealed partial class Bench
         }
         if(phase==4 && h.HoverReady && rescue.HoverReady){
             if(WaitForOpenPad(delivery))return;
-            Check(patient.Spawned && patient.Position==origin+new IntVec3(-10,0,4) && patient.Downed,"casualty delivered");
+            if(AwaitCasualty())return;
+            if(!run.Contains("watchpad"))Check(patient.Spawned && patient.Position==origin+new IntVec3(-10,0,4) && patient.Downed,"casualty delivered");
             // Since animated winches, a hovering airframe is allowed above
             // its own delivery site. Test a real obstruction, then drop the
             // pod and pick it up again without moving off the shared cells.
@@ -307,7 +314,7 @@ public sealed partial class Bench
             if(h.Pod!=null)foreach(var c in GenAdj.OccupiedRect(podium,Rot4.East,box.def.size))Write("Cell "+c+" "+string.Join(",",c.GetThingList(map).Select(t=>t.ToString())));
             Check(h.Pod==null && box.Spawned && box.Position==podium && box.Rotation==Rot4.East,"ground container in correct location");
             Check(box.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==PackedSteel,"cargo still sealed on ground");
-            Check(Math.Abs(MassUtility.InventoryMass(h)-(FullFreight?CabinKg:0))<.001f,"hook weight released");
+            Check(h.SuspendedMass==0 && Math.Abs(MassUtility.InventoryMass(h)-(FullFreight?ExpectedCabin:0))<.001f,"unhooking leaves all onboard cargo in place");
             int GroundCount()=>map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t=>t.stackCount);
             int before=GroundCount();
             Check(box.Hold.CancelLoad() && box.Hold.innerContainer.Count==0 &&

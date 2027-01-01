@@ -57,7 +57,7 @@ public sealed partial class Bench
         sampledOpacity.Add(samples.Average(f=>f.baseData.instanceColor.a));
         if(sampledOpacity.Count<4)return false;
         mean=sampledOpacity.Average();sampledOpacity.Clear();
-        Write($"ROTOR  mass={MassUtility.InventoryMass(h):0.0} kg rain={map.weatherManager.RainRate:0.00} opacity={mean:0.000} wind={map.windManager.WindSpeed:0.00}");
+        Write($"ROTOR  mass={MassUtility.InventoryMass(h)+h.SuspendedMass:0.0} kg rain={map.weatherManager.RainRate:0.00} opacity={mean:0.000} wind={map.windManager.WindSpeed:0.00}");
         return true;
     }
     void RunWeather(int elapsed,ref bool handled)
@@ -77,7 +77,7 @@ public sealed partial class Bench
             phase=3;
         }
         if(phase==3 && h.HoverReady){
-            Check(h.Pod==box && MassUtility.InventoryMass(h)>1400,"attached pod increases aircraft mass");
+            Check(h.Pod==box && h.SuspendedMass>1400 && MassUtility.InventoryMass(h)<.001f,"attached pod increases rotor load without using cabin space");
             phase=4;sampleAt=elapsed+154;
         }
         if(phase==4 && SampleOpacity(elapsed,out float heavy)){

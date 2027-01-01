@@ -18,11 +18,11 @@
     "parts":{"EngineBlock":4,"CarAlternator":6,"CarExhaust":6,"CarSuspension":6,"CarBattery":2,"CarFuelTank":2,"CarWiring":3}
   },
   {
-    "name":"Trestle","code":"T-12","role":"Heavy lift","line":"A heavy lifter with a detachable freight pod for up to 2,000 kg of goods.",
-    "flavor":"Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.",
+    "name":"Trestle","code":"T-12","role":"Heavy lift","line":"A heavy lifter with 150 kg of onboard storage and a separate 2,000 kg freight pod.",
+    "flavor":"Keep up to 150 kg of weapons, ammunition and supplies on board. Pack up to 2,000 kg of goods into a separate Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight.",
     "art":[6,12],"foot":[3,9],"visible":11.28,"rotor":9.75,"blades":6,
     "doors":1,"cabin":2,"litter":0,"mounts":1,"massLimit":13,"winch":0,"water":false,
-    "cargo":2150,"mass":2200,"speed":8.4,"tactical":4.2,"fuel":300,"burn":0.93,"cruise":44,"armor":[0.56,0.38,5.7,9.5],"health":290,"price":11800,
+    "cargo":150,"mass":2200,"speed":8.4,"tactical":4.2,"fuel":300,"burn":0.93,"cruise":44,"armor":[0.56,0.38,5.7,9.5],"health":290,"price":11800,
     "project":"LS_Turboshaft","construction":9,"cost":[800,28,8,80],"work":48000,
     "parts":{"EngineBlock":6,"CarAlternator":8,"CarExhaust":8,"CarSuspension":8,"CarBattery":4,"CarFuelTank":2,"CarWiring":4}
   },

@@ -47,7 +47,7 @@ public sealed partial class Bench
     void RefitStats(Helicopter craft,bool installed)
     {
         int i=Array.IndexOf(kits,craft.def.defName.Substring(3));
-        float cargo=(installed?new[]{270,720,2550,540,240}:new[]{225,600,2150,450,200})[i],
+        float cargo=(installed?new[]{270,720,250,540,240}:new[]{225,600,150,450,200})[i],
               tank=(installed?new[]{170,255,360,290,240}:new[]{140,210,300,240,200})[i],
               speed=new[]{12.5f,10.2f,8.4f,11.2f,14.1f}[i]+(installed && i==4?1.4f:0f);
         var actual=craft.GetStatValue(VehicleStatDefOf.CargoCapacity)+HardwareWeight(craft);

@@ -133,6 +133,18 @@ def generate(f,patch):
         techLevel='Industrial',soundImpactDefault='BulletImpact_Metal')
     graphics(b,'Graphic_Multi')
     frame(b,f)
+    # The visible wreck follows the original draw size but reserves only its
+    # center. VF already drops cargo and production materials on destruction.
+    wreck=add(tree,'ThingDef',ParentName='BuildingBase')
+    fields(wreck,defName=key+'_Wreck',label=n+' wreck',
+        description='The twisted remains of a '+n+'. Survivors can walk through the debris. Deconstruct the wreck to recover scrap steel.',
+        passability='PassThroughOnly',altitudeLayer='ItemImportant',pathCost=28,fillPercent=.12,rotatable='true',
+        leaveResourcesWhenKilled='false')
+    fields(add(wreck,'graphicData'),texPath='LowSkies/Wrecks/'+n,graphicClass='Graphic_Multi',
+        drawSize=point(*geometry[n]['draw']),drawRotated='false')
+    fields(add(wreck,'statBases'),MaxHitPoints=145,WorkToBuild=2300,Mass=140,Flammability=.12)
+    fields(add(wreck,'costList'),Steel=round(f['mass']/52))
+    fields(add(wreck,'building'),isInert='true')
     write(mod/'1.7/Defs/VehicleDefs'/(n+'.xml'),tree)
 if __name__=='__main__':
     sounds=ET.Element('Defs')

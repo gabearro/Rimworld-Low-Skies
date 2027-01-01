@@ -45,6 +45,7 @@ public sealed partial class Helicopter
         DrawPart("Equipment/Exhaust",center,new Vector2(burn,Mathf.Min(.49f,burn*.67f)),
                  Mathf.Atan2(axis.x,axis.z)*Mathf.Rad2Deg-90f,true);
     }
+    private static readonly string[] BentPodArt={"Cargo/DamagedSling_north","Cargo/DamagedSling_east","Cargo/DamagedSling_south","Cargo/DamagedSling_west"};
     private static readonly string[] PodArt={"Cargo/Sling_north","Cargo/Sling_east","Cargo/Sling_south","Cargo/Sling_west"};
 
     // VF draws takeoffs and arrivals through this overload, bypassing normal
@@ -57,10 +58,11 @@ public sealed partial class Helicopter
     private void DrawSling(Vector3 center,Rot4 view,float turn,bool flying)
     {
         if(Pod==null || (flying && PodOnWire))return;
+        if(flying && SheddingPod){DrawSeparatedPod(center);return;}
         center.y-=.008f;
         var size=def.graphicData.drawSize;
         if(view.IsHorizontal)size=new Vector2(size.y,size.x);
-        DrawPart(PodArt[view.AsInt],center,size,turn);
+        DrawPart((Pod.Dented?BentPodArt:PodArt)[view.AsInt],center,size,turn);
     }
     partial void DrawAttachments(Vector3 center,bool flying)
     {

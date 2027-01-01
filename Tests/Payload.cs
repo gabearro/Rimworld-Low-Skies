@@ -16,8 +16,8 @@ public sealed partial class Bench
         Flat(origin,66,56);
         string[] models={"VVE_Mosquito","VVE_Louie","VVE_Cherokee","LS_Lantern",
             "LS_Gannet","LS_Trestle","LS_Shrike","LS_Kestrel"};
-        var cargo=new[]{100,780,4600,225,600,2150,450,200};
-        var extra=new[]{0,0,0,45,120,400,90,40};
+        var cargo=new[]{100,780,4600,225,600,150,450,200};
+        var extra=new[]{0,0,0,45,120,100,90,40};
         foreach(var d in DefDatabase<VehicleDef>.AllDefsListForReading.Where(d=>d.type==VehicleType.Air).OrderBy(d=>d.defName))
             Write($"AIR  {d.defName} {d.label} {d.modContentPack?.Name} cargo={d.GetStatValueAbstract(VehicleStatDefOf.CargoCapacity)}");
         FinishTech("Coaxial");FinishTech("Turboshaft");FinishTech("Amphibious");FinishTech("FieldRefits");
