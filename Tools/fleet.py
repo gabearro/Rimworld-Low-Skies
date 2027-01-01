@@ -76,7 +76,7 @@ def generate(f,patch):
     desc=f['flavor']+'\\n\\n'+str(count)+' seats including '+', '.join(crew[:-1])+' and '+crew[-1]+'.'
     mount='One weapon mount.' if f['mounts']==1 else 'Two independent weapon mounts.'
     desc+='\\n'+mount+' Uses chemfuel.'
-    desc+='\\n\\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.'
+    desc+='\\n\\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. Use the reload menu to choose ammunition. In Cargo, open Ammo targets to set how much spare ammunition to keep on board. Loaded magazines count toward weight separately.'
     v=add(tree,'Vehicles.VehicleDef',ParentName='BaseVehiclePawn')
     fields(v,defName=key,label=f['code']+' '+n,description=desc,thingClass='LowSkies.Helicopter',buildDef=key+'_Build',
         nameable='true',seeThroughFog='true',hasCustomRectForSelector='true',size=point(*f['foot']),techLevel='Industrial',type='Air',
@@ -113,7 +113,7 @@ def generate(f,patch):
     add(add(comps,'li',Class='Vehicles.CompProperties_UpgradeTree'),'def',key+'_Upgrades')
     extension=add(add(v,'modExtensions'),'li',Class='LowSkies.Airframe')
     fields(extension,rotorSound=sound,mounts=f['mounts'],rescueRadius=f['winch'],
-        amphibious=str(f['water']).lower(),freightHook=str(n=='Trestle').lower(),maxGunMass=f['massLimit'],mapSpeed=f['tactical'],fuelPerSecond=f['burn'])
+        amphibious=str(f['water']).lower(),freightHook=str(n=='Trestle').lower(),maxGunMass=f['massLimit'],mapSpeed=f['transit'],maneuverSpeed=f['tactical'])
     views=geometry[n]['views']
     if n=='Trestle':
         unit=geometry[n]['craneUnit']

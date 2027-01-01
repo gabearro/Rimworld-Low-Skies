@@ -29,8 +29,9 @@ public sealed partial class Bench
         }
         // Stationary aircraft and an adjacent bystander wall are never
         // eligible for silent replacement by vehicle placement.
-        targetCraft=Make("Lantern",Track(2,27),Rot4.East);
-        GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall,ThingDefOf.Steel),Track(2,31),map);
+        // At cruise the aircraft clears the old target at +27 before dropping to vehicle height.
+        targetCraft=Make("Lantern",Track(2,42),Rot4.East);
+        GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall,ThingDefOf.Steel),Track(2,46),map);
         h=line[0];
         phase=1;
     }
@@ -97,7 +98,7 @@ public sealed partial class Bench
                 foreach(var c in line)Write($"LANE  {c.ThingID} {c.Position} {c.LastEmergency} {c.LastImpact} destroyed={c.Destroyed}");
                 Check(Vector3.Dot(actual.normalized,tangent)>.99f && actual.magnitude>8f,"orbit follows real tangent, ignoring aim and orbit center");
                 Check(line[2].LastImpact==ImpactSurface.Vehicle && !targetCraft.Destroyed &&
-                    targetCraft.GetStatValue(VehicleStatDefOf.BodyIntegrity)<1f && Track(2,31).GetEdifice(map)!=null,
+                    targetCraft.GetStatValue(VehicleStatDefOf.BodyIntegrity)<1f && Track(2,46).GetEdifice(map)!=null,
                     "first vehicle hit, neighboring wall untouched");
                 Check(line[3].Position.x>Track(3,17).x,"braking helicopter kept its momentum away from the new order");
                 Check(line[5].Position==Track(5) && !line[5].Destroyed,"stationary descent did not invent momentum");

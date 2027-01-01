@@ -23,8 +23,29 @@ public sealed class Integration : Mod
     }
 }
 
-public sealed partial class CeAmmunition : IAmmunition
+public sealed partial class CeAmmunition : IAmmunition,IFlightAim,IMagazineControl
 {
+    public FloatRange RoofHeight(IntVec3 cell,RoofDef roof)
+    {
+        var bounds=CE_Utility.GetBoundsFor(cell,roof);
+        return new FloatRange(bounds.min.y,bounds.max.y);
+    }
+
+    public Vector3 AimPoint(LocalTargetInfo target)
+    {
+        if(target.HasThing){
+            var point=CE_Utility.GetBoundsFor(target.Thing).center;
+            point.y=Mathf.Max(.12f,point.y);
+            return point;
+        }
+        var ground=target.Cell.ToVector3Shifted();
+        ground.y=.1f;
+        return ground;
+    }
+
+    private static readonly HarmonyLib.AccessTools.FieldRef<ProjectileCE,bool> IgnoreRoof=
+        HarmonyLib.AccessTools.FieldRefAccess<ProjectileCE,bool>("ignoreRoof");
+
     public string Description => Controller.settings.EnableAmmoSystem ?
         "Combat Extended · magazines and cargo ammunition" : "Combat Extended · ammunition system off";
     public bool Supports(Thing equipment,VerbProperties props) =>
@@ -96,7 +117,10 @@ public sealed partial class CeAmmunition : IAmmunition
                 if(FindType(gun,candidate,type)!=null)return candidate;
         return set;
     }
-    private static int ShotCost(GunSpec gun,AmmoSetDef set)=>
+    // CE takes one inventory item for an unmagazined weapon. The verb
+    // multiplier applies only when deducting charges from a real magazine.
+    private static int ShotCost(GunSpec gun,AmmoSetDef set,CompAmmoUser user)=>
+        user is {HasMagazine:false}?1:
         Math.Max(1,(set?.ammoConsumedPerShot??1)*((gun.Verb as VerbPropertiesCE)?.ammoConsumedPerShotCount ?? 1));
     private static bool Enough(FiringContext shot,CompAmmoUser user,AmmoLink link,int cost)
     {
@@ -114,7 +138,8 @@ public sealed partial class CeAmmunition : IAmmunition
         // A pinned round never silently falls back, even if the old magazine
         // is loaded. The old cartridges stay put until the replacement is ready.
         if(shot.Preferred!=null)return FindType(gun,set,shot.Preferred);
-        int cost=ShotCost(gun,set);
+        int cost=ShotCost(gun,set,user);
+        if(gun.Magazine?.Loaded is {} chamber && FindType(gun,set,chamber) is {} fixedRound)return fixedRound;
         if(user is {HasMagazine:true} && user.CurMagCount>=cost &&
             FindType(gun,set,user.CurrentAmmo) is {} loaded)return loaded;
         var requested=FindType(gun,set,user?.SelectedAmmo);
@@ -125,7 +150,7 @@ public sealed partial class CeAmmunition : IAmmunition
         if(!shot.Door && user is CompVariableAmmoUser){
             foreach(var next in Calibers(gun,user)){
                 if(next==set || next.ammoTypes==null)continue;
-                int needed=ShotCost(gun,next);
+                int needed=ShotCost(gun,next,user);
                 foreach(var other in next.ammoTypes){
                     if(!Enough(shot,user,other,needed))continue;
                     set=next;
@@ -151,7 +176,7 @@ public sealed partial class CeAmmunition : IAmmunition
         bool hasSet=set?.ammoTypes is {Count:>0};
         bool useAmmo=hasSet && AmmoUtility.IsAmmoSystemActive(set);
         var link=hasSet?Select(shot,ref set,user,useAmmo):null;
-        int perShot=ShotCost(gun,set);
+        int perShot=ShotCost(gun,set,user);
         if(hasSet && link==null)return default;
         var round=link?.projectile??gun.Verb?.defaultProjectile;
         if(!hasSet && (round?.projectile is not ProjectilePropertiesCE || !typeof(ProjectileCE).IsAssignableFrom(round.thingClass))){
@@ -163,12 +188,13 @@ public sealed partial class CeAmmunition : IAmmunition
         int count=useAmmo?shot.Available(cartridge):-1;
         float secondary=round.GetCompProperties<CompProperties_ExplosiveCE>()?.explosiveRadius ?? 0f;
         bool manual=gun.Verb!=null && (!gun.Verb.violent || typeof(Verb_ShootMortarCE).IsAssignableFrom(gun.Verb.verbClass));
+        if(gun.Magazine is {} mag)return mag.Inspect(shot,round,cartridge,true,secondary);
         if(user is {HasMagazine:true}){
-            int ticks=Math.Max(12,Mathf.CeilToInt(user.Props.reloadTime*60*((round.projectile as ProjectilePropertiesCE)?.reloadTimeMultiplier??1f)));
             bool change=cartridge!=null && user.CurMagCount>0 && user.CurrentAmmo!=cartridge;
             int room=user.MagSize-(change?0:user.CurMagCount);
-            int available=cartridge!=null && (change || user.CurMagCount<perShot) ?
-                Supply(shot,cartridge,room,out _) : -1;
+            int items=room;
+            int available=cartridge!=null?Supply(shot,cartridge,room,out items):-1;
+            int ticks=MagazineDelay(shot,user,round,items);
             return new Feed(round,cartridge,count,perShot,user.CurMagCount,user.MagSize,ticks,secondary,
                 user.CurrentAmmo,PackSize(cartridge),!change || (!shot.Door && CanReturn(user.CurrentAmmo,user.CurMagCount)),
                 manual:manual,loadable:available);
@@ -177,12 +203,17 @@ public sealed partial class CeAmmunition : IAmmunition
     }
     public bool Reload(FiringContext shot,Feed feed)
     {
+        if(shot.Gun.Magazine is {} mag)return mag.ReloadMatching(shot,feed);
         var user=shot.Gun.Weapon?.TryGetComp<CompAmmoUser>();
         if(user==null)return StandardAmmunition.Instance.Reload(shot,feed);
         if(!user.HasMagazine)return false;
         // Two wings may request the same last stack. Recheck at completion.
         var live=Inspect(shot);
         if(!live.CanLoad || feed.Cartridge!=live.Cartridge || live.Loaded!=feed.Loaded || live.Left!=feed.Left)return false;
+        return Load(shot,user,live);
+    }
+    private static bool Load(FiringContext shot,CompAmmoUser user,Feed live,int maxItems=int.MaxValue)
+    {
         if(live.Cartridge==null){
             if(user.UseAmmo)return false;
             user.CurMagCount=user.MagSize;
@@ -191,20 +222,27 @@ public sealed partial class CeAmmunition : IAmmunition
         if(live.Cartridge is not AmmoDef ammo)return false;
         var set=ForPreference(shot.Gun,user,ammo);
         if(FindType(shot.Gun,set,ammo)==null || !AmmoUtility.IsAmmoSystemActive(set))return false;
-        int units=Supply(shot,ammo,live.Room,out int items);
+        int units=Supply(shot,ammo,live.Room,out int items,maxItems);
         if(items<=0)return false;
         int retained=live.Switching?0:live.Left;
         if(retained+units<live.PerShot)return false;
-        if(live.Switching){
-            if(shot.Door || !Exchange(shot,user,ammo,items))return false;
+        // Publish the cargo change only after the actual gun has its new
+        // rounds. VF listeners may immediately request missing spare ammo.
+        var removed=shot.Ship.EventRegistry[Vehicles.VehicleEventDefOf.CargoRemoved];
+        if(shot.Door){
+            if(live.Switching || !shot.Spend(ammo,items))return false;
         }
-        else if(!shot.Spend(ammo,items))return false;
+        else using(new SmashTools.EventDisabler<Vehicles.VehicleEventDef>(removed)){
+            if(live.Switching ? !Exchange(shot,user,ammo,items) : !shot.Spend(ammo,items))return false;
+        }
         if(user is CompVariableAmmoUser variable && variable.CurAmmoSet!=set)
             variable.SelectedAmmoSet=set;
         user.SelectedAmmo=ammo;
         user.CurrentAmmo=ammo;
         user.CurMagCount=retained+units;
         if(shot.Door)shot.Shooter?.TryGetComp<CompInventory>()?.UpdateInventory();
+        else removed.ExecuteEvents();
+        if(live.Switching)shot.Ship.EventRegistry[Vehicles.VehicleEventDefOf.CargoAdded].ExecuteEvents();
         return true;
     }
 
@@ -243,13 +281,7 @@ public sealed partial class CeAmmunition : IAmmunition
         // when the aircraft is climbing away from the point of release.
         Vector3 src=muzzle;
         src.y=muzzle.y/AirProjection.RisePerUnit;
-        Vector3 dst=target.Cell.ToVector3Shifted();
-        dst.y=.1f;
-        if(target.HasThing){
-            var bounds=CE_Utility.GetBoundsFor(target.Thing);
-            dst=bounds.center;
-            dst.y=Mathf.Max(.12f,dst.y);
-        }
+        Vector3 dst=AimPoint(target);
         float speed=props.speed;
         // Flare guns and reloadable CE launchers get their velocity from
         // the launcher and the chosen shot distance. Their projectile
@@ -264,10 +296,14 @@ public sealed partial class CeAmmunition : IAmmunition
         float angle=trajectory.ShotAngle(props,src,dst,speed);
         float turn=trajectory.ShotRotation(props,src,dst);
         if(!float.IsFinite(angle) || !float.IsFinite(turn))return false;
-        if(feed.Capacity!=0)
+        if(shot.Gun.Magazine is {} mag){
+            if(!mag.Consume(shot,feed))return false;
+        }
+        else if(feed.Capacity!=0)
         {
             var user=shot.Gun.Weapon?.TryGetComp<CompAmmoUser>();
-            if(user==null || user.CurMagCount<feed.PerShot)return false;
+            if(user==null || !user.HasMagazine || user.CurMagCount<feed.PerShot ||
+               (user.UseAmmo && (feed.Cartridge==null || user.CurrentAmmo!=feed.Cartridge)))return false;
             user.CurMagCount-=feed.PerShot;
         }
         else if(feed.Cartridge!=null){
@@ -276,6 +312,7 @@ public sealed partial class CeAmmunition : IAmmunition
                 if(loose is CompVariableAmmoUser variable)variable.SelectedAmmoSet=ForPreference(shot.Gun,loose,type);
                 loose.SelectedAmmo=type;
                 loose.CurrentAmmo=type;
+                if(shot.Door)shot.Shooter?.TryGetComp<CompInventory>()?.UpdateInventory();
             }
         }
         float spread=shot.Gun.BuiltIn==null?shot.Gun.Weapon.GetStatValue(CE_StatDefOf.ShotSpread):.16f;
@@ -299,6 +336,10 @@ public sealed partial class CeAmmunition : IAmmunition
                 Instant.Cast(projectile,shot,from,a,r,src.y,speed,spread);
             else {
                 projectile.Launch(h,from,a,r,src.y,speed,shot.Gun.Weapon);
+                // CE normally exempts high launchers over roofs from every
+                // roof test. An airborne round starts above that first roof
+                // but must still collide with a roof on the way down.
+                if(!props.flyOverhead)IgnoreRoof(projectile)=false;
                 if(shot.Gun.Integrated)projectile.equipmentDef=shot.Gun.WeaponDef;
                 // CE normally eases a foot soldier's round up from the
                 // ground. An elevated barrel already shows its true height.

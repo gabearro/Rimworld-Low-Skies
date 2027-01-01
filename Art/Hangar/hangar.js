@@ -206,25 +206,23 @@ showSpecs();setHeading(90);selectPaint(selected,paintTitle);
 // In-game names are the headings here as well. Choose a picture to look up its conditions.
 const rows=[
  ['Flight orders','Choose “Stay airborne” on the world map to arrive in a hover with the crew aboard.',[
-  ['Takeoff','Lift off','Board a conscious pilot, finish work on the pad and fuel the helicopter. Use Launch for world travel.'],
-  ['Move','Fly to','Select a point away from the map edge. The pilot moves there and hovers.'],
-  ['Hover','Hover','Hold position. Wait for the aircraft to settle before using the cable.'],
-  ['Orbit','Orbit','Pick 10, 16 or 24 cells, choose a direction, then select the center of the orbit.'],
-  ['Land','Land','Choose the facing, then a clear site. Keep the entire footprint open until the rotor stops.'],
-  ['Depart','Leave map','Fly directly to another world tile. Only the crew and cargo aboard will leave. You can fly over the next map or choose an ordinary landing.']
+  ['Takeoff','Start Engine','Board a pilot, finish work on the pad and fuel the helicopter. The engine button lifts you off, brakes while moving and lands while hovering.'],
+  ['Move','Right-click','Right-click to fly and hover. Right-drag to set your arrival heading. Hold Shift to queue more stops.'],
+  ['Hover','Stop','Press the engine button while moving or orbiting to cancel the route and brake to a hover. The engine stays on.'],
+  ['Orbit','Orbit','Drag from the center to the rim or click both points. Use the rotation keys to change direction. The ring shows the route.'],
+  ['Land','Turn off','Press the engine button while hovering to land here. Keep the entire footprint clear until touchdown.'],
+  ['Depart','Launch','Choose a world destination on the ground or in flight. Only the crew and cargo aboard will leave. You can fly over the next map or choose an ordinary landing.']
  ]],
- ['Fire orders','A red sight assigns a target. A muzzle flash toggles automatic fire.',[
-  ['Mount','Mount fire','The mount gunner uses fitted weapons. Order explosives and beams manually. Select a hostile to track it, or a cell for one burst.'],
-  ['AutoMount','Auto mounts','Fitted guns engage visible hostiles automatically when free. Explosive rounds require a direct order.'],
+ ['Fire orders','A Kestrel with a cannon on the left and a rocket pod on the right. Select each weapon to aim it.',[
+  ['Lance','L  Borer','Choose a hostile to track or a cell for one burst. The halt symbol clears the target. Untick automatic targeting to keep the gun from picking another. If both mounts carry guns, use Target with both mounts in the reload menu.'],
+  ['Salvo','R  Thistle','Aim a pod manually. The pilot turns to line up the tube while keeping your course. With two pods, choose Fire both rocket pods from either reload menu. Each ready pod fires one rocket.'],
   ['Doors','Door fire','Open the doors and have riders fire their equipped guns. Only riders with a clear shot can fire.'],
   ['AutoDoors','Auto doors','Open the doors and engage visible hostiles between manual orders. Use Close doors to end exposure.'],
-  ['Rocket','Fire rocket','The pilot turns while keeping your course. A short yellow line points along the pod. It turns red when lined up. Each pod fires once. Keep the blast area clear.'],
   ['Cease','Cease fire','Close the doors, cancel targets and reloads, and switch off automatic fire.']
  ]],
- ['Crew and doors','Riders in open doors are exposed to ground fire.',[
-  ['Fit','Fit weapons','Use Load cargo for any reusable ranged weapon. Choose a free mount, then the gun. For aircraft weapons, park and open Customize.'],
-  ['Panel','Crew panel','Choose a round for each mount under Ammo. In Ammo targets, set the total number of rounds to carry for each type.'],
-  ['Open','Open doors','Reveal the cabin without a fire order. Ground fire from that side can hit the actual rider. Their worn armor still applies.'],
+ ['Crew and doors','In flight, open Pawns to check your gunners. Cargo shows ammo targets and attached freight.',[
+  ['Fit','Fit weapons','While parked, use Load cargo for a reusable ranged weapon. Choose Fit on a free mount and select the gun. Install aircraft weapons through Customize.'],
+  ['Open','Open doors','Expose the door seats without giving a fire order. A ground shot from that side can hit the rider. Their armor still applies.'],
   ['Seal','Close doors','Pull riders inside and cancel door orders. Mounted weapons retain their targets.']
  ]],
  ['Squad winch','Hover within six cells in a Shrike or Lantern, or nine in a Gannet.',[
@@ -232,7 +230,7 @@ const rows=[
   ['Extract','Extract squad','Choose nearby colonists. Hold each pickup cell until the harness arrives. The winch brings them back one at a time.'],
   ['Hoist','Hoist pawn','Pick up one colonist. Downed pawns travel on a litter and need a litter space or cabin seat. Other pawns wear a harness.'],
   ['Lower','Lower pawn','Choose a passenger and a dry, unroofed site. The pilot lines up the winch, then returns to the original hover.'],
-  ['Winch','Hold winch','Hold a harness, litter or freight pod above the ground. Fly to or orbit with the load suspended. Hover to let it settle. Switch off to reel in.'],
+  ['Winch','Hold winch','Hold a harness, litter or freight pod above the ground. Right-click a destination or choose Orbit. Use Stop to steady the load. Switch off to reel in.'],
   ['Abort','Stop lift / Stop squad','Clear the queue and reel in. A completed handoff stands. Anyone already picked up comes aboard safely.']
  ]],
  ['Freight','The Trestle can carry a packed or empty container.',[
@@ -242,11 +240,11 @@ const rows=[
   ['Release','Lower pod','Choose a 3 × 4 or 4 × 3 pad within reach. Green means clear. An amber square marks the first blocked cell. Click to see why.'],
   ['Unpack','Unload freight','Select a grounded pod to place its contents beside it. Reuse the empty pod.']
  ]],
- ['Equipment','Calibers shown here assume standard CE ammunition. The crew panel follows the active settings.',[
-  ['Belt','Rill','Light belt gun · 6.5 kg · 7.62 × 51 mm NATO · All five helicopters.'],
-  ['Hammer','Rasp','Heavy gun · 12 kg · .50 BMG · All except Lantern.'],
-  ['Lance','Borer','Aircraft cannon · 27 kg · 20 × 102 mm NATO · Shrike and Kestrel.'],
-  ['Salvo','Thistle','Rocket pod · 30 kg · Direct-fire 57 mm rockets with CE ammunition, high-explosive shells without CE. Shrike and Kestrel only.'],
+ ['Equipment','The gear sets a spare ammo target. Click the magazine bar to edit every type. Times assume normal game speed.',[
+  ['Belt','Rill','Light belt gun · 6.5 kg · All five helicopters. One steel supplies four shots. The 75-round belt reloads in 2.4 s. With CE, the belt holds 200 rounds of 7.62 × 51 mm NATO and reloads in 7.8 s.'],
+  ['Hammer','Rasp','Heavy gun · 12 kg · All except Lantern. One steel supplies two shots. The 50-round belt reloads in 2.4 s. With CE, it holds 100 rounds of .50 BMG and reloads in 7.8 s.'],
+  ['Lance','Borer','Aircraft cannon · 27 kg · Shrike and Kestrel. Each shot uses one steel. The 30-round magazine reloads in 3.5 s. With CE, it holds 50 rounds of 20 × 102 mm NATO and reloads in 7.8 s.'],
+  ['Salvo','Thistle','Rocket pod · 30 kg · Shrike and Kestrel. Each rocket uses 10 chemfuel or one high-explosive shell. The 16-shot pod reloads in 12.2 s. With CE, it holds 12 direct-fire 57 mm rockets and reloads in 7.2 s.'],
   ['FreightPod','Freight pod','Build the reusable pod in Vehicles after Trestle heavy lift. Payload is '+number(podSpec.capacity)+' kg.']
  ]]
 ];

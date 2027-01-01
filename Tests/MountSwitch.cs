@@ -39,6 +39,8 @@ public sealed partial class Bench
                 Check(h.GunAt(0).Reloading && h.GunAt(0).Remaining>0 && h.RequestAmmo()==0,
                     "setting targets preserves a reload already running in flight");
             }
+            else Check(!h.TopUpAtHome && h.AmmoTarget(firstType)==0 && h.AmmoTarget(secondType)==0 &&
+                h.cargoToLoad.NullOrEmpty(),"explicit zero reserves survive reload without reapplying defaults");
             string[] old=File.ReadAllLines(Path.Combine(folder,run+"-chambers.txt"));
             Check(firstType?.defName==old[0] && secondType?.defName==old[1] &&
                 h.Context(0).Gun.Weapon.ThingID==old[2] && h.Context(1).Gun.Weapon.ThingID==old[3],
@@ -61,6 +63,8 @@ public sealed partial class Bench
             phase=7;return;
         }
         Check(options.Count>=2 && options.Count==options.Distinct().Count(),"per-weapon CE list without duplicate entries");
+        CheckRifleDefault(h);
+        ZeroSupplyPolicy(h);
         firstType=options[0];secondType=options[1];
         Write("ROUNDS  "+string.Join(" ",options.Select(x=>x.defName)));
         Check(h.ChooseAmmo(0,firstType) && h.ChooseAmmo(1,secondType),"choose different cartridge types");
@@ -68,12 +72,19 @@ public sealed partial class Bench
             h.GunAt(0).Cartridge==firstType,"reject invalid choice and invalid slots");
         var initial=Magazine(h,0);
         Check(initial.Capacity>=12 && initial.Left==0 && initial.PerShot==1,"empty CE rifle magazine");
-        Add(h,firstType,9);
+        var removed=h.EventRegistry[Vehicles.VehicleEventDefOf.CargoRemoved];
+        var added=h.EventRegistry[Vehicles.VehicleEventDefOf.CargoAdded];
+        int spent=0,returned=0;
+        removed.Add("LS_Test",()=>spent++);
+        added.Add("LS_Test",()=>returned++);
+        Add(h,firstType,4);
+        Add(h,firstType,5);
         Check(Ballistics.Current.Reload(h.Context(0),Magazine(h,0)) && InMagazine(0,firstType)==9 &&
             Loose(firstType)==0,"load the real magazine from the hold");
         Check(h.ChooseAmmo(0,secondType) && Magazine(h,0).Switching && !Magazine(h,0).CanFire &&
             !Magazine(h,0).CanLoad && !Ballistics.Current.Reload(h.Context(0),Magazine(h,0)),
             "dry preference blocks old rounds without discarding them");
+        Check(spent==1 && returned==0,"one VF removal for two stacks and no events for a dry swap");
         Check(InMagazine(0,firstType)==9 && h.ChooseAmmo(0,null) && Magazine(h,0).CanFire && Magazine(h,0).Cartridge==firstType,
             "automatic selection uses the existing magazine");
         Check(h.ChooseAmmo(0,secondType),"request immediate change on next reload");
@@ -82,11 +93,27 @@ public sealed partial class Bench
         Check(rival.CanLoad && Magazine(h,0).CanLoad,"both crews see one last stack");
         Check(Ballistics.Current.Reload(h.Context(0),Magazine(h,0)) && !Ballistics.Current.Reload(h.Context(1),rival),
             "second wing cannot spend the same stack");
+        Check(spent==2 && returned==1,"one VF removal and return for the successful swap");
+        removed.Remove("LS_Test");
+        added.Remove("LS_Test");
         Check(InMagazine(0,secondType)==11 && Loose(firstType)==9 && Account(firstType)==9 &&
             Account(secondType)==11,"every original round returns to the aircraft");
         Check(h.ChooseAmmo(1,firstType) && Ballistics.Current.Reload(h.Context(1),Magazine(h,1)) &&
             InMagazine(1,firstType)==9,"other wing uses the returned rounds");
+        var service=(IMagazineControl)Ballistics.Current;
+        var right=h.Context(1);
+        Check(service.CanUnload(right) && service.Unload(right) && !service.Unload(right) &&
+            Loose(firstType)==9 && InMagazine(1,firstType)==0 && InMagazine(0,secondType)==11,
+            "unload once into the aircraft without emptying the other wing");
+        var partial=h.TakeFromInventory(h.inventory.innerContainer.First(t=>t.def==firstType),2);
+        Check(service.CanReload(right) && service.ReloadTicks(right)>0 && service.Reload(right) &&
+            InMagazine(1,firstType)==7 && !service.CanReload(right),"manual reload consumes only available cargo");
+        Check(h.AddOrTransfer(partial)==2 && service.CanReload(right) && service.Reload(right) &&
+            InMagazine(1,firstType)==9 && Loose(firstType)==0 && !service.Reload(right),
+            "partial magazine tops up without losing loaded rounds");
         Check(h.ChooseAmmo(1,secondType),"pin the dry type on the right wing");
+        Check(!service.Unload(right) && !service.CanReload(h.Context(1)) && InMagazine(1,firstType)==9,
+            "stale or unavailable orders leave the chamber intact");
         Add(h,firstType,12);
         CameraAt(origin+IntVec3.West*6,10.5f);
         Button(h,"Fit weapons");
@@ -129,25 +156,25 @@ public sealed partial class Bench
             Check(Magazine(h,0).Loaded==firstType && h.GunAt(1).Shots==0 && Loose(secondType)==11 &&
                 Account(firstType)+h.GunAt(0).Shots==21 && Account(secondType)==11,"selected rounds only after the exchange, exact balance");
             Check(h.OrderFire(FireGroup.Mounts,Relative(0,14)) && h.GunAt(0).Target.IsValid,"second order in flight");
-            Button(h,"Crew panel");
+            InspectAircrew(h);
             frames=0;phase=9;return;
         }
         if(phase==9){
             Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
             frames++;
-            if(frames==4)Traverse.Create(StationPanel).Method("AmmoMenu",0).GetValue();
+            if(frames==4)GunMenu(h,0,"Choose ammo type");
             if(frames==11)Capture("airborne");
             if(frames==15){
                 Traverse.Create(AmmoPicker).Method("Pick",secondType).GetValue();
                 Check(h.GunAt(0).Cartridge==secondType && !h.GunAt(0).Target.IsValid && !h.GunAt(0).Reloading &&
                     h.GunAt(1).Cartridge==secondType,"airborne picker cancels only the changed gun's previous order");
-                Traverse.Create(StationPanel).Method("AmmoMenu",1).GetValue();
+                GunMenu(h,1,"Choose ammo type");
             }
             if(frames==24){
                 AccessTools.Method(AmmoPicker.GetType(),"Pick").Invoke(AmmoPicker,new object[]{null});
                 Check(h.GunAt(1).Cartridge==null && h.GunAt(0).Cartridge==secondType,
                     "restore automatic ammunition on the right wing alone");
-                StationPanel.Close();
+                Find.Selector.ClearSelection();
                 Check(h.LandAt(origin,Rot4.North),"land after a successful change");
                 phase=5;
             }

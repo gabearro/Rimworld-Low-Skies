@@ -128,7 +128,7 @@
   {
     "file": "08-Raid.png",
     "title": "Raiding without landing",
-    "description": "Choose Stay airborne, orbit the target and use Leave map to fly home."
+    "description": "Choose Stay airborne, draw an orbit and use Launch again to fly home."
   },
   {
     "file": "09-Combat.png",
@@ -193,11 +193,11 @@
   {
     "file": "18-Ammunition.png",
     "title": "Which rounds should I load?",
-    "description": "Choose ammunition for each mount. Set the total to keep on board for each round type in Ammo targets."
+    "description": "Without CE, aircraft guns use steel and each rocket takes 10 chemfuel or one high-explosive shell. With CE ammo on, load the rounds listed for each weapon. Colony guns use their usual ammunition."
   },
   {
     "file": "19-Ammo-targets.png",
     "title": "How ammo targets work",
-    "description": "The Kestrel has 45 FMJ rounds and 18 AP rounds. To reach the targets of 120 FMJ and 60 AP, haulers bring 75 FMJ rounds and 42 AP rounds."
+    "description": "The Kestrel has 40 rounds in cargo and 30 in the gun. Set the cargo target to 100 and haulers bring 60 more. Turn on “Top up while parked at home” to keep restocking as supplies arrive."
   }
 ]

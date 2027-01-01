@@ -47,6 +47,19 @@ public sealed partial class Bench
         Check(Reason()?.Contains("onboard storage")==true,"overweight warning identifies the aircraft hold");
         over.Destroy();
         Check(h.CanHook(box) && MassUtility.InventoryMass(h)==CabinKg,"exactly full aircraft can take the pod");
+        Check(Magazine(h,0).Left==0,"packing steel does not auto-load the Rasp");
+        if(!CE){
+            var shot=h.Context(0);
+            Check(Ballistics.Current.Reload(shot,Magazine(h,0)) && Magazine(h,0).Left==50 &&
+                h.inventory.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==SteelFor(CabinKg)-25 &&
+                MassUtility.InventoryMass(h)==CabinKg && h.CanHook(box),"loaded Rasp still occupies 25 steel worth of onboard space");
+            var surplus=Add(h,ThingDefOf.Steel);
+            Check(!h.CanHook(box),"a loaded magazine cannot create spare freight capacity");
+            surplus.Destroy();
+            Check(shot.Gun.Magazine.Unload(shot) && Magazine(h,0).Left==0 && MassUtility.InventoryMass(h)==CabinKg &&
+                h.inventory.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==SteelFor(CabinKg),
+                "return the same 25 steel to the cabin without touching the pod");
+        }
     }
     // Replay a save from 1.7.0. Capacity changed without moving or deleting
     // goods. A formerly legal extra 200 kg stays aboard until explicitly unloaded.
@@ -62,7 +75,7 @@ public sealed partial class Bench
             FreightFlight(h);FreightFlight(rescue);phase=6;return;
         }
         Check(h.HoverReady && h.LastEmergency==FlightFault.None &&
-            HarmonyLib.Traverse.Create(h).Method("ExitProblem").GetValue<string>()?.Contains("onboard storage")==true,
+            !h.CompVehicleLauncher.CanLaunchWithCargoCapacity(out var why) && why.Contains("onboard storage"),
             "overweight old save stays airborne and explains why it cannot leave the map");
         Check(h.LandAt(origin,Rot4.North),"pilot orders a normal landing with the whole legacy load");
         phase=101;
@@ -100,6 +113,7 @@ public sealed partial class Bench
             h.GetStatValue(VehicleStatDefOf.CargoCapacity)==CabinKg && MassUtility.InventoryMass(h)==ExpectedCabin &&
             h.inventory.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==SteelFor(ExpectedCabin),
             "onboard cargo and Rasp remain in their original hold");
+        Check(Magazine(h,0).Left==0,"freight remains cargo until a gunner reloads");
         Check(box.CargoManifest().Split('\n').Length==3 && box.CargoManifest().Contains(PackedSteel.ToString("N0")),
             "pod manifest combines all steel stacks into a single accurate total");
         Check(h.SuspendedMass==2100 && h.Pod.Hold.MassUsage==2000 &&

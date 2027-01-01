@@ -143,11 +143,12 @@ public sealed partial class Helicopter
         }
         if(!ChooseStation(pod,foot,out var station,out float heading)){CancelCable();return false;}
         float dist=(station-GroundCenter).MagnitudeHorizontal();
-        float speed=Mathf.Max(.5f,LocalSpeed);
+        float speed=Mathf.Max(.5f,ManeuverSpeed);
         int move=Mathf.CeilToInt(Mathf.Max(80f*dist/speed,Mathf.Abs(Mathf.DeltaAngle(yaw,heading))*.56f));
         int loaded=pod?118+Mathf.RoundToInt(load.LoadFraction*42f):rider.Downed?112:98;
         bool picking=job is LiftJob.Hook or LiftJob.Rescue;
         int empty=pod?79:64;
+        ClearRoute();
         trip=new WinchTrip{origin=GroundCenter,station=station,foot=foot,startYaw=yaw,finalYaw=heading,
             pod=pod,picking=picking,litter=!pod && rider.Downed,approach=Math.Max(25,move+10),
             down=picking?empty:loaded,up=picking?loaded:empty,dwell=pod?23:21};
@@ -195,6 +196,7 @@ public sealed partial class Helicopter
         if(lineTicks==0){CancelCable();return;}
         ReleaseWait();
         trip.hold=false;
+        if(!trip.free)ClearRoute();
         trip.order=FlightMode.Hover;
         trip.reverse=true;
     }

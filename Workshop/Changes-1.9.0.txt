@@ -1,0 +1,21 @@
+Low Skies 1.9.0 for RimWorld 1.7
+
+Start Engine lifts off. Right-click to fly, drag with the right button to set a heading and hold Shift to queue more stops. The engine button becomes Stop while moving or orbiting. Stop clears the route and brakes to a hover. Once stationary, choose Turn off to land in place. A blocked pad or a deployed winch prevents shutdown.
+
+Local flights now reach 18.5 to 23.5 cells per second. All five helicopters can outrun a stock Lightning. The pilot slows for orbits, landing approaches and winch work. Press Stop to brake within four cells during normal flight.
+
+Launch opens the world map both on the ground and in flight. The separate Fly to, Hover and Land buttons have been removed.
+
+Choose Orbit and draw the circle on the map. Drag from the center to the rim or click both points. Use the rotation buttons or keys to change direction.
+
+The Vehicle Framework fuel gauge stays available in flight. Local flight now uses the vehicle’s fuel setting. A stationary hover uses half the moving rate. World travel costs are unchanged.
+
+Pawns lose melee reach at liftoff. Mounted weapons and door shooters can fire over low obstacles when their shots clear the roof or wall. A roof directly over the target blocks direct fire. Works with and without Combat Extended.
+
+Each mounted gun now has its own Vehicle Framework controls. Click a weapon to aim it, use its reload menu to select ammunition or choose a paired attack, and use the gear to set a reserve. Rocket pods require a direct order.
+
+Pawns shows the gun crews. Cargo shows ammunition targets and any attached Trestle pod. The separate Crew panel button is gone. The flight readout focuses on flight state, lift progress and emergencies.
+
+Aircraft weapons now have magazines and reload times. Without CE, aircraft guns use steel and each rocket uses 10 chemfuel from cargo or one high-explosive shell. With CE ammunition enabled, use the gun’s compatible ammunition. Old shells and existing mounted weapons still work.
+
+Targets now count spares in cargo. Loaded rounds still add weight. Your saved numbers stay the same. Check them before the next flight. Haulers keep topping up while parked at home as stock becomes available. Cancel a delivery to pause until the next home landing or until you save the targets again.

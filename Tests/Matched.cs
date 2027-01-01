@@ -72,7 +72,8 @@ public sealed partial class Bench
                         Check(Mathf.Abs(speed-((i==1 || i==6 || i==9)?c.Spec.mapSpeed:0f))<.01f,"test velocity "+i);
                         if(i==6){
                             var tree=ThingMaker.MakeThing(ThingDef.Named("Plant_TreeOak"));
-                            GenSpawn.Spawn(tree,c.Position+IntVec3.East*6,map);
+                            // Place the oak where the faster glide reaches canopy height.
+                            GenSpawn.Spawn(tree,c.Position+IntVec3.East*13,map);
                         }
                         if(i==8)BreakComponent(c,"Power");
                         else{

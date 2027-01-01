@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using UnityEngine;
+using Vehicles;
 using Verse;
 
 namespace LowSkies;
@@ -16,6 +17,7 @@ public sealed class AircraftWeapon : DefModExtension
     public SoundDef sound;
     public float range, minRange;
     public int burst, interval, warmup, cooldown;
+    public int magazine, reloadTicks, shotsPerItem=1, itemsPerShot=1, ceMagazine, ceReloadTicks;
     public bool rocket;
 }
 
@@ -25,6 +27,7 @@ public sealed class GunSpec
     public readonly ThingDef WeaponDef;
     public bool Integrated=>Weapon==null;
     public readonly AircraftWeapon BuiltIn;
+    public AircraftMagazine Magazine {get;internal set;}
     public readonly VerbProperties Verb;
     // A native verb is created only for a gun that does not launch a conventional
     // projectile (e.g. the Biotech beam graser). Never tick the pawn's own tracker.
@@ -104,6 +107,16 @@ public interface IAmmunition
     bool Reload(FiringContext shot,Feed feed);
     bool Fire(FiringContext shot,Feed feed,LocalTargetInfo target,Vector3 muzzle);
 }
+// Manual service of a fitted colony gun. The caller handles crew, orders
+// and timing. Preview calls never spend cargo or change the ammunition choice.
+public interface IMagazineControl
+{
+    bool CanReload(FiringContext shot);
+    bool CanUnload(FiringContext shot);
+    int ReloadTicks(FiringContext shot);
+    bool Reload(FiringContext shot);
+    bool Unload(FiringContext shot);
+}
 public static class Ballistics
 {
     public static IAmmunition Current {get;set;}=StandardAmmunition.Instance;
@@ -115,18 +128,18 @@ public static class Ballistics
 public readonly struct Feed
 {
     public readonly ThingDef Projectile, Cartridge, Loaded;
-    public readonly int Left, Capacity, Reserve, PerShot, ReloadTicks, UnitsPerItem;
+    public readonly int Left, Capacity, Reserve, PerShot, ReloadTicks, UnitsPerItem, ItemsPerShot;
     public readonly float BlastRadius;
     private readonly int incoming;
     public readonly string BlockReason;
     public readonly bool Native,ManualOnly,CanExchange;
     public Feed(ThingDef projectile,ThingDef cartridge=null,int reserve=-1,int perShot=1,
                 int left=0,int capacity=0,int reloadTicks=0,float secondaryBlast=0f,
-                ThingDef loaded=null,int unitsPerItem=1,bool canExchange=true,bool native=false,bool manual=false,int loadable=-1,string blockReason=null)
+                ThingDef loaded=null,int unitsPerItem=1,bool canExchange=true,bool native=false,bool manual=false,int loadable=-1,string blockReason=null,int itemsPerShot=1)
     {
         Projectile=projectile;Cartridge=cartridge;Reserve=reserve;PerShot=Math.Max(1,perShot);
         Left=left;Capacity=capacity;ReloadTicks=reloadTicks;Loaded=loaded;
-        UnitsPerItem=Math.Max(1,unitsPerItem);CanExchange=canExchange;
+        UnitsPerItem=Math.Max(1,unitsPerItem);ItemsPerShot=Math.Max(1,itemsPerShot);CanExchange=canExchange;
         BlastRadius=Math.Max(secondaryBlast,projectile?.projectile?.explosionRadius ?? 0f);
         Native=native;
         incoming=loadable;BlockReason=blockReason;
@@ -172,15 +185,16 @@ public readonly struct FiringContext
         if(Door)n+=Shooter?.inventory?.innerContainer?.TotalStackCountOfDef(type) ?? 0;
         return n;
     }
-    private static int Consume(ThingOwner store,ThingDef ammo,int amount)
+    private static int Consume(Pawn holder,ThingDef ammo,int amount)
     {
+        var store=holder?.inventory?.innerContainer;
         if(store==null)return amount;
         for(int i=store.Count-1;i>=0 && amount>0;i--)
         {
             var stack=store[i];
             if(stack.def!=ammo)continue;
             int n=Math.Min(stack.stackCount,amount);
-            var taken=store.Take(stack,n);
+            var taken=holder is VehiclePawn craft?craft.TakeFromInventory(stack,n):store.Take(stack,n);
             if(taken==null)continue;
             amount-=taken.stackCount;
             taken.Destroy();
@@ -190,15 +204,22 @@ public readonly struct FiringContext
     public bool Spend(ThingDef type,int n)
     {
         if(n<1 || Available(type)<n)return false;
-        int left=Door?Consume(Shooter?.inventory?.innerContainer,type,n):n;
-        return Consume(Ship.inventory.innerContainer,type,left)==0;
+        int left=Door?Consume(Shooter,type,n):n;
+        if(left==0)return true;
+        // Match VF turret reloads. A split stack should invalidate cargo stats once.
+        var removed=Ship.EventRegistry[VehicleEventDefOf.CargoRemoved];
+        int remaining;
+        using(new SmashTools.EventDisabler<VehicleEventDef>(removed))
+            remaining=Consume(Ship,type,left);
+        if(remaining!=left)removed.ExecuteEvents();
+        return remaining==0;
     }
 }
 
 public sealed class StandardAmmunition : IAmmunition
 {
     public static readonly StandardAmmunition Instance=new();
-    public string Description => "Standard gunfire · rockets consume high-explosive shells";
+    public string Description => "Aircraft guns use steel · rockets use chemfuel or high-explosive shells";
     public bool Supports(Thing equipment,VerbProperties props) =>
         typeof(Verb_LaunchProjectile).IsAssignableFrom(props.verbClass) && typeof(Projectile).IsAssignableFrom(props.defaultProjectile?.thingClass);
     // A real projectile needs the weapon definition for kill credit and rocket
@@ -208,7 +229,12 @@ public sealed class StandardAmmunition : IAmmunition
     private static ThingDef Warhead => ThingDef.Named("Shell_HighExplosive");
     public IEnumerable<ThingDef> Choices(GunSpec gun)
     {
-        if(gun.Rocket)yield return Warhead;
+        if(gun==null)yield break;
+        if(gun.BuiltIn!=null){
+            yield return gun.Rocket?ThingDefOf.Chemfuel:ThingDefOf.Steel;
+            if(gun.Rocket)yield return Warhead;
+            yield break;
+        }
         if(gun.Weapon?.TryGetComp<CompApparelReloadable>()?.AmmoDef is {} refill){yield return refill;yield break;}
         if(gun.Weapon?.TryGetComp<CompChangeableProjectile>() is not {} chamber)yield break;
         foreach(var def in DefDatabase<ThingDef>.AllDefsListForReading)
@@ -221,7 +247,11 @@ public sealed class StandardAmmunition : IAmmunition
         if(gun==null)return default;
         if(gun.BuiltIn!=null){
             var shell=ThingDef.Named(gun.BuiltIn.vanillaProjectile);
-            return gun.Rocket ? new Feed(shell,Warhead,shot.Available(Warhead)) : new Feed(shell);
+            var ammo=shot.Preferred ?? gun.Magazine?.Loaded;
+            if(ammo==null)ammo=!gun.Rocket?ThingDefOf.Steel:
+                shot.Available(ThingDefOf.Chemfuel)<gun.BuiltIn.itemsPerShot && shot.Available(Warhead)>0?
+                    Warhead:ThingDefOf.Chemfuel;
+            return gun.Magazine?.Inspect(shot,shell,ammo,false)??default;
         }
         if(gun.Weapon.TryGetComp<CompChangeableProjectile>() is {} chamber){
             var shell=chamber.LoadedShell ?? shot.Preferred ?? Choices(gun).FirstOrDefault(d=>shot.Available(d)>0) ?? Choices(gun).FirstOrDefault();
@@ -261,6 +291,7 @@ public sealed class StandardAmmunition : IAmmunition
         AccessTools.FieldRefAccess<CompApparelVerbOwner_Charged,int>("remainingCharges");
     public bool Reload(FiringContext shot,Feed feed)
     {
+        if(shot.Gun?.Magazine is {} mag)return mag.ReloadMatching(shot,feed);
         var pack=shot.Gun?.Weapon?.TryGetComp<CompApparelReloadable>();
         if(pack==null || !feed.CanLoad || feed.Cartridge!=pack.AmmoDef || feed.Left!=pack.RemainingCharges)return false;
         int gain=Refill(pack,shot.Available(pack.AmmoDef),out int cost);
@@ -275,6 +306,7 @@ public sealed class StandardAmmunition : IAmmunition
         if(!feed.CanFire)return false;
         if(feed.Native)return NativeEmitter.Fire(shot,target,muzzle);
         var chamber=shot.Gun.Weapon?.TryGetComp<CompChangeableProjectile>();
+        if(shot.Gun.Magazine is {} mag && !mag.Consume(shot,feed))return false;
         if(feed.Capacity==0 && feed.Cartridge!=null && chamber?.Loaded!=true && !shot.Spend(feed.Cartridge,feed.PerShot))return false;
         var h=shot.Ship;
         float range=h.Position.DistanceTo(target.Cell);

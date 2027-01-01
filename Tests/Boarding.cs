@@ -96,7 +96,7 @@ public sealed partial class Bench
             menu.Close(false);panel.Close(false);
             Check(h.GunAt(0).Weapon==stock,"same gun moved from floor to cargo to active mount");
             Check(h.Context(0).Shooter==boarders[1] && h.Context(2).Shooter==rifleman,"VF crew assigned to both weapon types");
-            Button(h,"Lift off");phase=7;return;
+            SwitchEngine(h);phase=7;return;
         }
         if(phase==7 && h.HoverReady){
             var who=map.mapPawns.FreeColonistsSpawned.First();

@@ -22,11 +22,13 @@ public sealed partial class Helicopter
     private static Vector3 SightPoint(LocalTargetInfo target)
         =>target.HasThing && target.Thing.Spawned?target.Thing.DrawPos.Yto0():target.Cell.ToVector3Shifted();
 
-    private Vector3 Bearing(Station s,Vector3 pivot,Vector3 rest,bool track,bool release)
+    private Vector3 Bearing(Station s,Vector3 pivot,Vector3 rest,bool track,bool release,LocalTargetInfo? planned=null)
     {
         if(!release && s!=null && s.ShotAge<9 && s.lastBearing.sqrMagnitude>.5f)return s.lastBearing;
-        if(!track || s==null || !s.target.IsValid || !s.target.Cell.InBounds(Map))return rest;
-        var delta=SightPoint(s.target)-pivot.Yto0();
+        if(!track || s==null)return rest;
+        var aim=planned??s.target;
+        if(!aim.IsValid || !aim.Cell.InBounds(Map))return rest;
+        var delta=SightPoint(aim)-pivot.Yto0();
         return delta.sqrMagnitude>.0001f?delta.normalized:rest;
     }
     // Cardinal views project the vertical distance between a wing and
@@ -45,7 +47,7 @@ public sealed partial class Helicopter
         return anchor+right*(Vector3.Dot(other-anchor,right)*weight);
     }
     private GunPose OnMount(int slot,Station station,AircraftWeapon weapon,Vector3 center,
-                             Rot4 view,float turn,bool flying,bool release)
+                             Rot4 view,float turn,bool flying,bool release,LocalTargetInfo? planned=null)
     {
         bool pod=weapon?.rocket==true;
         var anchor=MountAnchor(slot,pod,view,turn);
@@ -61,7 +63,7 @@ public sealed partial class Helicopter
             "Belt"=>118.75f/256f,"Hammer"=>120f/256f,"Lance"=>122.5f/256f,
             "Salvo"=>115f/256f,_=>113.75f/256f
         };
-        var axis=pod?ahead:Bearing(flying?station:null,pivot,ahead,flying,release);
+        var axis=pod?ahead:Bearing(flying?station:null,pivot,ahead,flying,release,planned);
         return new GunPose(pivot,axis,length*scale,scale);
     }
     private Vector3 DoorRoot(int seat)
@@ -86,17 +88,17 @@ public sealed partial class Helicopter
         if(!view.IsHorizontal)root.z-=.075f;
         return root;
     }
-    private GunPose AtDoor(int seat,Station station,Thing weapon,Vector3 root,Vector3 outward,bool release)
+    private GunPose AtDoor(int seat,Station station,Thing weapon,Vector3 root,Vector3 outward,bool release,LocalTargetInfo? planned=null)
     {
         var shoulder=root+outward*.12f;
-        bool engaging=station!=null && (station.ShotAge<9 ||
+        bool engaging=station!=null && (planned.HasValue || station.ShotAge<9 ||
             station.Target.IsValid && station.Target.Cell.InBounds(Map) && InDoorArc(seat,station.Target.Cell));
         var rest=outward;
         if(!engaging && weapon?.def.IsRangedWeapon==true && DoorsOpen && wantDoors){
             var ahead=Quaternion.AngleAxis(Heading,Vector3.up)*Vector3.forward;
             rest=(outward+ahead*(DoorSeats>2 && PlaceNumber(seat)>=2?-.55f:.55f)).normalized;
         }
-        var aim=Bearing(station,shoulder,rest,engaging,release);
+        var aim=Bearing(station,shoulder,rest,engaging,release,planned);
         // Recoil starts after release. At shot age zero the flash and the
         // first projectile position are exactly at the uncompressed muzzle.
         int age=station?.ShotAge??100;
@@ -106,17 +108,18 @@ public sealed partial class Helicopter
         float barrel=weapon?.def.graphicData?.drawSize.x??1f;
         return new GunPose(point,aim,.44f*barrel);
     }
-    private GunPose FlightGun(int slot,bool release)
+    private GunPose FlightGun(int slot,bool release)=>ProjectedGun(slot,release,null);
+    private GunPose ProjectedGun(int slot,bool release,LocalTargetInfo? planned)
     {
         var station=GunAt(slot);
         var view=FlightView;
         float turn=Mathf.DeltaAngle(view.AsAngle,Heading);
         var center=DrawPos;
-        if(!IsDoor(slot))return OnMount(slot,station,(InstalledGun(slot)??station.fitted?.def)?.GetModExtension<AircraftWeapon>(),center,view,turn,true,release);
+        if(!IsDoor(slot))return OnMount(slot,station,(InstalledGun(slot)??station.fitted?.def)?.GetModExtension<AircraftWeapon>(),center,view,turn,true,release,planned);
         int seat=slot-MountCount;
         var outward=Quaternion.AngleAxis(Heading,Vector3.up)*Vector3.right*DoorSide(seat);
         var root=RiderAt(seat,center,view,Quaternion.AngleAxis(turn,Vector3.up),outward);
-        return AtDoor(seat,station,station.lastWeapon,root,outward,release);
+        return AtDoor(seat,station,station.lastWeapon,root,outward,release,planned);
     }
     private Vector3 LaunchPoint(GunPose pose)
     {

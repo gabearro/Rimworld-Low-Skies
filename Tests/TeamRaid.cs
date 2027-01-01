@@ -97,7 +97,7 @@ public sealed partial class Bench
                 return;
             }
             Check(h.CableBusy && h.SquadActive && h.SquadWaiting==2,"queue the entire team over the raid map");
-            Check(CargoButton(h,"Leave map","Depart").Disabled,"cannot depart while inserting troops");
+            Check(LaunchButton(h).Disabled,"cannot depart while inserting troops");
             phase=62;
         }
         if(phase==62 && RaidSave && h.SquadCompleted==1 && h.Progress>.4f){
@@ -108,7 +108,7 @@ public sealed partial class Bench
                 h.AllPawnsAboard.Count==3 && !raidTarget.ShouldRemoveMapNow(out _),"fully armed team on the ground, crew in a hover");
             Capture("inserted");
             Check(h.ExtractSquad(troops),"order tactical extraction");
-            Check(CargoButton(h,"Leave map","Depart").Disabled,"cannot depart during extraction");
+            Check(LaunchButton(h).Disabled,"cannot depart during extraction");
             phase=65;
         }
         if(phase==65 && RaidSave && h.SquadCompleted==1 && h.Progress>.61f){

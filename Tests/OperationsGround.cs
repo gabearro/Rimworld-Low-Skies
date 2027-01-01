@@ -20,6 +20,7 @@ public sealed partial class Bench
     Dialog_LoadTransporters dialog;
     Thing stock;
     bool sawFlight,jobSeen,repeated;
+    int podStockBefore,groundStockBefore,loadedBefore;
     IntVec3 FreightSite=>Relative(17,10);
     Rot4 FreightHeading=>run.Contains("cross")?Rot4.East:Rot4.North;
     Thing padItem;
@@ -103,7 +104,8 @@ public sealed partial class Bench
         Flat(origin,55,50);
         h=Make("Trestle",origin);
         haulerPilot=Crew(h,"pilot");haulerGunner=Crew(h,"gunner",true);
-        h.Fit(0,Add(h,ThingDef.Named("LS_Hammer")));
+        Check(h.Fit(0,Add(h,ThingDef.Named("LS_Hammer"))),"fit the carrier's heavy gun");
+        ZeroSupplyPolicy(h);
         box=(FreightPod)ThingMaker.MakeThing(ThingDef.Named("LS_TrestleContainer"));box.SetFactionDirect(Faction.OfPlayer);
         GenSpawn.Spawn(box,Relative(0,6),map,Rot4.North);
         worker=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
@@ -146,8 +148,16 @@ public sealed partial class Bench
                 armorer=worker;
                 armorer.drafter.Drafted=true;
                 firstType=Ballistics.Current.Choices(h.Context(0).Gun).First();
-                Check(h.ChooseAmmo(0,firstType),"Rasp accepts CE ammunition");
+                Check(h.ChooseAmmo(0,firstType),"Rasp accepts its ammunition");
+                var gun=Magazine(h,0);
+                loadedBefore=gun.Capacity;
+                Supply(h,0,loadedBefore);
+                Check(loadedBefore>0 && Ballistics.Current.Reload(h.Context(0),Magazine(h,0)) &&
+                    InMagazine(0,firstType)==loadedBefore && Loose(firstType)==0,
+                    "a loaded Rasp starts with no loose reserve");
+                podStockBefore=box.Hold.innerContainer.TotalStackCountOfDef(firstType);
                 PutRounds(firstType,80,-3);
+                groundStockBefore=InHangar(firstType);
                 map.areaManager.Home[origin]=true;
                 ApplyGoals(h,firstType,75);
             }
@@ -177,17 +187,32 @@ public sealed partial class Bench
         }
         if(phase==11){
             if(h.cargoToLoad.Count>0){AssignArmorer();ObserveHauls();return;}
-            Check(haulJobIDs.Count>0 && Loose(firstType)+InMagazine(0,firstType)==75 && InHangar(firstType)==5 &&
+            Check(haulJobIDs.Count>0 && Loose(firstType)==75 && InMagazine(0,firstType)==loadedBefore &&
+                InHangar(firstType)==groundStockBefore-75 && (!Ammo || InHangar(firstType)==5) &&
                 h.RequestAmmo()==0 && MassUtility.InventoryMass(h)<=h.GetStatValue(VehicleStatDefOf.CargoCapacity),
-                "hauler delivers 75 of 80 matching rounds to onboard storage only");
-            Check(box.Hold.innerContainer.TotalStackCountOfDef(firstType)==0 &&
+                "hauler delivers exactly 75 loose items without counting the heavy gun's magazine");
+            Check(box.Hold.innerContainer.TotalStackCountOfDef(firstType)==podStockBefore &&
                 h.Pod==box && box.Hold.MassUsage==2000 && h.SuspendedMass==2100 && h.Lift(),
                 "sealed pod remains full and the topped-up carrier can take off");
             phase=12;
         }
         if(phase==12 && h.HoverReady){
             Check(h.LastEmergency==FlightFault.None && h.Pod==box,"stable hover with ammunition and full pod");
-            End("COMPLETE");return;
+            if(!run.Contains("tabs")){End("COMPLETE");return;}
+            InspectAircrew(h);
+            frames=0;phase=13;return;
+        }
+        if(phase==13){
+            if(++frames==6)Capture("pawns");
+            if(frames==10)Check(InspectPaneUtility.OpenTab(typeof(ITab_Vehicle_Cargo)) is ITab_Vehicle_Cargo,
+                "VF Cargo opens in flight with a loaded pod");
+            if(frames==18)Capture("onboard-and-pod");
+            if(frames==24){
+                Check(h.Pod==box && box.Hold.MassUsage==2000 && Loose(firstType)==75 &&
+                    InMagazine(0,firstType)==loadedBefore,"opening the manifest keeps onboard and suspended stock separate");
+                End("COMPLETE");return;
+            }
+            return;
         }
         if(phase==7){
             if(!h.Spawned && h.CompVehicleLauncher.inFlight)sawFlight=true;

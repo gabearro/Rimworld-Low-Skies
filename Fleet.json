@@ -4,7 +4,7 @@
     "flavor":"A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.",
     "art":[3.6,6],"foot":[3,5],"visible":5.5,"rotor":5.06,"blades":4,
     "doors":1,"cabin":2,"litter":2,"mounts":1,"massLimit":8,"winch":6,"water":false,
-    "cargo":225,"mass":610,"speed":12.5,"tactical":7.6,"fuel":140,"burn":0.44,"cruise":26,"armor":[0.43,0.28,3.8,6],"health":185,"price":5100,
+    "cargo":225,"mass":610,"speed":12.5,"transit":22,"tactical":7.6,"fuel":140,"cruise":26,"armor":[0.43,0.28,3.8,6],"health":185,"price":5100,
     "project":"LS_RotaryFlight","construction":7,"cost":[550,18,2,20],"work":30000,
     "parts":{"EngineBlock":2,"CarAlternator":4,"CarExhaust":4,"CarSuspension":4,"CarBattery":2,"CarWiring":2}
   },
@@ -13,7 +13,7 @@
     "flavor":"When the only clear landing site is a river, the Gannet can set down on shallow water. Its 9-cell winch reaches across the bank. Choose Insert squad to lower troops onto dry ground. Leave a seat or a litter free for extraction. Use Hoist pawn for a single pickup.",
     "art":[5.1429,9],"foot":[3,7],"visible":8.69,"rotor":7.65,"blades":5,
     "doors":2,"cabin":5,"litter":1,"mounts":1,"massLimit":13,"winch":9,"water":true,
-    "cargo":600,"mass":1120,"speed":10.2,"tactical":6.1,"fuel":210,"burn":0.59,"cruise":31,"armor":[0.52,0.34,5.1,8],"health":238,"price":7800,
+    "cargo":600,"mass":1120,"speed":10.2,"transit":19.5,"tactical":6.1,"fuel":210,"cruise":31,"armor":[0.52,0.34,5.1,8],"health":238,"price":7800,
     "project":"LS_Amphibious","construction":8,"cost":[660,20,4,45],"work":35000,
     "parts":{"EngineBlock":4,"CarAlternator":6,"CarExhaust":6,"CarSuspension":6,"CarBattery":2,"CarFuelTank":2,"CarWiring":3}
   },
@@ -22,7 +22,7 @@
     "flavor":"Keep up to 150 kg of weapons, ammunition and supplies on board. Pack up to 2,000 kg of goods into a separate Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight.",
     "art":[6,12],"foot":[3,9],"visible":11.28,"rotor":9.75,"blades":6,
     "doors":1,"cabin":2,"litter":0,"mounts":1,"massLimit":13,"winch":0,"water":false,
-    "cargo":150,"mass":2200,"speed":8.4,"tactical":4.2,"fuel":300,"burn":0.93,"cruise":44,"armor":[0.56,0.38,5.7,9.5],"health":290,"price":11800,
+    "cargo":150,"mass":2200,"speed":8.4,"transit":18.5,"tactical":4.2,"fuel":300,"cruise":44,"armor":[0.56,0.38,5.7,9.5],"health":290,"price":11800,
     "project":"LS_Turboshaft","construction":9,"cost":[800,28,8,80],"work":48000,
     "parts":{"EngineBlock":6,"CarAlternator":8,"CarExhaust":8,"CarSuspension":8,"CarBattery":4,"CarFuelTank":2,"CarWiring":4}
   },
@@ -31,16 +31,16 @@
     "flavor":"From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.",
     "art":[6.4286,9],"foot":[3,7],"visible":8.65,"rotor":7.85,"blades":5,
     "doors":4,"cabin":3,"litter":0,"mounts":1,"massLimit":32,"winch":6,"water":false,
-    "cargo":450,"mass":1490,"speed":11.2,"tactical":6.4,"fuel":240,"burn":0.78,"cruise":38,"armor":[0.94,0.53,11,17],"health":360,"price":13000,
+    "cargo":450,"mass":1490,"speed":11.2,"transit":20.5,"tactical":6.4,"fuel":240,"cruise":38,"armor":[0.94,0.53,11,17],"health":360,"price":13000,
     "project":"LS_Assault","construction":10,"cost":[700,28,10,150],"work":47000,
     "parts":{"EngineBlock":4,"CarAlternator":6,"CarExhaust":6,"CarSuspension":8,"CarBattery":4,"CarFuelTank":2,"CarWiring":4}
   },
   {
     "name":"Kestrel","code":"K-22","role":"Attack helicopter","line":"One gunner can use both mounts. The twin rotors turn in opposite directions.",
-    "flavor":"A gunner in the nose operates both mounts. Use Customize to install a cannon on one side and a rocket pod on the other, or double up. Fire rocket launches one round from each ready pod as the pilot lines up the shot. Leave room for fuel and ammunition.",
+    "flavor":"A gunner in the nose operates both mounts. Use Customize to install a cannon on one side and a rocket pod on the other, or double up. Select a pod to aim it or use its reload menu to fire both. The pilot turns to line up the shot. Leave room for fuel and ammunition.",
     "art":[5.7143,8],"foot":[3,7],"visible":7.6,"rotor":6.73,"blades":3,
     "doors":1,"cabin":0,"litter":0,"mounts":2,"massLimit":32,"winch":0,"water":false,
-    "cargo":200,"mass":1240,"speed":14.1,"tactical":8.8,"fuel":200,"burn":0.81,"cruise":38,"armor":[0.81,0.48,9,14],"health":285,"price":14500,
+    "cargo":200,"mass":1240,"speed":14.1,"transit":23.5,"tactical":8.8,"fuel":200,"cruise":38,"armor":[0.81,0.48,9,14],"health":285,"price":14500,
     "project":"LS_Coaxial","construction":11,"cost":[600,22,14,160],"work":54000,
     "parts":{"EngineBlock":4,"CarAlternator":8,"CarExhaust":4,"CarSuspension":4,"CarBattery":4,"CarWiring":6,"CarTransmission":2}
   }

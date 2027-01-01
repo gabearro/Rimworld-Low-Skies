@@ -16,7 +16,6 @@ public enum FlightMode { Parked, Lifting, Hover, Transit, Orbit, Approach, Landi
 public sealed partial class Helicopter
 {
     private const int ClimbTicks=105, SettleTicks=90;
-    private const float Tau=2f*Mathf.PI;
     private FlightMode mode;
     private int stageTicks;
     private bool forced, lowFuelWarned, clockwise=true;
@@ -43,10 +42,14 @@ public sealed partial class Helicopter
     // Mouse selection and brackets must follow the raised hull. Vehicle
     // pathing, targeting distance, fuel and touchdown keep their ground cells.
     public override CellRect? CustomRectForSelector=>Airborne && Spawned?
-        GenAdj.OccupiedRect(DrawPos.ToIntVec3(),FlightView,def.size):base.CustomRectForSelector;
+        this.VehicleRect(DrawPos.ToIntVec3(),FlightView):base.CustomRectForSelector;
     public override int UpdateRateTicks => Airborne ? 1 : base.UpdateRateTicks;
     public override void ExposeData()
     {
+        // VF may have dropped a fitted gun since the last parked tick.
+        // Releasing its magazine must precede Pawn's inventory serialization.
+        if(Scribe.mode==LoadSaveMode.Saving && stations!=null && inventory!=null)
+            for(int i=0;i<MountCount;i++)Synchronize(i);
         base.ExposeData();
         Scribe_Values.Look(ref mode,"lsFlight",FlightMode.Parked);
         Scribe_Values.Look(ref stageTicks,"lsStage");
@@ -63,6 +66,7 @@ public sealed partial class Helicopter
         Scribe_Values.Look(ref padFacing,"lsPad",Rot4.North);
         Scribe_Values.Look(ref forced,"lsForced");
         Scribe_Values.Look(ref lowFuelWarned,"lsLowFuel");
+        SaveRoute();
         SaveFlightCheck();
         SaveDescent();
         SaveAmmoTargets();
@@ -74,9 +78,11 @@ public sealed partial class Helicopter
     public override void SpawnSetup(Map map,bool respawningAfterLoad)
     {
         base.SpawnSetup(map,respawningAfterLoad);
+        RegisterArmamentEvents();
         RefreshExposure();
         if(!Airborne){padFacing=Rotation;return;}
         if(respawningAfterLoad && !forced)dutyPilot=SeatedPilot(GetHandler("pilot"));
+        if(!respawningAfterLoad)RestoreIgnition();
         ReleaseGround();
         if(respawningAfterLoad){
             // Map.FinalizeLoading places pawns before buildings. An impassable
@@ -96,20 +102,20 @@ public sealed partial class Helicopter
             Map.thingGrid.Register(this);
         }
         if(!Airborne)base.PostMapInit();
-        else if(Spawned)StartRotors();
+        else if(Spawned){RestoreIgnition();StartRotors();}
     }
     private void ReleaseGround()
     {
         Map.GetDetachedMapComponent<VehiclePositionManager>().ReleaseClaimed(this);
-        Map.GetComponent<ListerVehiclesRepairable>()?.NotifyVehicleDespawned(this);
-        var reservations=Map.GetComponent<VehicleReservationManager>();
+        Map.GetCachedMapComponent<ListerVehiclesRepairable>()?.NotifyVehicleDespawned(this);
+        var reservations=Map.GetCachedMapComponent<VehicleReservationManager>();
         reservations?.ClearReservedFor(this);
         reservations?.RemoveAllListerFor(this);
     }
     public override void Notify_TookDamage()
     {
         base.Notify_TookDamage();
-        if (Airborne && Spawned) Map.GetComponent<ListerVehiclesRepairable>()?.NotifyVehicleDespawned(this);
+        if (Airborne && Spawned) Map.GetCachedMapComponent<ListerVehiclesRepairable>()?.NotifyVehicleDespawned(this);
     }
     public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
         => Airborne ? Enumerable.Empty<FloatMenuOption>() : base.GetFloatMenuOptions(selPawn);
@@ -123,12 +129,14 @@ public sealed partial class Helicopter
         if(GetHandler("pilot")?.RoleFulfilled!=true) return "Board a conscious pilot first.";
         if(!CompVehicleLauncher.CanLaunchWithCargoCapacity(out var reason)) return reason;
         if(GetStatValue(VehicleStatDefOf.FlightControl)<=0f) return "Repair the flight controls.";
-        if(CompFueledTravel.Fuel<Spec.fuelPerSecond*8f) return "Load enough chemfuel for takeoff and landing.";
+        var allowed=CanDraft();
+        if(!allowed.Accepted)return allowed.Reason??"The engine cannot start.";
+        if(CompFueledTravel.Fuel<Mathf.Max(1f,480f*CompFueledTravel.ConsumptionRatePerTickRaw)) return "Load enough chemfuel for takeoff and landing.";
         if(!cargoToLoad.NullOrEmpty())return "Finish or cancel cargo loading.";
         if(AirframeHazard() is {} hazard)return hazard;
         if(CanPaintNow) return "Finish or cancel painting first.";
         if(!Inside(Position))return "The airframe needs clearance from the map edge.";
-        foreach (var c in this.OccupiedRect())
+        foreach (var c in this.VehicleRect())
             if(c.Roofed(Map)) return "Clear the roof over the entire helicopter.";
         return null;
     }
@@ -136,6 +144,9 @@ public sealed partial class Helicopter
     {
         string why=LiftProblem();
         if(why!=null){Reject(why);return false;}
+        ignition.Drafted=true;
+        if(!Drafted)return false;
+        ClearRoute();
         home=destination=Position;
         east=Position.x+.5f; north=Position.z+.5f; yaw=Rotation.AsAngle; padFacing=Rotation;
         vx=vz=0; stageTicks=0; lowFuelWarned=forced=false;
@@ -144,6 +155,15 @@ public sealed partial class Helicopter
         StartRotors();
         ResetIdleTicks();
         ReleaseGround();
+        // VF's fuel jobs reserve through Verse. Their normal movement check
+        // only sees ground paths. End just these jobs before workers follow
+        // us into the air. Ending a job changes the reservation list.
+        var fuelJobs=Map.reservationManager.ReservationsReadOnly.Where(r=>
+            r.Target.Thing==this && r.Job?.def is {} job &&
+            (job==JobDefOf_Vehicles.RefuelVehicle || job==JobDefOf_Vehicles.RefuelVehicleAtomic ||
+             job==JobDefOf_Vehicles.RemoveFuelFromVehicle)).ToArray();
+        foreach(var work in fuelJobs)
+            work.Claimant.jobs.EndCurrentOrQueuedJob(work.Job,Verse.AI.JobCondition.InterruptForced);
         return true;
     }
     private void StartRotors()
@@ -183,7 +203,9 @@ public sealed partial class Helicopter
     {
         if(!where.InBounds(map) || where.DistanceToEdge(map)<Border)return false;
         VehiclePositionManager claims=map.GetDetachedMapComponent<VehiclePositionManager>();
-        foreach(var c in GenAdj.OccupiedRect(where,facing,def.size))
+        // Use VF's actual hull and solid obstacles. A stationary airframe
+        // does not need a drivable path, especially on the Gannet's floats.
+        foreach(var c in this.VehicleRect(where,facing))
         {
             if(c.Fogged(map)||c.Roofed(map))return false;
             var terrain=c.GetTerrain(map);
@@ -195,24 +217,19 @@ public sealed partial class Helicopter
             {
                 var t=list[i];if (t==this)continue;
                 if(t is Pawn || t is Blueprint || t is Frame || (avoidFire && SurfaceFire.OnPad(t,this)) ||
-                   t.def.passability==Traversability.Impassable ||
+                   t.def.ImpassableForVehicles() ||
                    (t is Building && t.def.fillPercent>.15f) || (t is Plant plant && plant.def.plant.IsTree))return false;
             }
         }
         return true;
     }
-    public bool FlyTo(IntVec3 target)
-    {
-        if(!CanSteer || !Inside(target))return false;
-        if(CableBusy)return SteerWithLoad(FlightMode.Transit,target);
-        destination=target;mode=FlightMode.Transit;return true;
-    }
+    public bool FlyTo(IntVec3 target)=>FlyOrder(target,-1,false);
     public bool Orbit(IntVec3 center,float distance=14,bool turnRight=true)
     {
-        if(!CanSteer||!Inside(center))return false;
-        int available=Math.Min(Math.Min(center.x,Map.Size.x-1-center.x),Math.Min(center.z,Map.Size.z-1-center.z))-Border;
-        if(available<6)return false;
-        float desired=Mathf.Clamp(distance,6,Mathf.Min(25,available));
+        int available=OrbitLimit(center);
+        if(!CanSteer || available<MinCircle)return false;
+        float desired=Mathf.Clamp(distance,MinCircle,available);
+        ClearRoute();
         if(CableBusy)return SteerWithLoad(FlightMode.Orbit,center,desired,turnRight);
         return SetOrbit(center,desired,turnRight);
     }
@@ -226,16 +243,18 @@ public sealed partial class Helicopter
     public bool Hold()
     {
         if(!CanSteer)return false;
+        ClearRoute();
         if(CableBusy){
             trip.order=FlightMode.Hover;
             if(trip.free){mode=FlightMode.Hover;destination=Position;}
             return true;
         }
-        destination=Position;mode=FlightMode.Hover;vx=vz=0;return true;
+        destination=Position;mode=FlightMode.Hover;return true;
     }
     public bool LandAt(IntVec3 target,Rot4 facing)
     {
         if(CableBusy || !CanSteer || !CanSetDown(target,facing))return false;
+        ClearRoute();
         padFacing=facing;destination=target;mode=FlightMode.Approach;return true;
     }
 
@@ -270,6 +289,7 @@ public sealed partial class Helicopter
     }
     private void Autorotate()
     {
+        ClearRoute();
         forced=true;CancelCable();CeaseFire();
         if(FindClearPad()) mode=FlightMode.Approach;
         else {mode=FlightMode.Hover;vx=vz=0;destination=IntVec3.Invalid;}
@@ -287,37 +307,55 @@ public sealed partial class Helicopter
     // resolved contact and cannot circle back for another approach.
     private void ParkAtDestination()
     {
+        ClearRoute();
         bool normalTouchdown=!forced && emergency==FlightFault.None;
         Rotation=padFacing;mode=FlightMode.Parked;stageTicks=0;forced=false;vx=vz=0f;
+        ignition.Drafted=false;
         dutyPilot=null;
         ShutCabin();
         if(Spec.rotorSound!=null)sustainers.EndAll(Spec.rotorSound);
         DrawTracker.overlayRenderer.SetAcceleration(0f);
-        DrawTracker.tweener.ResetTweenedPosToRoot();
-        vehiclePather.ResetToCurrentPosition();
+        Notify_Teleported(endCurrentJob:false);
         ReclaimPosition();
         ResetIdleTicks();
-        Map.GetComponent<ListerVehiclesRepairable>()?.NotifyVehicleSpawned(this);
+        Map.GetCachedMapComponent<ListerVehiclesRepairable>()?.NotifyVehicleSpawned(this);
         CeaseFire();
         if(normalTouchdown)SupplyOnLanding();
     }
+    // Stop from full speed in 18 ticks. Even the upgraded Kestrel
+    // travels less than four cells after the pilot presses Stop.
+    private float BrakeStep=>Mathf.Max(.001f,LocalSpeed/(60f*18f)+.000001f);
     private void MoveFlight()
     {
-        if(!Inside(destination)){mode=FlightMode.Hover;vx=vz=0;return;}
-        float step=(forced?Spec.mapSpeed:LocalSpeed)/60f;
+        if(!Inside(destination)){ClearRoute();mode=FlightMode.Hover;vx=vz=0;return;}
+        // Only direct travel can reach cruise. Keep the original close
+        // control for a door gunner's orbit, a final approach and a winch.
         bool slung=trip is {free:true};
+        bool cruise=mode==FlightMode.Transit && !forced && !CableBusy;
+        float step=(forced?Spec.maneuverSpeed:cruise?LocalSpeed:ManeuverSpeed)/60f;
         if(slung)step*=trip.pod?.41f:.45f;
         float acceleration=slung?LoadAcceleration:step/22f;
+        // A pilot may enter an orbit or redirect a fast aircraft. Shed
+        // excess airspeed before using the gentler orbit acceleration.
+        if(!slung && !cruise && vx*vx+vz*vz>step*step*1.01f)
+            acceleration=Mathf.Max(acceleration,BrakeStep);
         float tx=destination.x+.5f,tz=destination.z+.5f;
         if(mode==FlightMode.Orbit)
         {
+            // Steer from the helicopter's actual bearing, so braking into
+            // an orbit cannot leave the pilot chasing a point that has
+            // already moved around the circle. Outside the capture band
+            // take the shortest path to the rim. Blend into the tangent.
             float dx=east-tx,dz=north-tz;
-            if(Mathf.Abs(Mathf.Sqrt(dx*dx+dz*dz)-radius)<2.1f){
-                orbitPhase+=step/radius*(clockwise?-1:1);
-                if(orbitPhase>Tau)orbitPhase-=Tau;if(orbitPhase< -Tau)orbitPhase+=Tau;
-            }
-            float ahead=orbitPhase+(clockwise?-1f:1f)*.10f;
-            tx+=Mathf.Cos(ahead)*radius;tz+=Mathf.Sin(ahead)*radius;
+            float distance=Mathf.Sqrt(dx*dx+dz*dz);
+            if(distance>.001f)orbitPhase=Mathf.Atan2(dz,dx);
+            float nx=Mathf.Cos(orbitPhase),nz=Mathf.Sin(orbitPhase);
+            // The chord for one tick aims slightly inside the tangent.
+            float radial=Mathf.Clamp((radius-distance)/Mathf.Max(1f,step*24f)
+                -step/(2f*Mathf.Max(radius,1f)),-1f,1f);
+            float along=Mathf.Sqrt(1f-radial*radial)*(clockwise?-1f:1f);
+            tx=east+nx*radial-nz*along;
+            tz=north+nz*radial+nx*along;
         }
         float x=tx-east,z=tz-north;
         float range=Mathf.Sqrt(x*x+z*z);
@@ -334,7 +372,7 @@ public sealed partial class Helicopter
                 }
                 mode=FlightMode.Landing;stageTicks=0;CeaseFire();
             }
-            else mode=FlightMode.Hover;
+            else NextWaypoint();
             return;
         }
         var dir=new Vector2(x,z).normalized;
@@ -357,8 +395,15 @@ public sealed partial class Helicopter
         // Yaw is independent of the velocity vector. A pilot can point a
         // fixed rocket rail at the target without breaking a circle or
         // replacing the player's fly-to order.
-        if(!PointRocketRail() && InMotion)
-            yaw=Mathf.MoveTowardsAngle(yaw,Mathf.Atan2(vx,vz)*Mathf.Rad2Deg,3.8f);
+        if(!PointRocketRail()){
+            if(mode==FlightMode.Approach && Position==destination)
+                yaw=Mathf.MoveTowardsAngle(yaw,padFacing.AsAngle,4.2f);
+            else if(arrivalHeading>=0 && (mode==FlightMode.Hover ||
+               mode==FlightMode.Transit && Position.DistanceToSquared(destination)<=16))
+                yaw=Mathf.MoveTowardsAngle(yaw,arrivalHeading,3.8f);
+            else if(InMotion)
+                yaw=Mathf.MoveTowardsAngle(yaw,Mathf.Atan2(vx,vz)*Mathf.Rad2Deg,3.8f);
+        }
         var facing=Rot4.FromAngleFlat(yaw);
         if(facing!=Rotation && Mathf.Abs(Mathf.DeltaAngle(Rotation.AsAngle,yaw))>51f)Rotation=facing;
     }
@@ -372,9 +417,13 @@ public sealed partial class Helicopter
         ResetIdleTicks();
         if(!forced)
         {
-            CompFueledTravel.ConsumeFuel(Spec.fuelPerSecond/60f);
+            // VF's CompFueledTravel ticks with the engine and applies leaks,
+            // upgrades and the player's consumption setting exactly once.
             CheckFlight();
-            if(!forced && !lowFuelWarned && CompFueledTravel.Fuel<Spec.fuelPerSecond*22f)
+            // An older save can load without ignition during a pilot swap.
+            // Retry through VF once the pilot is back at the controls.
+            if(!Drafted && !CheckingFlight)RestoreIgnition();
+            if(!forced && !lowFuelWarned && CompFueledTravel.Fuel<CompFueledTravel.FuelCapacity*.1f)
             {lowFuelWarned=true;Warn("Low fuel. Land soon.");}
         }
         // A second hit can turn even an orderly forced approach into a crash.
@@ -387,9 +436,17 @@ public sealed partial class Helicopter
         float spin=17f;
         if(!CheckingFlight)switch(mode)
         {
+            case FlightMode.Hover:
+                // Preserve momentum across a Stop order and save/load. Winches
+                // have their own slower braking and pendulum integration.
+                if(!CableBusy && Braking){
+                    Translate(Vector2.MoveTowards(new Vector2(vx,vz),Vector2.zero,BrakeStep));
+                    destination=Position;
+                }
+                break;
             case FlightMode.Lifting:
                 spin*=Mathf.Clamp01(++stageTicks/65f);
-                if(stageTicks>=ClimbTicks){mode=FlightMode.Hover;stageTicks=0;}
+                if(stageTicks>=ClimbTicks){stageTicks=0;ResumeAfterClimb();}
                 break;
             case FlightMode.Landing:
                 spin*=Mathf.Clamp01((SettleTicks-++stageTicks)/42f);

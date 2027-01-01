@@ -19,6 +19,9 @@ for(const f of fleet){
 for(const dir of ['UI','Icons','Refits'])for(const file of fs.readdirSync(path.join(mod,'Textures/LowSkies',dir))){
  if(file.endsWith('.png'))icons[file.slice(0,-4)]=image('Textures/LowSkies/'+dir+'/'+file.slice(0,-4));
 }
+for(const id of ['Takeoff','Move','Hover','Land','Depart']){
+  icons[id]=png(new Resvg(read('Vectors/UI/'+id+'.svg'),{font:{loadSystemFonts:false}}).render().asPng());
+}
 let bundle='const models=(()=>{const parts={};const require=name=>parts[name];';
 for(const id of ['geometry','aircraft','project','preview']){
   bundle+='\n{const module={exports:{}};\n'+read('Model/'+id+'.cjs')+'\nparts["./'+id+'.cjs"]=module.exports;}\n';

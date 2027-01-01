@@ -38,6 +38,10 @@ public sealed partial class Bench
             float kit=nodes?.SelectMany(n=>n.upgrades).OfType<StatUpgrade>()
                 .Where(x=>x.vehicleStats!=null).SelectMany(x=>x.vehicleStats)
                 .Where(x=>x.def==stat && x.value>0).Sum(x=>x.value)??0f;
+            var engine=craft.CompVehicleLauncher;
+            float cost=engine.FuelNeededToLaunchAtDist(100f);
+            Write($"FUEL  {model} | {fuel:0.#} | {engine.FlightSpeed:0.##} | {craft.CompFueledTravel.FuelEfficiency:0.##} | {engine.FuelConsumptionWorldMultiplier:0.###} | {cost:0.###} | {100f*fuel/cost:0.##}");
+            Check(cost>0 && Math.Abs(engine.FuelNeededToLaunchAtDist(50f)*2f-cost)<.001f,"VF launch estimate for "+model);
             Write($"PAYLOAD  {model} | {d.size} | {craft.GetStatValue(VehicleStatDefOf.Mass)} | {cap} | {kit} | {roles} | {craft.CompVehicleLauncher.FlightSpeed} | {fuel} | {empty} | {weight}");
             Check(Math.Abs(cap-d.GetStatValueAbstract(stat))<.01f && cap>0,"spawned cargo limit agrees with VF "+model);
             int index=Array.IndexOf(models,model);

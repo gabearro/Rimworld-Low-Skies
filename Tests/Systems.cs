@@ -5,6 +5,7 @@ using LowSkies;
 using RimWorld;
 using Verse;
 using Vehicles;
+using Vehicles.Rendering;
 using UnityEngine;
 namespace SkyTest;
 
@@ -14,6 +15,32 @@ public sealed partial class Bench
     IntVec3 Deep=>Relative(16,-11);
     IntVec3 Relay=>Relative(-10,6);
     IntVec3 Shelter=>Relative(-3,-8);
+    void InspectAircrew(Helicopter craft)
+    {
+        Find.ScreenshotModeHandler.Active=false;
+        Find.Selector.ClearSelection();Find.Selector.Select(craft,false,false);
+        Check(craft.Airborne && !craft.GetGizmos().OfType<Command>().Any(c=>c.defaultLabel=="Crew panel") &&
+            craft.GetInspectTabs().Any(t=>t is ITab_Vehicle_Cargo && t.IsVisible) &&
+            InspectPaneUtility.OpenTab(typeof(ITab_Vehicle_Passengers)) is ITab_Vehicle_Passengers,
+            "airborne crew uses the VF Pawns tab, with Cargo available");
+        string status=craft.GetInspectString();
+        Check(status.Length>0 && !status.Contains("chemfuel") && !status.Contains("aboard") &&
+            !status.Contains("Doors ") && !status.Contains("Holding fire") && !status.Contains("automatic") &&
+            !status.Contains("Engaging designated target") && !status.Contains('\n'),
+            "compact flight status without duplicate fuel, crew, door or firing details: "+status);
+    }
+    void GunMenu(Helicopter craft,int slot,string choice)
+    {
+        var weapon=craft.GetGizmos().OfType<Command_TargeterCooldownAction>()
+            .Single(c=>Traverse.Create(c.turret).Field("Slot").GetValue<int>()==slot);
+        weapon.turret.SubGizmos.Skip(1).First().onClick();
+        var menu=Find.WindowStack.FloatMenu;
+        var entry=Traverse.Create(menu).Field("options").GetValue<System.Collections.Generic.List<FloatMenuOption>>()
+            .Single(o=>o.Label.StartsWith(choice,StringComparison.Ordinal));
+        Check(!entry.Disabled,"VF reload menu offers "+choice);
+        menu.Close(false);
+        entry.action();
+    }
     void Button(Helicopter craft,string name)
     {
         Find.Selector.ClearSelection();
@@ -24,7 +51,24 @@ public sealed partial class Bench
     }
     void GizmoTarget(Helicopter craft,string name,LocalTargetInfo target)
     {
-        Button(craft,name);
+        if(name is "Mount fire" or "Fire rocket"){
+            Find.Selector.ClearSelection();Find.Selector.Select(craft,false,false);
+            var guns=craft.GetGizmos().OfType<Command_TargeterCooldownAction>()
+                .Where(c=>craft.GroupAt(Traverse.Create(c.turret).Field("Slot").GetValue<int>())==
+                    (name=="Mount fire"?FireGroup.Mounts:FireGroup.Rockets)).ToArray();
+            Check(guns.Length>0 && guns.All(c=>!c.Disabled),"VF commands ready for "+name);
+            if(guns.Length==1)guns[0].FireTurrets();
+            else{
+                guns[0].turret.Reload();
+                var menu=Find.WindowStack.FloatMenu;
+                var entry=Traverse.Create(menu).Field("options").GetValue<System.Collections.Generic.List<FloatMenuOption>>()
+                    .Single(m=>m.Label.Contains("both"));
+                menu.Close(false);
+                entry.action();
+                Check(Find.Targeter.IsTargeting,"targeting both from the shared reload menu");
+            }
+        }
+        else Button(craft,name);
         var tr=Traverse.Create(Find.Targeter);
         var parameters=tr.Field("targetParams").GetValue<TargetingParameters>();
         TargetInfo info=target.HasThing?new TargetInfo(target.Thing):new TargetInfo(target.Cell,map);
@@ -88,7 +132,7 @@ public sealed partial class Bench
         swimmer.DeSpawn();swimmer.Destroy();
         Check(h.CanSetDown(Lake,Rot4.East),"water landing available after pawn leaves");
         Check(!h.CanSetDown(Deep,Rot4.North),"deep water not a landing site");
-        Button(h,"Lift off");Check(h.Airborne,"takeoff gizmo");
+        SwitchEngine(h);Check(h.Airborne,"takeoff gizmo");
         phase=1;
     }
     partial void RunCases(int elapsed,ref bool handled)
@@ -107,13 +151,13 @@ public sealed partial class Bench
         }
         if(phase==3 && h.HoverReady){
             Check(!h.Orbit(new IntVec3(1,0,1),20) && !h.FlyTo(new IntVec3(1,0,1)),"deny edge clipping");
-            GizmoTarget(h,"Fly to",Shelter);
+            Check(h.FlyTo(Shelter),"fly toward shelter");
             phase=4;
         }
         if(phase==4 && h.HoverReady){
             Write($"SHELTER wall={Shelter.GetEdifice(map)} roof={Shelter.GetRoof(map)} occupied={string.Join(",",Shelter.GetThingList(map))} pos={h.Position}");
             Check(h.Position==Shelter && dummy.Spawned && !dummy.Destroyed,"fly over a roofed wall");
-            Check(!CargoButton(h,"Leave map","Depart").Disabled,"can depart from the air above a roof");
+            Check(!LaunchButton(h).Disabled,"can depart from the air above a roof");
             Reload();return;
         }
         if(phase==7 && !h.Airborne){

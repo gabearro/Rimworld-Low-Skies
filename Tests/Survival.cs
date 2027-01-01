@@ -303,7 +303,7 @@ public sealed partial class Bench
                 phase=4;return;
             }else if(phase==5 && !h.statHandler.NeedsRepairs && !h.IsBurning()){
                 Check(h.GetStatValue(VehicleStatDefOf.BodyIntegrity)>.985f,"mechanic repaired original vehicle in "+repairs+" ordered jobs");
-                if(h.CompFueledTravel.Fuel<h.Spec.fuelPerSecond*8f)h.CompFueledTravel.Refuel(40f);
+                if(h.CompFueledTravel.Fuel<1f)h.CompFueledTravel.Refuel(40f);
                 Crew(h,"pilot");
                 Write($"LAUNCH CHECK  fuel={h.CompFueledTravel.Fuel} fire={h.IsBurning()} attached={h.HasAttachment(ThingDefOf.Fire)} control={h.GetStatValue(VehicleStatDefOf.FlightControl)} issue={h.LiftProblem()}");
                 Check(h.Lift(),"repaired vehicle can lift off again");

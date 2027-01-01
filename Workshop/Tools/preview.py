@@ -102,7 +102,7 @@ def article_text(raw):
     lead, deck, compat = parts[0].strip().split('\n\n')
     article = []
     sections = list(zip(parts[1::2],parts[2::2]))
-    topics = [[8,16],[9],[3,4,13,12,14],[15],[2,10,11,17],[18],[]]
+    topics = [[8,16],[9],[3,4,13,12,14],[15],[10,11,17],[18,19],[]]
     assert len(sections)==len(topics)
     for (heading,body),tracks in zip(sections,topics):
         article.append('<section><h2>'+display(heading)+'</h2>')

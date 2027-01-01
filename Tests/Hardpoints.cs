@@ -28,9 +28,95 @@ public sealed partial class Bench
         Check(Magazine(craft,slot).Projectile!=null,"combat backend recognized "+name);
     }
 
+    // The test runner steps one real game tick at a time. Cargo may transfer
+    // only on the completion tick, including after a halfway save/load.
+    Action watchAircraftLoads;
+    void WatchAircraftLoad(Helicopter craft,int slot,int rounds,int resumeDue=-1)
+    {
+        var gun=craft.Context(slot).Gun;
+        var station=craft.GunAt(slot);
+        var feed=Magazine(craft,slot);
+        var name=gun.WeaponDef.defName;
+        // Supply already checks the capacity, time, type and conversion
+        // against the four profiles. Here we verify the transfer in game.
+        bool physical=!CE || Ammo;
+        var type=feed.Cartridge;
+        int items=(rounds+feed.UnitsPerItem-1)/feed.UnitsPerItem*feed.ItemsPerShot;
+        int LooseItems()=>craft.inventory.innerContainer.TotalStackCountOfDef(type);
+        Check(feed.Capacity>=rounds && feed.ReloadTicks>0 && feed.Left==0 && feed.CanLoad && !feed.CanFire &&
+            (physical?type!=null && LooseItems()==items:type==null && feed.Reserve<0),
+            name+" starts empty with the correct cargo, capacity and reload time");
+        float kg=MassUtility.InventoryMass(craft);
+        int due=resumeDue>=0?resumeDue:Find.TickManager.TicksGame+1+feed.ReloadTicks;
+        bool done=false;
+        watchAircraftLoads+=()=>{
+            if(done)return;
+            int now=Find.TickManager.TicksGame;
+            var live=Magazine(craft,slot);
+            if(now<due){
+                if(!station.Reloading || station.Remaining!=due-now || live.Left!=0 || station.Shots!=0 ||
+                   physical && LooseItems()!=items)
+                    throw new InvalidOperationException($"{name} changed during reload at {now}, due {due}, {live.Summary}");
+                return;
+            }
+            Check(now==due && !station.Reloading && station.Shots==0 && live.CanFire && live.Left==(physical?rounds:feed.Capacity) &&
+                (!physical || live.Loaded==type && LooseItems()==0 && live.Reserve==0),
+                name+" transfers rounds once at the end of the full reload");
+            Check(Math.Abs(MassUtility.InventoryMass(craft)-kg)<.001f,name+" keeps loaded ammunition in aircraft mass");
+            done=true;
+        };
+    }
+
+    // One airframe per weapon keeps all four reserves independent. Two
+    // bursts give exact whole-item batches even for the light belt gun.
+    readonly Helicopter[] magazineShips=new Helicopter[4];
+    void SetupMagazineFlight()
+    {
+        FinishTech("Coaxial");FinishTech("Ordnance");FinishTech("Amphibious");
+        string[] weapons={"Belt","Hammer","Lance","Salvo"};
+        for(int i=0;i<weapons.Length;i++){
+            var craft=magazineShips[i]=Make("Kestrel",Relative(i*16-24,-10),Rot4.West);
+            InstallGun(craft,0,weapons[i]);
+            Crew(craft,"pilot");Crew(craft,"gunner",true);
+            Check(craft.Lift(),"armed liftoff "+weapons[i]);
+        }
+        h=magazineShips[0];phase=1;
+    }
+    void RunMagazineFlight()
+    {
+        var clock=Find.TickManager;
+        for(int i=0;i<12;i++){
+            clock.DoSingleTick();
+            watchAircraftLoads?.Invoke();
+            if(phase==1 && magazineShips.All(c=>c.HoverReady)){
+                foreach(var craft in magazineShips){
+                    // Wait for hover to isolate the ordered reload from VF's
+                    // parked CargoAdded and PawnEntered events.
+                    var gun=craft.Context(0).Gun;
+                    if(!CE && gun.Rocket && run.Contains("legacy"))
+                        Check(craft.ChooseAmmo(0,ThingDef.Named("Shell_HighExplosive")),"select legacy rocket shells");
+                    Supply(craft,0,2*gun.Burst);
+                    Aim(craft,craft.GroupAt(0),craft.Position+IntVec3.North*20);
+                    WatchAircraftLoad(craft,0,2*gun.Burst);
+                }
+                phase=2;
+            }
+            if(phase==2 && magazineShips.All(c=>c.GunAt(0).Shots>0 && !c.GunAt(0).Target.IsValid)){
+                foreach(var craft in magazineShips){
+                    var gun=craft.Context(0).Gun;
+                    Check(craft.GunAt(0).Shots==gun.Burst,gun.WeaponDef.defName+" spends exactly one burst");
+                    CheckAircraftRounds(craft,0,2*gun.Burst);
+                }
+                End("COMPLETE");return;
+            }
+            if(clock.TicksGame-start>1400)throw new InvalidOperationException("aircraft magazine test stalled");
+        }
+    }
+
     void SetupHardware()
     {
         Flat(origin,65,56);
+        if(run.StartsWith("hardwaremag")){SetupMagazineFlight();return;}
         if(run.Contains("view")){
             DaylightTeam();
             FinishTech("Coaxial");FinishTech("Ordnance");FinishTech("Amphibious");FinishTech("FieldRefits");
@@ -116,6 +202,18 @@ public sealed partial class Bench
         InstallGun(h,0,"Lance");
         Check(h.InstalledGun(1)==ThingDef.Named("LS_Salvo") && !h.Context(0).Gun.Rocket && h.Context(1).Gun.Rocket,"cannon and pod pair");
         Supply(h,0,12);Supply(h,1,1);
+        float kg=MassUtility.InventoryMass(h);
+        var cannon=Magazine(h,0);
+        Check(Ballistics.Current.Reload(h.Context(0),cannon) &&
+            Ballistics.Current.Reload(h.Context(1),Magazine(h,1)),"stage both magazines before refitting");
+        var pod=Magazine(h,1);
+        Check(Magazine(h,0).Left==(!CE || Ammo?12:cannon.Capacity) && pod.Left==(!CE || Ammo?1:pod.Capacity) &&
+            Math.Abs(MassUtility.InventoryMass(h)-kg)<.001f,"both magazines count toward aircraft payload");
+        InstallGun(h,0,"Belt");
+        Check(Magazine(h,0).Left==0 && Magazine(h,1).Left==pod.Left && Magazine(h,1).Loaded==pod.Loaded &&
+            (cannon.Cartridge==null || h.inventory.innerContainer.TotalStackCountOfDef(cannon.Cartridge)==12) &&
+            Math.Abs(MassUtility.InventoryMass(h)-kg)<.001f,"replacing the cannon returns its rounds once and leaves the right pod loaded");
+        InstallGun(h,0,"Lance");
         CameraAt(origin+IntVec3.West*6,10.5f);
         ShowActions(h);
         phase=1;
@@ -123,6 +221,7 @@ public sealed partial class Bench
     void RunHardware()
     {
         Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
+        if(run.StartsWith("hardwaremag")){RunMagazineFlight();return;}
         frames++;
         if(frames==5)InspectPaneUtility.OpenTab(typeof(ITab_Vehicle_Upgrades));
         if(frames==15)Capture("weapons");

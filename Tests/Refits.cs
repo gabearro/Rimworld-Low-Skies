@@ -27,7 +27,7 @@ public sealed partial class Bench
         Check(tree.PrerequisitesMet(node) && !tree.NodeUnlocked(node),"eligible "+node.key);
         tree.StartUnlock(node);
         Check(craft.Refitting && tree.NodeUnlocking==node && tree.upgrade.WorkLeft==node.work &&
-            !tree.StoredCostSatisfied && (run.StartsWith("catalog") || !craft.Lift()) && craft.LiftProblem().Contains("upgrade") &&
+            !tree.StoredCostSatisfied && (run.StartsWith("catalog") || run.StartsWith("mountguide") || !craft.Lift()) && craft.LiftProblem().Contains("upgrade") &&
             !craft.CompVehicleLauncher.CanLaunchWithCargoCapacity(out var reason) && reason.Contains("upgrade"),"locked on pad "+node.key);
         foreach(var cost in node.ingredients){
             Check(!tree.StoredCostSatisfied,"still needs "+cost.thingDef+" for "+node.key);

@@ -60,6 +60,9 @@ function rotor(f){
 }
 function writeSVG(dir,key,svg){
  save(path.join(out,'Vectors',dir,key+'.svg'),svg);
+ // The Hangar and posters illustrate these actions. In game they use the
+ // mouse or Vehicle Framework's own controls and need no extra textures.
+ if(dir==='UI' && ['Takeoff','Move','Hover','Land','Depart','Panel','AutoMount'].includes(key))return;
  const raster=new Resvg(svg,{font:{loadSystemFonts:false}}).render();
  save(path.join(mod,'Textures','LowSkies',dir,key+'.png'),raster.asPng());
  return raster;

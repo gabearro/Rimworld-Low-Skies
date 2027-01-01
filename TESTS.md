@@ -1,6 +1,19 @@
-# Low Skies 1.8.2 game checks
+# Low Skies 1.9.0 game checks
 
 The game tests used a disposable RimWorld 1.7.5041 rev1065 installation and separate save data on macOS. Harmony 3.0.5.0 and Vehicle Framework 1.7.2537 rev31438 were present throughout. The test driver was a separate mod. The gameplay ZIP contains no driver, test profile, game binaries or Workshop dependencies.
+
+## Local flight and combat
+
+The control cases drive RimWorld’s selector and the VF targeter on a disposable map. They use the actual ignition command and tank gizmo. The test mod supplies synthetic input only inside its private quicktest instance.
+
+* `controlsmatch` sends the same input to a VVE Mule and a Lantern. Compare quick clicks, long presses, eight drag directions, the pressed cell, cancellation and the final west-facing stop. A mixed selection leaves the ground order with the truck.
+* `controlssave` covers startup orders, right-click, right-drag, a queued turn, resume after a save, shutdown, a blocked roof and fuel controls. Start with a worker removing fuel. Confirm that liftoff frees the worker and leaves the tank untouched. Change Shift during the drag and verify that the key state on release decides whether to queue.
+* `controlsbrake` and `controlsbrakesave` check the VF Stop command, steady deceleration, mid-brake reload, orbit cancellation and a second press to land. `controlssave` also compares Launch on the pad and above a roof.
+* `controlsfleet` flies all five together, checks 45° rotation, spacing and grouped landings, and tries to land across another aircraft. `controlsorbitpreview` tests the interactive ring, direction keys, map bounds, cancellation and landing after a redirect.
+* `controlspace` times all five helicopters over a straight 100-cell course at 60 ticks per second. It samples actual positions, compares the average against the installed Mule, Roadrunner and Lightning ratings, then checks braking distance, a direct transition into orbit and a one-cell correction. The reference vehicles are optional.
+* `controlsfuel` compares actual tank changes in four states with each aircraft’s VF consumption setting. `payloadcompare` reports VF route estimates for eight aircraft. The raid test compares fuel spent with the estimate for each leg.
+* `reach` tests pursuit, reach and target selection before and after liftoff. `aircover` checks a low building, walls, overhead mountain, a roof added during aim, and damage from mounted and personal weapons beyond the building. In vanilla, advance a missed round across a roof and a second wall in one tick. Only the shot with the roof removed may damage the wall.
+* `guardlinesavepreview` also tries to turn the engine off while a patient hangs on the cable. Replay checks use copies of older test saves. `guardsavechecklegacy` restores a pilot partway through a winch operation in a save with ignition off. Fuel use must resume without ending the lift.
 
 ## Coverage
 
@@ -28,7 +41,14 @@ The scenarios below use a fresh colony or an explicit reload of that scenario’
 | `mountstockshift` | Repeat `mountstock` with an undrafted colonist assigned to hauling. Let the normal work scanner find each job. Check that the saved request and the post-flight refill both use an unforced `PackVehicle` job. |
 | `mountstockshiftkeepselection` | Leave the parked aircraft selected during reload. Verify that controls disappear when RimWorld releases the old map, reappear on the new map and keep the original loading order. |
 | `raidmenusaveworldstorespinnedtopuprefillsavekeepselection` | Save on takeoff, during world travel, in orbit and immediately after returning home with an ammunition order. Check fuel, magazines, the crew, the selected aircraft and one pending order through the fourth reload and disembarkation. Use `raidmenusaveworldstorespinnedseparatetopupdirectrefillsavekeepselection` for CE and a direct return. Track the original crew and weapons in their seats or on the pad if Vehicle Framework has already deployed them. |
-| `mountstockrocket` | Equip a Thistle under CE, start with one rocket, load to three and explicitly launch one. Confirm a single replacement is requested and delivered after the next home landing. Repeat without CE to check high-explosive shells. |
+| `mountstockrocket` | Give a Thistle one loaded rocket and order three spares. Fire twice, including a full reload. Two rockets should remain in the pod. Only loose stock counts toward the next home delivery. Repeat with vanilla high-explosive shells. |
+| `mountpair` | Fit two ordinary vanilla rifles, use the paired order in flight, then land, dismount one and verify the old command is inert. Check width before and after flight. |
+| `mountguidestrict` | Compare the Tango and Kestrel controls in Vanilla Vehicles Expanded. Check the actual VF command type, icon, width, magazine, reload control and automatic fire across parked, loaded and active states. |
+| `mountreserveshiftkeepselection` | With both mounts loaded, save during a manual reload. Verify individual aim, independent automatic fire, the reserve slider, the compact flight readout and the Pawns and Cargo tabs. |
+| `mountstockmixedshift` | Merge a manual VF steel delivery into a two-type ammo request. Lower one target, save, reload, clear the target and forbid the other type. Confirm the original steel arrives through a normal hauling job. |
+| `haulrestocktabs` | Fill the Trestle pod and load the Rasp. Deliver 75 spare items into onboard cargo. Open Pawns and Cargo in flight. Check the separate pod manifest, magazine and spare counts. |
+| `mountstockoneshell` | With CE, start a shotgun reload with one shell. Deliver four more during the countdown and reload the save. The first deadline must load one shell. The next four take four times as long. |
+| `mountstockdropsave` | Drop a fitted legacy weapon through VF and save on the same tick. Check that the loose rounds, recovered magazine and dropped weapon survive two saves without duplication. |
 | `mountstocklimit` | Short stocks, forbidden rounds, two aircraft requesting the same supply, partial payload, opt-out, cancellation, zero targets and emergency landing. Allow two shells at the exact limit and only one round when the payload is a single float step below the two-round weight. |
 | `mountstockfleet` | Land two Kestrels on the same tick, both requesting the same type. Save and reload with both orders outstanding. A hauler must deliver the exact total and leave the forbidden reserve untouched. Run with CE ammunition and with vanilla shells. |
 | `mountstocktrim` | Carry steel ballast and set targets beyond the free payload. Land at home, wait for real haulers and check the exact final weight, stock reconciliation and takeoff into controlled hover. Run with CE ammunition and with vanilla shells. |
@@ -141,7 +161,7 @@ The two installed CE builds used here were 17.8.0.0 (cd924e57da-dev) and 17.0 (6
 
 ### Art and package checks
 
-`node Art/check.cjs` verifies 20 directional hulls, 20 wrecks, 20 VF masks, the five rotor designs, sixteen intact and damaged freight views, eight winch layers, 38 icons, seven cabin layers, three downwash textures and two skid marks. At each of the four lock positions it compares the shape and placement of the hanging pod with the pod in the cargo bay. The offline Hangar was checked on desktop and narrow mobile layouts, including paint, rotation, cargo visibility, controls and SVG export. The source archive can be rebuilt with the game and Workshop references listed in the README. The packaging script parses XML, guards against case-only path collisions, limits the runtime DLL list and verifies ZIP integrity.
+`node Art/check.cjs` verifies 20 directional hulls, 20 wrecks, 20 VF masks, the five rotor designs, sixteen intact and damaged freight views, eight winch layers, 31 in-game icons, seven cabin layers, three downwash textures and two skid marks. At each of the four lock positions it compares the shape and placement of the hanging pod with the pod in the cargo bay. The offline Hangar was checked on desktop and narrow mobile layouts, including paint, rotation, cargo visibility, controls and SVG export. The source archive can be rebuilt with the game and Workshop references listed in the README. The packaging script parses XML, guards against case-only path collisions, limits the runtime DLL list and verifies ZIP integrity.
 
 
 From a repository checkout, run `python3 Workshop/Tools/check.py --vectors` after building the gallery. The checks cover text and label bounds, section order, dependencies, BBCode, weapon research, ammunition, image sizes, the duration and decoding of each clip, and the source and issue links in both descriptions. See [the Workshop guide](https://github.com/gabearro/Rimworld-Low-Skies/tree/main/Workshop) for the full commands.

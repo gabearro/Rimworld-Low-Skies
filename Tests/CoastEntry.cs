@@ -22,6 +22,9 @@ public sealed partial class Bench
             h=Make("Kestrel",ShorePad,Rot4.East);
             Crew(h,"pilot");Crew(h,"gunner",true);
             Check(h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"fit pod for coastal arrival");
+            if(!CE)Check(h.ChooseAmmo(1,ThingDef.Named("Shell_HighExplosive")),"select legacy rocket supply");
+            Supply(h,1,2);
+            PrimeTestGun(h,1);
             h.DeSpawn();
             Traverse.Create(h).Field("IncomingFacing").SetValue(Rot4.East);
             AccessTools.Method(typeof(Helicopter),"EnterAirspace").Invoke(h,new object[]{map});
@@ -36,6 +39,10 @@ public sealed partial class Bench
         Check(Offshore.GetTerrain(map)==TerrainDefOf.WaterDeep && !h.CanSetDown(Offshore,Rot4.East),
             "flying preserves the sea and does not permit a water landing");
         Check(h.AllPawnsAboard.Count==2 && h.GunAt(1).Weapon.def.defName=="LS_Salvo","crew and rocket pod remain aboard");
+        CheckAircraftRounds(h,1,2);
+        if(!CE)Check(h.GunAt(1).Cartridge==ThingDef.Named("Shell_HighExplosive") &&
+            Magazine(h,1).Loaded==h.GunAt(1).Cartridge && Magazine(h,1).Left==2,
+            "legacy HE selection and loaded rockets survive airborne arrival and save");
         if(reloaded)Check(h.FlyTo(ShorePad),"leave the offshore hover after loading");
     }
     void RunCoastEntry(int elapsed)

@@ -197,7 +197,7 @@ public sealed partial class Helicopter
     private bool OpenEntry(Map map,IntVec3 c,Rot4 face)
     {
         if(!c.InBounds(map) || c.DistanceToEdge(map)<Border || c.Roofed(map) || c.Fogged(map) || c.Filled(map))return false;
-        var rect=GenAdj.OccupiedRect(c,face,def.size);
+        var rect=this.VehicleRect(c,face);
         if(!rect.InBounds(map))return false;
         foreach(var p in rect){
             foreach(var t in map.thingGrid.ThingsListAtFast(p)){
@@ -271,6 +271,7 @@ public sealed partial class Helicopter
         ShutCabin();
         stageTicks=0;forced=lowFuelWarned=false;
         ClearFlightCheck();
+        ClearRoute();
         home=destination=entry;padFacing=face;yaw=face.AsAngle;
         east=entry.x+.5f;north=entry.z+.5f;vx=vz=0;
         discLoading=0;refreshLoadAt=0;
@@ -291,57 +292,65 @@ public sealed partial class Helicopter
         CameraJumper.TryJumpAndSelect(this,CameraJumper.MovementMode.Cut);
     }
 
-    private string ExitProblem()
+    internal string AirborneLaunchProblem()
     {
         if(CableBusy)return "Stow the winch before leaving the map.";
-        if(!CanSteer || !Spawned || Faction!=Faction.OfPlayer)return "Wait for flight controls.";
-        // CanLaunchWithCargoCapacity checks the roof below a vehicle twice.
-        // The rotor is already above that roof. Keep the remaining VF checks.
-        if(RepairBeforeFlight() is {} repair)return repair;
-        if(!HasEnoughOperators || GetHandler("pilot")?.RoleFulfilled!=true || GetStatValue(VehicleStatDefOf.FlightControl)<=0f)
+        if(SteeringProblem is {} busy)return busy;
+        if(Faction!=Faction.OfPlayer)return "Wait for flight controls.";
+        if(GetHandler("pilot")?.RoleFulfilled!=true || GetStatValue(VehicleStatDefOf.FlightControl)<=0f)
             return "A conscious pilot and working flight controls are required.";
+        return AirframeHazard();
+    }
+    // VF checks the roof below us in both its launcher and its protocol.
+    // Only above a roof do we have to check the remaining requirements here.
+    internal string AboveRoofLaunchProblem()
+    {
+        if(!HasEnoughOperators)return "VF_NotEnoughToOperate".Translate();
         if(CompFueledTravel.EmptyTank)return "VF_LaunchOutOfFuel".Translate();
         if(CompVehicleLauncher.FlightSpeed<=0f)return "VF_NoFlightSpeed".Translate();
-        if(CabinOverload() is {} overload)return overload;
-        if(!Spec.freightHook && MassUtility.InventoryMass(this)>GetStatValue(VehicleStatDefOf.CargoCapacity)+.001f)
+        if(MassUtility.InventoryMass(this)>GetStatValue(VehicleStatDefOf.CargoCapacity))
             return "VF_CannotLaunchOverEncumbered".Translate(LabelShort);
         var protocol=CompVehicleLauncher.launchProtocol;
-        if(protocol.LaunchRestricted)return protocol.FailLaunchMessage;
-        if(AirframeHazard() is {} hazard)return hazard;
-        return null;
+        return protocol.LaunchRestricted?protocol.FailLaunchMessage:null;
     }
-    private void ChooseWorldRoute()
+
+    private Command_ActionHighlighter airLaunch;
+    private void PrepareAirLaunch(Command_ActionHighlighter command)
     {
-        var why=ExitProblem();
-        if(why!=null){Reject(why);return;}
-        if(mode==FlightMode.Approach)Hold();
-        CameraJumper.TryJump(CameraJumper.GetWorldTarget(this));
-        Find.WorldSelector.ClearSelection();
-        var launcher=CompVehicleLauncher;
-        new WorldTargeter<ArrivalOption>(launcher,new FuelTargetUpdater(this,launcher)){
-            TargetTexture=TexData.TargeterMouseAttachment
-        }.Start();
+        // Keep VF's own command and route picker. Wrap the cached action
+        // once to cancel a landing approach before the picker opens.
+        if(command==airLaunch)return;
+        airLaunch=command;
+        var choose=command.action;
+        command.action=()=>{
+            if(!Spawned || Destroyed)return;
+            if(Airborne){
+                if(!CompVehicleLauncher.CanLaunchWithCargoCapacity(out var why)){Reject(why);return;}
+                if(mode==FlightMode.Approach)Hold();
+            }
+            choose();
+        };
     }
     internal void DepartAirspace(TargetData<GlobalTargetInfo> data,IArrivalAction action)
     {
-        var why=ExitProblem();
-        if(why!=null){Reject(why);return;}
+        if(!CompVehicleLauncher.CanLaunchWithCargoCapacity(out var why)){Reject(why);return;}
         if(action==null || data.targets.NullOrEmpty() || data.targets.Any(t=>!t.Tile.Valid)){
             Reject("Choose a valid flight route.");return;
         }
-        var path=data.targets.Select(t=>new FlightNode(t)).ToList();
         var origin=Map.Tile;
         CeaseFire();
         ShutCabin();
         if(Spec.rotorSound!=null)sustainers.EndAll(Spec.rotorSound);
         EventRegistry[VehicleEventDefOf.AerialVehicleLaunch].ExecuteEvents();
+        ClearRoute();
         DeSpawn();
         mode=FlightMode.Parked;
+        ignition.Drafted=false;
         dutyPilot=null;
         stageTicks=0;vx=vz=0;
         CompVehicleLauncher.launchProtocol.Release();
         var flight=AerialVehicleInFlight.Create(this,origin);
-        flight.OrderFlyToTiles(path,action);
+        flight.Launch(data,action);
         EventRegistry[VehicleEventDefOf.AerialVehicleLeftMap].ExecuteEvents();
         Find.GameEnder.CheckOrUpdateGameOver();
         CameraJumper.TryJumpAndSelect(flight);

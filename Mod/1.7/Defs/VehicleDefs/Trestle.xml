@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Trestle</defName>
     <label>T-12 Trestle</label>
-    <description>Keep up to 150 kg of weapons, ammunition and supplies on board. Pack up to 2,000 kg of goods into a separate Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.</description>
+    <description>Keep up to 150 kg of weapons, ammunition and supplies on board. Pack up to 2,000 kg of goods into a separate Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. Use the reload menu to choose ammunition. In Cargo, open Ammo targets to set how much spare ammunition to keep on board. Loaded magazines count toward weight separately.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Trestle_Build</buildDef>
     <nameable>true</nameable>
@@ -436,8 +436,8 @@
         <amphibious>false</amphibious>
         <freightHook>true</freightHook>
         <maxGunMass>13</maxGunMass>
-        <mapSpeed>4.2</mapSpeed>
-        <fuelPerSecond>0.93</fuelPerSecond>
+        <mapSpeed>18.5</mapSpeed>
+        <maneuverSpeed>4.2</maneuverSpeed>
         <craneUnit>0.02958477</craneUnit>
         <eyeSpacing>(1.18339, 1.86384)</eyeSpacing>
         <podSpan>(3.08273, 4.31938)</podSpan>
@@ -483,7 +483,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Trestle_Build</defName>
     <label>T-12 Trestle</label>
-    <description>Keep up to 150 kg of weapons, ammunition and supplies on board. Pack up to 2,000 kg of goods into a separate Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.</description>
+    <description>Keep up to 150 kg of weapons, ammunition and supplies on board. Pack up to 2,000 kg of goods into a separate Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear 3 × 4 area, then select the pod and choose Unload freight.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. Use the reload menu to choose ammunition. In Cargo, open Ammo targets to set how much spare ammunition to keep on board. Loaded magazines count toward weight separately.</description>
     <thingToSpawn>LS_Trestle</thingToSpawn>
     <size>(3, 9)</size>
     <techLevel>Industrial</techLevel>

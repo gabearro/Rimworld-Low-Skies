@@ -38,11 +38,15 @@ public sealed partial class Helicopter
     public float MountAimFactor=>1f-(Mission?.aimReduction??0)*.01f;
     public bool Refitting=>CompUpgradeTree?.Upgrading==true;
     internal const string RefitLock="Finish or cancel the upgrade first.";
-    public float LocalSpeed {
+    // Normal map travel and precision maneuvers respond to the same VF
+    // flight stat, including damage, settings and the Kestrel engine refit.
+    public float LocalSpeed=>Spec.mapSpeed*FlightSpeedFactor;
+    public float ManeuverSpeed=>Spec.maneuverSpeed*FlightSpeedFactor;
+    private float FlightSpeedFactor {
         get {
             float nominal=VehicleDef.GetStatValueAbstract(VehicleStatDefOf.FlightSpeed);
             float ratio=nominal>0f?CompVehicleLauncher.FlightSpeed/nominal:1f;
-            return Spec.mapSpeed*Mathf.Clamp(ratio,.4f,1.10f);
+            return Mathf.Clamp(ratio,.4f,1.10f);
         }
     }
 
@@ -119,6 +123,14 @@ internal static class RefitLaunchLock
     {
         if(__instance.Vehicle is not Helicopter h)return true;
         var problem=h.Refitting?Helicopter.RefitLock:h.CabinOverload()??h.RepairBeforeFlight();
+        if(problem==null && h.Spawned && h.Airborne){
+            problem=h.AirborneLaunchProblem();
+            if(problem==null && h.Position.Roofed(h.Map)){
+                disableReason=h.AboveRoofLaunchProblem();
+                __result=disableReason==null;
+                return false;
+            }
+        }
         if(problem==null)return true;
         disableReason=problem;
         __result=false;

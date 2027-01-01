@@ -12,7 +12,7 @@ namespace LowSkies.Compatibility;
 [HarmonyPatch(typeof(CE_Utility),nameof(CE_Utility.GetBoundsFor),new[]{typeof(Thing)})]
 internal static class AirProjection
 {
-    internal const float RisePerUnit=.84f;
+    internal const float RisePerUnit=AirSight.RisePerUnit;
     // CE saves the launcher, weapon and shot height, but not its optional
     // mount reference. Recover the render path for an already released
     // round without changing its live collision or damage data.
@@ -27,6 +27,25 @@ internal static class AirProjection
         Vector3 p=craft.GroundCenter;
         p.y=__result.center.y;
         __result.center=p;
+    }
+}
+
+// CE normally omits a calculated destination from the save. Some builds
+// restore it before gravity is available, so the first tick would send
+// the round off the map. Let CE finish loading, then repair only an
+// invalid trajectory on a shot from one of our helicopters.
+[HarmonyPatch(typeof(ProjectileCE),nameof(ProjectileCE.ExposeData))]
+internal static class RestoreAircraftTrajectory
+{
+    private static void Postfix(ProjectileCE __instance)
+    {
+        if(Scribe.mode!=LoadSaveMode.PostLoadInit)return;
+        var p=__instance;
+        if(float.IsFinite(p.Destination.x) && float.IsFinite(p.Destination.y))return;
+        if(!AirProjection.FromAircraft(p) || p.GravityPerWidth<=0f ||
+           p.TrajectoryWorker is not LerpedTrajectoryWorker trajectory)return;
+        var end=trajectory.Destination(p.origin,p.shotRotation,p.shotHeight,p.shotSpeed,p.shotAngle,p.GravityPerWidth);
+        if(float.IsFinite(end.x) && float.IsFinite(end.y))p.Destination=end;
     }
 }
 

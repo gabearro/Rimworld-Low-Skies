@@ -1,4 +1,4 @@
-# Low Skies 1.8.2
+# Low Skies 1.9.0
 
 **RimWorld 1.7 · Compatible with Combat Extended**
 
@@ -10,9 +10,20 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 
 Low Skies adds five original helicopters. Fly over the map, circle a raid, let your crew shoot through the open doors, drop off a squad, recover the wounded or bring a loaded cargo pod home. Paint all five with Vehicle Framework.
 
-[Subscribe on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Low-Skies-Gameplay.mp4) · [Crash landings](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Crash-Landings.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.2) · [Report a bug](https://github.com/gabearro/Rimworld-Low-Skies/issues)
+[Subscribe on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Low-Skies-Gameplay.mp4) · [Crash landings](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Crash-Landings.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.9.0) · [Report a bug](https://github.com/gabearro/Rimworld-Low-Skies/issues)
 
 [Install](#install) · [Fleet](#fleet) · [Research and prices](Research-and-costs.md) · [Raids](#raiding-without-a-landing) · [Weapons](#weapons) · [Squad orders](#squad-orders) · [Freight](#rescue-and-freight) · [Build](#build-from-this-source) · [Testing](TESTS.md)
+
+## What changed in 1.9.0
+
+* Each mounted weapon has its own Vehicle Framework controls. Click the weapon to aim it, the reload button to choose ammunition or the gear to set a [cargo reserve](#set-ammo-targets).
+* Open **Pawns** to check your crew before takeoff and see which riders are exposed in flight. **Cargo** lists spare ammunition and any attached freight pod. Use **Fit weapons** while parked.
+* Without CE, aircraft guns use steel. Each rocket uses 10 chemfuel or one high-explosive shell. [Check magazine sizes and reload times](Research-and-costs.md#ammunition-and-payload).
+* **Start Engine** lifts off. Right-click to move and drag with the right button to set your facing. **Stop** brakes to a hover. **Turn off** lands in place. You can give the first order while the rotors spin up.
+* Direct flights now reach **18.5 to 23.5 cells per second**. The pilot slows for orbits, final approaches and winch work. [Compare local speeds](Research-and-costs.md#local-flight-speed).
+* **Orbit** now lets you draw the flight path on the map. The arrows show which way the pilot will circle.
+* The Vehicle Framework fuel gauge stays available in flight. Local flight uses the same fuel setting as the vehicle, with half the normal rate in a stationary hover. World flight costs are unchanged.
+* Melee attackers lose reach at liftoff. The crew can fire over walls and rooftops when the line from the barrel clears them. Enemies under a roof stay protected from direct fire.
 
 ## What changed in 1.8.2
 
@@ -29,21 +40,21 @@ The Steam and in-game descriptions now link to the [source code](https://github.
 * Follow the skid marks back to scattered supplies. A damaged pod can be picked up with its contents still inside.
 * Running out of fuel between maps opens a crash site. Rescue the crew or get the aircraft flying again. Hostile scavengers may arrive after a warning.
 * The Trestle has a **150 kg onboard hold** and a separate **2,000 kg freight pod**. The braced load frame increases onboard space to **250 kg**. The helicopter keeps its weapons, ammunition and supplies when you drop off the pod.
-* In **Fit weapons** or the airborne **Crew panel**, check each load separately. Open **Pod contents** for an itemized list. The [Hangar](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Hangar.html) planner also shows both capacities.
+* The **Cargo** tab lists the attached pod separately from the onboard hold. The [Hangar](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Hangar.html) planner also shows both capacities.
 * **Updating an existing colony** keeps every item in its original location. A Trestle with more onboard than the new limit can still land. Unload the excess from the aircraft before the next flight. Detaching the pod only removes the freight.
 
 ### Changes in 1.7.0
 
-* Open [Ammo targets](#set-ammo-targets) to choose how much of each round to carry. Save one set of targets per helicopter. Haulers can replenish it automatically when it lands at home.
+* Each helicopter remembers its [ammo targets](#set-ammo-targets). Haulers can replenish its reserves while it’s parked at home.
 * A zero control reading by itself no longer forces a landing during a lift. The pilot checks the engine, rotor and controls while the winch is out. [Emergency landings](#emergency-landing) still protect the crew when the aircraft cannot stay up.
 * The inspection panel shows the remaining HP of a failed component. The log records recent impacts, including the attacker and weapon when available.
 
 ### Changes in 1.6.0
 
 * Fit any reusable ranged weapon from cargo on any free hardpoint. A bow, a beam graser and a heavy autocannon all qualify. The aircraft’s total payload limit still matters.
-* With Combat Extended ammunition enabled, use **Ammo** to [choose rounds for each mount](Workshop/Screens/Ammo.png). Carry both FMJ and AP and you can give each Kestrel wing a different job.
+* With Combat Extended ammunition enabled, you can [choose rounds for each mount](#choose-ammunition). Carry both FMJ and AP and you can give each Kestrel wing a different job.
 * If you select a round that runs out, that gun waits for more. Choose **Use available ammunition** to let the gunner pick from compatible stock again.
-* A ground fire underneath a high hover no longer blocks **Leave map**. Fire on the airframe, a burning launch pad and attached explosives still prevent takeoff.
+* A ground fire underneath a high hover no longer blocks **Launch**. Fire on the airframe, a burning launch pad and attached explosives still prevent takeoff.
 
 ### Changes in 1.5.0
 
@@ -71,7 +82,7 @@ The Lantern and Gannet lift colonists through the rescue hatch in a harness or a
 
 The Trestle’s larger freight pod fills the bay between the landing legs. New pods occupy 3 × 4 cells. Pods and blueprints from older saves keep their original 2 × 3 cells, with the larger shell overhanging the old pad. The placement guide follows the size of the selected pod. Capacity and mass are unchanged.
 
-You can fly while the winch runs. Try **Hoist pawn → Hold winch → Fly to → Hover**. Watch the load trail under acceleration, swing forward as the pilot brakes and settle in the hover. Switch off **Hold winch** to bring it aboard. The same controls work with **Hook pod**.
+You can fly while the winch runs. Choose **Hoist pawn**, enable **Hold winch**, right-click a destination and try **Stop**. Watch the load trail under acceleration, swing forward as the pilot brakes and settle in the hover. Switch off **Hold winch** to bring it aboard. The same controls work with **Hook pod**.
 
 </details>
 
@@ -79,7 +90,7 @@ You can fly while the winch runs. Try **Hoist pawn → Hold winch → Fly to →
 
 Fitted weapons sit under the chin or wing, with a fixed mounting shoe and a moving gun. The Shrike uses a wing rail when you fit a rocket pod. Each Thistle fires through its center tube. Rockets in flight keep their visible height and exhaust when you reload a CE save. The pilot turns to line up the shot even while flying sideways or circling. An airborne arrival at the north edge also leaves room for the higher rotor disc where the terrain allows.
 
-All five aircraft have sliding doors and visible riders. **Open doors** and **Close doors** work independently of the mount gunner. The crew panel shows which side each rider occupies and marks exposed seats. Replace the old LowSkies folder while the game is closed. Existing aircraft keep their crew, equipment and paint. A saved door fire order from 1.1 opens the doors on load.
+All five aircraft have sliding doors and visible riders. **Open doors** and **Close doors** work independently of the mount gunner. In flight, the **Weapons** section of **Pawns** shows which riders are exposed and which side they occupy. Replace the old LowSkies folder while the game is closed. Existing aircraft keep their crew, equipment and paint. A saved door fire order from 1.1 opens the doors on load.
 
 Climbing separates the rotorcraft from a smaller, softer shadow of its hull and blades. The strongest wash appears close to the ground. Both hoist controls show a rescue harness with a hip belt. Guns and rockets now fire from the raised aircraft, with the targeting line and muzzle flash at the same barrel tip.
 
@@ -87,7 +98,7 @@ To preview the hardware, open **Hangar.html** from the release or rebuild it usi
 
 ## Install
 
-Choose one installation. For Steam, subscribe to [Low Skies on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
+Choose one installation. For Steam, subscribe to [Low Skies on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
 
 1. Extract **Low-Skies.zip** into the game's **Mods** directory. Check for `Mods/LowSkies/About/About.xml` and avoid a second nested LowSkies directory. The source archive is for development.
 2. Enable Harmony, Core, the expansions you use, Vehicle Framework and then Low Skies. If you have Vanilla Vehicles Expanded, load it and its requirements before Low Skies. If you play with Combat Extended, enable one CE installation after Low Skies. The CE assembly and armor patch load automatically. Vanilla Vehicles Expanded is optional.
@@ -159,24 +170,31 @@ Every aircraft has a pilot seat and a separate mount gunner seat. The seat count
 
 ## On the map
 
-* **Lift off** starts local flight. Wait for boarding, hauling, refitting and painting to finish. A conscious pilot, working flight controls and fuel are required. The helicopter needs open sky across its entire footprint. **Launch** is Vehicle Framework’s separate world travel command, available while parked.
-* **Fly to** moves to a point and ends in a hover. **Hover** stops a maneuver. **Orbit** offers a radius of 10, 16 or 24 cells and a choice of direction. Choose the center last. A nearby map edge can reduce the radius.
-* **Land** asks for a facing, then a site. Keep it clear of roofs, structures, trees, vehicles and pawns through touchdown. Only Gannet can land on passable shallow water. Deep water is unsuitable for every aircraft. See [emergency landings](#emergency-landing) for pilot loss, fuel exhaustion and critical damage.
+* **Start Engine** lifts off on the current map. Board a conscious pilot, finish work on the pad and clear the roof above the whole aircraft. The same Vehicle Framework key switches the engine on and off. **Launch** opens the world map from the pad or in flight.
+* **Right-click** to fly to a point and hover, even over a roof. Drag with the right mouse button from the destination toward the direction the nose should face. Hold **Shift** (the queue order key) to add stops. A new unqueued order replaces the route. The helicopter hovers at the end of the route. While you drag, a green outline means you can land there. Red means you can hover there but the landing area is blocked.
+* The engine button changes to **Stop** while moving or orbiting. Press it to clear the route and brake to a hover. The engine stays on. The default shortcut is **R**.
+* When stationary, the same button becomes **Turn off**. Press it to land where you’re hovering. A north, east, south or west heading carries through to touchdown. A diagonal heading rounds to a cardinal direction. The engine stays on until touchdown. If a pawn walks onto the pad, the pilot holds position. Stow the winch before landing.
+* To change facing without moving, right-drag from your current tile. Keep the whole footprint clear of roofs, structures, trees, vehicles and pawns. Only Gannet can land on passable shallow water. Deep water is unsuitable for every aircraft. See [emergency landings](#emergency-landing) for pilot loss, fuel exhaustion and critical damage.
+* **Orbit** lets you drag from the center to the rim or click those two points in sequence. The circle shows the actual route. Change direction with the rotation buttons or keys (Q and E by default). Right-click to cancel the preview. Radius ranges from 6 to 25 cells and shrinks near the map edge.
+* With multiple helicopters selected, a click keeps their spacing. A right-drag spreads them along a line. Use the rotation keys during the drag to set a common heading.
+* **Fuel** uses Vehicle Framework’s gauge and automatic refueling switch. Set the target while flying. Land to refuel from cargo or let a worker fill the tank. The crew warns you at 10% remaining. The world targeter shows the cost of each trip. Leave fuel for the return and any time spent on station.
 * The hull rises about 4½ cells on screen in a hover and just over five at speed. Click the hull to select the helicopter. Use the shadow and wash to judge the ground position for a pickup. The wash trails behind in forward flight.
 * The wake changes with rotor speed, height, direction of travel, disc size, dry mass, payload, wind and rain. Dry soil and sand throw dust. Snow rises in a white cloud. Open water produces spray, foam and ripples. Paving kicks up much less dust. The wake fades on landing. It is cosmetic and creates no permanent filth, damage or pawn movement.
 
 ## Raiding without a landing
 
-1. Use **Launch** on the ground or **Leave map** while flying. Choose a destination with Vehicle Framework’s world targeter and check the route’s fuel cost. Allow time for combat and the journey home.
+1. Use **Launch** on the ground or in flight. Choose a destination with Vehicle Framework’s world targeter and check the route’s fuel cost. Allow time for combat and the journey home.
 2. Select **Attack …: Stay airborne** at a settlement. This is a real attack and can turn a neutral faction hostile. Use **Stay airborne over …** to enter an existing map or a supported site. Empty tiles and maps with no valid arrival option have no flyover order. If a site expires in transit, Vehicle Framework forms a caravan with the helicopter and crew. You can launch again from there. The regular landing choices remain available.
-3. The helicopter looks for an open approach near the map edge and arrives in a hover facing inward. A northern approach leaves room for the raised tail and rotor. If every edge is obstructed, the pilot looks farther inland. The same pilot, gunner, riders and weapons come with you. You can move and target immediately. **Orbit** and the two independent fire switches are useful for close support. Rockets require a manual order.
-4. Choose **Leave map** for another world flight, or **Land** for a local touchdown. Only the crew and cargo aboard travel with you. Anyone who disembarked or was lowered stays on the map. Use the normal landing option at home or arrive in another hover and choose your own pad.
+3. The helicopter looks for an open approach near the map edge and arrives in a hover facing inward. A northern approach leaves room for the raised tail and rotor. If every edge is obstructed, the pilot looks farther inland. The same pilot, gunner, riders and weapons come with you. You can move and target immediately. Use **Orbit** for close support. Set automatic fire separately for each eligible gun and for the door shooters. Aim rocket pods manually.
+4. Choose **Launch** again to fly home, or **Turn off** while hovering to land locally. Only the crew and cargo aboard travel with you. Anyone who disembarked or was lowered stays on the map. Use the normal landing option at home or arrive in another hover and choose your own pad.
 
 ## Weapons
 
+Select an armed helicopter to see a Vehicle Framework weapon control for each occupied hardpoint. On a Kestrel, **L** and **R** identify the two sides. You can load the guns on the pad and [give fire orders](#fire-orders) once airborne.
+
 ### Install aircraft weapons
 
-Park the aircraft, open **Customize** and choose a weapon on the hardpoint you want. Select **Upgrade**. A mechanic brings the parts and installs the weapon on that helicopter. On a Kestrel the left and right sides can carry different weapons, or you can install the same model twice. Pay once per installation.
+Park the aircraft, open **Customize** and choose a weapon on the hardpoint you want. Select **Upgrade**. A mechanic brings the parts and installs the weapon. Board the crew again after the refit. On a Kestrel the left and right sides can carry different weapons, or you can install the same model twice. Pay once per installation.
 
 Each installation requires the helicopter’s own research and the weapon project in the table. Cargo supports and **Helicopter refits** are independent of weapon installation. A replacement takes effect when the mechanic finishes. Cancel early to keep the previous weapon. If you need a free mount, use **Remove** in Customize.
 
@@ -198,35 +216,39 @@ A weapon reduces the available payload by its mass. The game accounts for the ou
 
 ### Fit a colony gun
 
-Load a gun through **Load cargo** and wait for a hauler. While parked, open **Fit weapons**, choose an empty mount and pick the item. The physical weapon stays in cargo and counts toward the limit. Unfitting it leaves the gun aboard. Unloading it frees the mount. A mount gunner can operate both Kestrel hardpoints. A door shooter uses their own equipped weapon. Unoccupied stations cannot fire.
+Load a gun through **Load cargo** and wait for a hauler. While parked, open **Fit weapons**, click **Fit** beside an empty mount and pick the item. The physical weapon stays in cargo and counts toward the limit. Use **Change** then **Unfit** to leave the gun aboard. Removing the gun from cargo also frees the mount. A mount gunner can operate both Kestrel hardpoints. A door shooter uses their own equipped weapon. Unoccupied stations cannot fire.
 
 Every free hardpoint accepts any reusable ranged weapon in cargo. There is no separate weight limit for a colony gun. A reloadable launcher with a one-round magazine qualifies. A launcher that destroys itself when fired does not. Reusable grenades qualify in the base game. A mod that turns them into single-use items changes their eligibility.
 
-The gunner uses the regular attack. Secondary abilities stay with the gun. Give **Mount fire** orders for explosives, overhead shots, beams and other special attacks. Check the crew panel for the range and **Manual** flag. CE’s binocular radio marks a target for a friendly mortar on the same map. It cannot shoot ammunition. Door shooters need personal direct-fire guns.
+The gunner uses the regular attack. Secondary abilities stay with the gun. Aim explosives, overhead shots, beams and other special attacks manually. **Fit weapons** shows the range and marks manual attacks. In flight, hover over a weapon under **Pawns** to see its range and gunner. CE’s binocular radio marks a target for a friendly mortar on the same map. It cannot shoot ammunition. Door shooters need personal direct-fire guns.
 
 ### Choose ammunition
 
-Open **Fit weapons** on the ground or **Crew panel** in local flight. Click **Ammo** beside the mount. The list shows what the weapon takes with your CE settings, how many of each type are in cargo and what is in the magazine. Click an info button to compare rounds. Each mount remembers its own choice through saving, loading and travel.
+The bar below a weapon shows the magazine count and capacity. The number beside the ammunition icon counts spares in cargo. **Cargo** on the bar means the weapon feeds directly from the hold. **∞** means it needs no loose ammunition.
 
-* **Use available ammunition** is the default. The gunner uses the loaded magazine first and can reload from other compatible stock.
-* **Pick a specific round** to use that type exclusively. Changing types clears that mount’s current fire order. Give a new order or enable automatic fire for an eligible weapon. The gunner exchanges rounds during the next reload. Unused rounds go back into the helicopter’s cargo. If the chosen type is missing, the current magazine stays aboard and the gun waits.
-* **Unfit** leaves the weapon and its magazine in cargo and clears the mount’s choice. A replacement starts on automatic ammunition selection. Target selection is controlled separately.
+* **Reload now.** Board a gunner, click the mount’s reload button and choose a type from cargo. The menu shows how many you have. A manned, empty gun can also start loading on the pad when a crew member boards, changes seats or a delivery arrives. The gun uses the ammunition when the reload finishes.
+* **Choose a type in advance.** Open **Choose ammo type…** from the reload menu, or **Fit weapons → Ammo** while parked. The list includes supported types even if you have none aboard. A specific choice makes that mount wait for the requested type. **Use available ammunition** lets it use compatible stock again.
+* **Change rounds.** Selecting a different type clears that gun’s fire order. Unused rounds return to cargo when the gunner reloads. If the replacement is unavailable, the old magazine stays in place. Each mount remembers its choice through saves and travel.
+* **Unload.** Click the ammunition icon to return recoverable rounds to cargo. A partly spent unit of steel can’t be returned as a whole item. Some colony weapons require you to finish a charge before switching.
 
-[See both Kestrel mounts](Workshop/Screens/Selected-ammo.png). The left gun has AP loaded and FMJ selected for the next reload. The right gun is waiting for AP.
+**Without CE**, the Rill, Rasp and Borer use steel. The Thistle takes 10 chemfuel from cargo or one high-explosive shell per rocket. Keep rocket fuel in the hold, separate from the flight tank. [Compare costs and reload times](Research-and-costs.md#ammunition-and-payload).
+
+**With CE ammunition enabled**, use the picker to see the rounds your current settings support. Door shooters use their loaded magazines, then personal stock, then cargo. **With CE ammunition disabled**, aircraft magazines still take time to reload, but you can leave spare rounds and rockets at home.
 
 ### Set ammo targets
 
-Open **Ammo targets** in **Fit weapons**, in the airborne **Crew panel** or from a mount’s **Ammo** screen. Each slider sets the total for one ammunition type on that helicopter. Type a precise number to extend the scale. Both mounts share the same supply. Aboard includes loose cargo and loaded hardpoint magazines. The crew’s personal stock stays separate.
+**Set a cargo reserve.** Click the gear on a mount’s magazine bar to set how many spare items to keep for that type. Click the bar itself or open **Cargo → Ammo targets** to edit every compatible type. Use the sliders or enter exact amounts. A newly fitted gun with a magazine normally starts with two magazines’ worth of spares for its initial type. Set a target to zero to stop requesting that item.
 
-[![Kestrel ammunition targets, cargo and available stock](Workshop/Screens/Ammo-targets.png)](Workshop/Screens/Ammo-targets.png)
+[![Kestrel ammunition targets, loaded magazines and cargo reserves](Workshop/Screens/Ammo-targets.png)](Workshop/Screens/Ammo-targets.png)
 
-For example, set 120 FMJ and 60 AP. With 30 FMJ in a magazine and another 15 in cargo, the haulers bring 75 FMJ. With 18 AP aboard, they bring 42 AP. Each mount keeps the firing preference you set in **Ammo**.
+**Both mounts draw from the same reserve.** If the gun holds 30 FMJ rounds and cargo holds 40, a target of 100 tells haulers to bring 60. After delivery, you have 100 spare rounds plus 30 in the gun. Each type has its own target. Crew inventories and the Trestle’s freight pod stay separate.
 
-* **Save targets** remembers the quantities. **Save and load** also places a cargo order while parked. [In flight](Workshop/Screens/In-flight-targets.png), the panel shows how many rounds you still need.
-* **Top up after landing at home** is on by default. A normal landing at a player colony requests only what is missing. Emergency landings and away landings never start a request. Targets start at zero on both new aircraft and existing saves.
-* Haulers use available, allowed stock in storage or the home area, within the helicopter’s remaining payload. The order gives priority to the rounds selected on the mounts. If supplies run short, use **Save and load** after restocking or wait for the next home landing.
-* A lower target leaves the extra rounds aboard. An existing cargo order stays in place. Use the aircraft’s **Cancel** order if you want to stop the haulers. Cancelling lasts until you request another load or land at home again.
-* Taking a weapon off the aircraft hides any targets its other guns cannot use. Fitting a compatible weapon restores those targets. The controls only appear for weapons that use physical ammunition, including high-explosive shells for a Thistle without CE.
+* **Save targets** remembers your settings. **Save and load** also requests the missing items immediately while parked. In flight, **Needed** shows the shortfall.
+* **Top up while parked at home** is on by default. After a normal home landing, haulers keep checking for supplies as stock becomes available. Away landings and emergency landings never start automatic deliveries.
+* Automatic requests use reachable, allowed supplies in colony storage or the home area. A manual request also respects Vehicle Framework’s **Show all items** setting. Haulers prioritize the ammunition selected on the mounts and stop at the available stock or remaining payload.
+* Lowering a target leaves cargo aboard. Haulers finish any trip underway, then the remaining ammo request shrinks to match your target. Other cargo orders keep priority.
+* Use **Cancel** to stop an ammo delivery. Automatic top-ups pause until you save the targets again, change a reserve or land normally at home.
+* Removing a gun hides types no other mount can use. Fitting a compatible weapon restores their saved targets. Older saves keep the numbers you entered. Review these as spare quantities before resuming automatic loading on a parked aircraft.
 
 **Upgrading an existing save.** Existing loose guns stay usable and keep their original cargo identity. Old production orders still refer to the correct weapon. New installations start in Customize. Remove any older production orders you no longer want.
 
@@ -235,7 +257,13 @@ For example, set 120 FMJ and 60 AP. With 30 FMJ in a magazine and another 15 in 
 * **Open doors** slides the panels away over 24 game ticks. Door shooters lean out with their own apparel, headgear and guns. **Door fire** and **Auto doors** open the doors for you. The crew waits for full travel before shooting. The pilot, gunner, passengers and litter patients stay inside.
 * A lone rider can use either opening. Changing sides takes 18 ticks under cover. Crews on both sides can fire along the nose or tail. A broadside shot uses the opening facing the target. During a turn a rider can wait for a tracked target to come back into view.
 * Ground shooters target the aircraft. A direct ranged hit from the side can reach a rider in the corresponding opening. The incident angle, door travel and impact position matter. A hit on a rider uses the pawn’s own health and apparel and consumes the hit once. Downed riders stop shooting. The shooters remain in the original VF seats throughout flight.
-* **Close doors** immediately ends door orders and automatic door fire. Riders withdraw as the panels close. Once the doors are less than halfway open, direct exposure ends. Normal vehicle armor and penetration rules still apply. The mounted guns keep their orders. **Cease fire** stops both groups and closes the cabin.
+* **Close doors** immediately ends door orders and automatic door fire. Riders withdraw as the panels close. Once the doors are less than halfway open, direct exposure ends. Normal vehicle armor and penetration rules still apply. The mounted guns keep their orders. **Cease fire** stops every weapon and closes the cabin.
+
+### Shooting over cover
+
+Once the skids clear the ground, a melee attacker cannot reach the aircraft. Ground fire can still hit the hull and exposed riders. Melee attacks become possible again on touchdown.
+
+The gunner and door shooters check the path from each barrel to the target. A shot can pass over a low wall or a building and reach open ground beyond it. A wall close to the target can still block the descending shot. Flank it or try a steeper angle. A roof directly over the target protects it from direct fire. Thin rock needs more clearance than a built roof. Overhead mountain blocks the shot. These rules apply to automatic fire and manual orders, with or without CE.
 
 ### Accuracy
 
@@ -243,13 +271,12 @@ Hovering gives the crew steadier aim. Movement increases spread and aiming time.
 
 ### Fire orders
 
-**Mount fire** and **Door fire** issue independent orders. Select a visible hostile to track it, or a cell for one burst. Each group has an automatic switch. **Cease fire** clears orders and switches both off. Range, line of sight and roofs matter. A gun waits if its view is blocked during an orbit. The helicopter remains visible over unrevealed ground and cannot shoot through the ridge.
+* **Aim one weapon.** Click its picture and choose a visible hostile to track it, or a cell for one burst. Each mount can have its own target. The fire-mode icon shows single shots or a burst. The gun waits if the pilot’s turn briefly blocks its view.
+* **Aim both together.** On a Kestrel with two guns, open either reload menu and choose **Target with both mounts…**. With two pods, choose **Fire both rocket pods…**. A gun and a rocket pod take separate orders.
+* **Automatic fire.** Tick the targeting box on an eligible mount to engage visible hostiles automatically. Manual orders take priority. **Door fire** and **Auto doors** control riders separately. Explosives, overhead rounds and special attacks require direct orders.
+* **Stop shooting.** Click the halt symbol on a weapon to clear its current target. Untick automatic targeting to prevent it from finding another. **Cease fire** cancels all targets and reloads, turns off automatic fire and closes the doors.
 
-**Fire rocket** orders one shot per ready pod. The pilot turns the nose to bring the rail onto the target while keeping your hover, route or orbit. With two pods, the pilot lines up the two tubes in succession. Watch for **Lining up** in the crew panel. The selected helicopter shows a short yellow line along the tube until it can draw a red line to the target. Turning changes which door shooters can see their target. Once launched, a rocket is unguided. Dispersion and CE ballistics still apply. Automatic targeting skips explosives, overhead rounds and special attacks. Keep the flight path and blast area clear.
-
-* **Without CE** the guns use standard game projectiles. Each Thistle shot consumes one high-explosive shell from cargo.
-* **With CE ammunition enabled** use the [per-mount picker](#choose-ammunition) to see the current sets. Fitted weapons feed from cargo. Door shooters use their equipped magazines, then personal stock, then cargo.
-* **With CE ammunition disabled** no loose rounds or warheads are required. Magazine reloads still take time. Generic ammunition follows CE’s current sets.
+**Rocket pods.** Select the pod and choose a target for one unguided shot. The pilot turns to line up the tube while keeping your hover, route or orbit. Paired pods line up in succession. Watch for **Lining up** in **Pawns → Weapons**. A yellow line shows the tube direction and a red line marks alignment. Turning also changes the door shooters’ view. Keep the blast area clear.
 
 ## Squad orders
 
@@ -259,7 +286,7 @@ Hovering gives the crew steadier aim. Movement increases spread and aiming time.
 | L-3 Lantern | 6 cells | 8 cells | 2 | 1 | 2 |
 | G-8 Gannet | 9 cells | 11 cells | 5 | 2 | 1 |
 
-1. **Hover** near the drop zone. Open **Insert squad**, review the roster and click **Choose drop zone**. The gunner stays behind unless you select them. The pilot always stays aboard.
+1. Hover near the drop zone. Open **Insert squad**, review the roster and click **Choose drop zone**. The gunner stays behind unless you select them. The pilot always stays aboard.
 2. Pick dry, visible ground with an open path for the cable. The first pawn goes to the marked cell. The others take their own cells within 2.5 tiles. Troops arrive drafted. You can give them orders immediately.
 3. For **Extract squad**, position the team within reach, choose the roster and select **Begin extraction**. The picker prioritizes casualties. Drafted troops keep their own orders until the cable reaches them. Keep them on their pickup cells. A pawn who moves away is skipped. A second helicopter cannot take a pawn already assigned to a winch.
 4. **Stop squad** clears the remaining trips. A soldier still being lowered comes back up. If the harness is already attached during a pickup, the crew brings that pawn aboard. Anyone already dropped stays on the ground. A new flight order during the lift also clears the queue.
@@ -276,7 +303,7 @@ Build a **Trestle freight pod** under **Architect → Vehicles**. Select the pod
 
 Vehicle Framework sends the crew outside when you start a refit. Board them again once the mechanic finishes.
 
-Hover over the pilot and weight line in **Fit weapons** or **Flight crew** for a breakdown. A Rasp weighs 12 kg, leaving **138 kg** onboard, or **238 kg** with bracing. A colony gun counts once as cargo even when fitted. Select **Pod contents** to see what the ground crew packed. The gunner and ammo haulers use onboard supplies. To use freight, lower the pod and unpack it first.
+Open **Cargo** on the map to see the onboard inventory and a separate list of the attached pod’s contents. While parked, hover over the cargo weight in **Fit weapons** for a breakdown. A Rasp weighs 12 kg, leaving **138 kg** onboard, or **238 kg** with bracing, before ammunition. A colony gun counts once as cargo even when fitted. The gunner and ammo haulers use onboard supplies. To use freight, lower the pod and unpack it first.
 
 At the destination, hover and choose **Lower pod**. Pick a 3 × 4 or 4 × 3 pad. A green border means the site is clear. A red border means the pilot cannot deliver there. An amber square marks the first blocked cell. Click to see the reason, then clear the obstruction or choose another site. **Unload freight** empties the grounded container for reuse.
 
@@ -314,10 +341,10 @@ Helicopters clear of the ground can hover above a surface fire. Direct hits, exp
 
 ### Flying during a lift
 
-* **Fly to** and **Orbit** can be queued while the line is descending for a pickup. The pilot waits for the crew to secure the load and lift it clear of the ground, then moves at reduced speed while the winch keeps running. Your flight order replaces the automatic return to the pickup area.
+* Right-click a destination or choose **Orbit** while the line is descending for a pickup. The pilot waits for the crew to secure the load and lift it clear of the ground, then moves at reduced speed while the winch keeps running. Your flight order replaces the automatic return to the pickup area.
 * A helicopter can slide sideways or fly backwards. The pilot holds the nose steady to keep the rescue rail or cargo locks aligned. Select the helicopter to see a white arrow near its shadow pointing in the direction of motion. A held winch also shows the direction in the inspection panel. The arrow disappears when you stop.
-* **Hold winch** pauses a pickup partway up, with the load safely off the ground. If you switch it on later in the climb, the drum slows and stops near the current height. You can steer, turn or **Hover** with a load hanging. Switch off **Hold winch** to finish the lift, even while moving. The pilot brakes and reels in if a tree, roof, wall, fog or the map edge blocks the suspended load.
-* Acceleration in either direction, braking and wind affect the hanging load. The swing changes with cable length. The four-point freight rig damps it faster than a rescue line. **Hover** cancels a queued flight order or brakes over a short distance. A save preserves the order, cable length, load and motion.
+* **Hold winch** pauses a pickup partway up, with the load safely off the ground. If you switch it on later in the climb, the drum slows and stops near the current height. You can steer, turn or use **Stop** with a load hanging. Switch off **Hold winch** to finish the lift, even while moving. The pilot brakes and reels in if a tree, roof, wall, fog or the map edge blocks the suspended load.
+* Acceleration in either direction, braking and wind affect the hanging load. The swing changes with cable length. The four-point freight rig damps it faster than a rescue line. **Stop** cancels a queued departure or brakes over a short distance. The winch continues working. A save preserves the order, cable length, load and motion.
 * To deliver a suspended load, finish reeling it in, hover and choose **Lower pawn** or **Lower pod**. Ordering a move during a loaded descent brings the load back up. The pilot waits for clearance before accelerating.
 
 * **Stop lift** is available until the load changes hands. Cancel a pickup before attachment to reel in empty. Cancel a delivery to bring the passenger or sealed pod back aboard. If the destination becomes blocked, the pilot also takes the load back.

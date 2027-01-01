@@ -1,6 +1,6 @@
 # Low Skies on the Steam Workshop
 
-[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.8.2.txt) · [GitHub release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.2) · [Publication checks](Launch/README.md)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.9.0.txt) · [GitHub release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.9.0) · [Publication checks](Launch/README.md)
 
 I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
 
@@ -9,6 +9,8 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 **Compatible with Combat Extended.** Requires [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [Vehicle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3014915404). Combat Extended, Vanilla Vehicles Expanded and Research Tree (Continued) are optional. The only required Steam items are Harmony and Vehicle Framework.
 
 ## Flying over a raid
+
+Choose **Start Engine** for local flight. Right-click to fly and right-drag to set a heading. The engine button becomes **Stop** to brake to a hover, then **Turn off** to land. **Orbit** lets you draw a circle and reverse it with the rotation keys. The fuel gauge works in the air. Use **Launch** on the ground or in flight to choose a world destination.
 
 [![All five helicopters](Gallery/06-Fleet.png)](Gallery/06-Fleet.png)
 
@@ -57,13 +59,13 @@ The Trestle carries **150 kg onboard** or **250 kg with bracing**. The pod adds 
 
 [![Standard play and Combat Extended ammunition](Gallery/18-Ammunition.png)](Gallery/18-Ammunition.png)
 
-Open **Ammo** beside a mount to use the [CE ammunition picker](Screens/Ammo.png). See [both wings](Screens/Selected-ammo.png) with one gun set to switch on reload and the other waiting for its selected round.
+Select a weapon to aim it. Its reload menu lets you choose compatible ammunition. On a parked aircraft, **Fit weapons** also has an **Ammo** button beside each mount. Open **Pawns** to see who is operating each gun.
 
-Open [Ammo targets](Screens/Ammo-targets.png) to set how many rounds of each type to keep aboard. Set the FMJ slider to 120 with 45 already aboard and the haulers bring 75. Enable **Top up after landing at home** to refill after a normal landing.
+The gear on a gun sets how many spares to keep in cargo. Open **Cargo** and choose [Ammo targets](Screens/Ammo-targets.png) to adjust every type. A target of 100 with 40 in cargo requests 60 more, even with 30 already loaded. Enable **Top up while parked at home** to keep receiving deliveries when stocks run short.
 
-[![Ammo already aboard, target and number of rounds the haulers bring](Gallery/19-Ammo-targets.png)](Gallery/19-Ammo-targets.png)
+[![How 40 rounds in cargo and a delivery of 60 meet a target of 100](Gallery/19-Ammo-targets.png)](Gallery/19-Ammo-targets.png)
 
-Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the onboard limits before upgrades, after cargo supports and with your chosen equipment. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Workshop.html) includes all the media and the current and future text for review.
+Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the onboard limits before upgrades, after cargo supports and with your chosen equipment. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Workshop.html) includes all the media and the current and future text for review.
 
 ## Updating the same item
 

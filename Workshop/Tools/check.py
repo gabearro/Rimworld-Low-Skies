@@ -77,7 +77,7 @@ def check_text():
         assert 'any reusable ranged weapon' in text.lower() and 'total payload' in text.lower()
         assert 'limit per mount' not in text and 'Most repeating guns' not in text
         assert 'crash site' in text and 'scavengers' in text and 'mountainside' in text
-        assert 'Ammo targets' in text and 'Top up after landing at home' in text
+        assert 'Ammo targets' in text and 'Top up while parked at home' in text
         capacity=fleet['Trestle']['cargo']
         assert f"{capacity} kg onboard" in text
         assert f"{capacity+data['kits']['Trestle']['refits'][0]['amount']} kg" in text
@@ -93,16 +93,30 @@ def check_text():
             bbcode(content)
     # Detailed controls stay in the manual. The public listing only names core orders.
     manual = (root/'README.md').read_text() + '\n' + ingame
-    for title in ('Stay airborne', 'Orbit', 'Hover', 'Lift off', 'Door fire', 'Mount fire',
+    for title in ('Stay airborne', 'Orbit', 'Stop', 'Start Engine', 'Turn off', 'Launch', 'Door fire', 'Choose ammo type',
                   'Insert squad', 'Extract squad', 'Customize', 'Load cargo', 'Fit weapons',
-                  'Ammo targets', 'Top up after landing at home', 'Fire rocket'):
+                  'Ammo targets', 'Top up while parked at home', 'Cargo', 'Pawns'):
         assert '[b]'+title+'[/b]' in listing, title
     code = '\n'.join(f.read_text() for f in (root / 'Source').rglob('*.cs'))
     code += (root / 'Mod/1.7/Languages/English/Keyed/FlightOrders.xml').read_text()
-    for title in ('Stay airborne', 'Fly to', 'Orbit', 'Hover', 'Leave map', 'Lift off',
-                  'Door fire', 'Mount fire', 'Auto doors', 'Auto mounts', 'Close doors',
-                  'Insert squad', 'Extract squad', 'Stop squad', 'Customize', 'Load cargo', 'Fit weapons', 'Ammo', 'Ammo targets', 'Save and load', 'Top up after landing at home', 'Use available ammunition', 'Fire rocket', 'Hoist pawn', 'Lower pawn',
-                  'Pack freight', 'Hook pod', 'Lower pod', 'Unload freight', 'Hold winch', 'Crew panel'):
+    # VF localizes its engine labels. Check the native keys in code and the English labels in the guides.
+    for key,label in (('VehicleDef.draftLabel','Start Engine'),('VF_StopVehicle','Stop'),
+                     ('VF_UndraftVehicle','Turn off'),('CompVehicleLauncher.CompGetGizmosExtra()', 'Launch')):
+        assert key in code and label in ingame and label in manual
+    for title in ('Fly to', 'Hover', 'Land', 'Leave map', 'Mount fire', 'Fire rocket', 'Auto mounts', 'Crew panel'):
+        assert '[b]'+title+'[/b]' not in listing and '**'+title+'**' not in manual, title
+    for key in ('Command_TargeterCooldownAction', 'SubGizmo_AutoTarget', 'SubGizmo_ReloadFromInventory',
+                'VehicleTabHelper_Passenger.DrawPassengersFor', 'ITab_Vehicle_Cargo', 'Dialog_Slider'):
+        assert key in code, key
+    for label in ('Crew panel', 'Fire rocket', 'Mount fire', 'Auto mounts'):
+        assert ('"'+label+'"') not in code and label not in listing and label not in ingame, label
+    for visible in (listing, ingame):
+        for phrase in ('10 chemfuel', 'steel', '30 in the gun', 'request', '60 more'):
+            assert phrase in visible, phrase
+    for title in ('Stay airborne', 'Orbit',
+                  'Door fire', 'Choose ammo type', 'Auto doors', 'Close doors',
+                  'Insert squad', 'Extract squad', 'Stop squad', 'Customize', 'Load cargo', 'Fit weapons', 'Ammo', 'Ammo targets', 'Save and load', 'Top up while parked at home', 'Use available ammunition', 'Hoist pawn', 'Lower pawn',
+                  'Pack freight', 'Hook pod', 'Lower pod', 'Unload freight', 'Hold winch'):
         assert title in code and (title in manual or '[b]'+title+'[/b]' in listing), title
     print(version, '• Game descriptions, dependencies, BBCode, controls and public support links verified.')
 
@@ -218,13 +232,22 @@ def check_vectors():
         assert data['research'][weapon['project']]['name'].startswith(labels[-1])
         assert ' '.join(groups['Ammunition']['Ammo'+key]) == labels[0]+' '+rounds[node.findtext('.//ammoSet')]
     assert {'NoCE','Disabled','Enabled'} <= set(groups['Ammunition'])
+    without_ce = ' '.join(groups['Ammunition']['NoCE'])
+    rocket_cost = guns.find('ThingDef[defName="LS_Salvo"]').findtext('.//itemsPerShot')
+    assert all(s in without_ce for s in ('steel', f'{rocket_cost} chemfuel', 'one high-explosive shell'))
     assert 'reusable ranged weapon' in ' '.join(groups['Hardpoints']['ColonyGun'])
     assert all(s in ' '.join(groups['Ammunition']['Enabled']) for s in ('Pick a round','Ammo targets'))
     example = groups['Ammo-targets']
-    assert set(example) == {'heading','Example','FMJ','AP','Restock'}
-    assert 'Save and load' in ' '.join(example['Restock'])
-    for ammo, aboard, target in [('FMJ',45,120),('AP',18,60)]:
-        assert example[ammo] == [ammo,str(aboard),str(target),str(target-aboard)+' rounds']
+    assert set(example) == {'heading','Example','Restock'}
+    cargo, target, loaded = 40, 100, 30
+    request = target - cargo
+    assert example['Example'] == [
+        str(cargo), 'Already in cargo', str(request), 'Haulers bring',
+        str(target), 'Cargo after loading', '+', '=',
+        f'You now have {target} spare rounds and {loaded} in the gun.'
+    ]
+    restock = ' '.join(example['Restock'])
+    assert all(s in restock for s in ('Save and load', f'{request} rounds', 'Top up while parked at home'))
     print(count, 'labels checked against layout bounds, flight equipment, research, 15 airframe upgrades, 17 hardpoint choices and CE ammunition.')
 
 

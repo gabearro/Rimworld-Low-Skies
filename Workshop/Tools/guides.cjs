@@ -158,13 +158,13 @@ guide('Raid','Raiding without landing',()=>{
  group('orbit',()=>{
   icon('UI/Orbit',876,301,182);
   left(1014,246,'2. Orbit',59,760,ink,490);
-  lines(1014,320,['Choose a radius and','direction, then pick','a spot to circle.'],46,55,545,'start');
+  lines(1014,320,['Drag from the center','to the rim. Use Q or E','to change direction.'],46,55,545,'start');
  });
  line(776,511,1547,511);
  group('depart',()=>{
   icon('UI/Depart',876,684,182);
-  left(1014,623,'3. Leave map',59,760,ink,537);
-  lines(1014,701,['Check your fuel and','crew, then pick your','destination.'],46,55,545,'start');
+  left(1014,623,'3. Fly home',59,760,ink,537);
+  lines(1014,701,['Check fuel and crew,','then choose Launch','again to fly home.'],46,55,545,'start');
  });
 });
 function comparison(info){
@@ -189,7 +189,7 @@ guide('Combat','Door shooters and gunners',()=>comparison([
    const a=art('Kestrel',id,{yaw:23,elevation:19,phase:36});
    const weapon=(key,loc)=>G(pt(loc[0],loc[1],.41)+' translate(-100 -100)',inner(read('Equipment/'+key)));
    add(a.place(x,y,680,-6,weapon('Lance',a.points.mount),weapon('Salvo',a.points.mount2)));
-  },main:['One gunner operates','both weapon mounts.'],tip:['Choose Fire rocket for one','shot per ready pod.']}
+  },main:['One gunner operates','both weapon mounts.'],tip:['Select the rocket pod,','then choose a target.']}
 ]));
 function tableHeader(names,pos){
  r(0,132,1600,103,'#ded4ba');
@@ -230,7 +230,7 @@ guide('Hardpoints','Two ways to fit a gun',()=>{
  r(0,132,882,768,'#28464b');
  group('Hardpoints',()=>{
   fitIllustration(441,279,575,206,()=>plain('Kestrel',441,283,520,'LoadoutKestrel',{bank:-5,phase:38}));
-  panel('Mixed',0,209,1119,248,0,410,882);
+  panel('Mixed',0,123,1119,248,0,410,882);
   lines(441,717,['A Borer cannon on the left.','A spare pistol on the right.'],49,63,797,'middle',600,cream);
  });
  group('Upgrade',()=>{
@@ -366,19 +366,19 @@ guide('Refits','Airframe upgrades',()=>{
  for(const v of columns.slice(1))line(v-34,266,v-34,900,keyline,2);
 });
 guide('Ammunition','Which rounds should I load?',()=>{
- r(0,132,744,768,'#28464b');
+ r(0,132,744,610,'#28464b');
  group('NoCE',()=>{
-  left(55,225,'Without CE',56,700,cream,655);
-  lines(56,300,['Load one high-explosive','shell per rocket. The guns','need no loose ammo.'],46,55,635,'start',600,pale);
+  left(55,212,'Without CE',56,700,cream,655);
+  lines(56,280,['Aircraft guns use steel.','Each rocket uses 10 chemfuel','or one high-explosive shell.'],46,55,635,'start',600,pale);
  });
- line(53,472,684,472,'#728986');
+ line(53,437,684,437,'#728986');
  group('Disabled',()=>{
-  left(55,570,'CE ammo off',56,700,cream,656);
-  lines(56,645,['No spare rounds or','rockets needed. Reloading','still takes time.'],46,55,638,'start',600,pale);
+  left(55,517,'CE ammo off',56,700,cream,656);
+  lines(56,585,['No need to haul rounds','or rockets. Magazines','still take time to reload.'],46,55,638,'start',600,pale);
  });
  group('Enabled',()=>{
   left(790,220,'CE ammo on',56,700,ink,760);
-  left(790,285,'Standard CE ammunition in cargo',46,600,teal,759);
+  left(790,285,'Ammo for aircraft weapons',46,600,teal,759);
   for(const [i,[k,name,,,,ammo]] of guns.entries())group('Ammo'+k,()=>{
     const y=365+104*i;
     icon('Icons/'+k,856,y,130);
@@ -386,35 +386,33 @@ guide('Ammunition','Which rounds should I load?',()=>{
     if(k==='Salvo')lines(1142,y-7,['57 mm direct-fire','rockets'],43,46,418,'start');
     else left(1142,y+15,ammo,44,600,ink,421);
   });
-  line(790,741,1556,741);
-  lines(790,801,['Pick a round for each mount.','Set totals in Ammo targets.'],44,53,754,'start',600,dim);
+  r(0,742,1600,158,sand);
+  text(800,807,'Pick a round from cargo with the reload button on the mount.',46,600,'middle',ink,1500);
+  text(800,867,'Set spares with the gear icon. Open Ammo targets to edit all types.',46,600,'middle',teal,1500);
  });
 });
 guide('Ammo-targets','How ammo targets work',()=>{
- // Two rows from the parked Kestrel's actual Ammo targets dialog.
+ // The first complete row of the parked Kestrel's actual Ammo targets dialog.
  group('Parked',()=>{
-  r(0,132,1600,406,'#15191d');
-  panel('Ammo-targets',0,0,1356,341,0,132,1600);
+  r(0,132,1600,306,'#15191d');
+  panel('Ammo-targets',0,0,1356,259,0,132,1600);
  });
+ const loaded=30,cargo=40,target=100,request=target-cargo;
  group('Example',()=>{
-  r(0,536,1600,100,sand);
-  for(const [x,s] of [[167,'Ammo'],[510,'On board'],[918,'Your target'],[1370,'Haulers bring']])
-   text(x,605,s,51,700,'middle',ink,408);
-  for(const [i,[kind,aboard,target]] of [['FMJ',45,120],['AP',18,60]].entries()){
-   const y=701+i*91;
-   group(kind,()=>{
-    text(167,y,kind,55,700,'middle',ink,235);
-    text(510,y,String(aboard),56,600,'middle',ink,280);
-    text(918,y,String(target),56,700,'middle',ink,300);
-    text(1370,y,(target-aboard)+' rounds',54,700,'middle',teal,392);
-   });
+  r(0,438,1600,212,sand);
+  for(const [x,count,label] of [[262,cargo,'Already in cargo'],[800,request,'Haulers bring'],[1338,target,'Cargo after loading']]){
+   const color=x===1338?teal:ink;
+   text(x,552,String(count),97,700,'middle',color,418);
+   text(x,616,label,47,600,'middle',color,464);
   }
-  line(48,725,1552,725,keyline,2);
-  for(const x of [319,713,1137])line(x,550,x,802,keyline,2);
+  text(531,567,'+',87,600,'middle',dim,128);
+  text(1069,567,'=',87,600,'middle',dim,128);
+  text(800,720,`You now have ${target} spare rounds and ${loaded} in the gun.`,51,700,'middle',ink,1500);
  });
  group('Restock',()=>{
-  r(0,816,1600,84,'#28464b');
-  text(800,874,'Click “Save and load” to request the missing rounds.',47,600,'middle',cream,1520);
+  r(0,753,1600,147,'#28464b');
+  text(800,812,`Choose “Save and load” to request ${request} rounds now.`,46,600,'middle',cream,1500);
+  text(800,871,'Enable “Top up while parked at home” to refill as stock arrives.',44,600,'middle',pale,1500);
  });
 });
 if(!wanted.size)assert.equal(output.length,plates.length,'Missing illustrated guide');

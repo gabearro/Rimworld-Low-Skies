@@ -1,4 +1,4 @@
-# Low Skies 1.8.2 · Research and equipment
+# Low Skies 1.9.0 · Research and equipment
 
 Search for **Lantern** in Research Tree or open the **Low Skies** tab in the standard interface. Build under **Architect → Vehicles**. Use **Workshop** in Hangar.html for a custom bill of materials.
 
@@ -43,6 +43,20 @@ The Trestle carries another **2,000 kg** in a detachable freight pod. Its 100 kg
 
 The Cherokee can carry more than twice that in one trip. The Trestle travels faster and can set down its pod without landing. Drop off supplies for a second colony and fly home with the crew’s weapons and ammunition still aboard.
 
+### Local flight speed
+
+Right-click a destination to fly at cruising speed. All five stock helicopters outrun a stock Lightning on a long, straight route. The Lightning is rated at 16.4 cells per second. A helicopter takes time to accelerate, so a short hop across a base will feel slower. Press **Stop** to brake to a hover within four cells.
+
+| Aircraft | Cruise in cells per second | 100 cells from hover to hover | Orbit in cells per second |
+| --- | ---: | ---: | ---: |
+| T-12 Trestle | 18.5 | 5.72 s | 4.2 |
+| G-8 Gannet | 19.5 | 5.43 s | 6.1 |
+| S-14 Shrike | 20.5 | 5.18 s | 6.4 |
+| L-3 Lantern | 22 | 4.85 s | 7.6 |
+| K-22 Kestrel | 23.5 | 4.57 s | 8.8 |
+
+The times include acceleration and braking at normal game speed with a pilot aboard. Damage and upgrades can change the figures. Orbits and landing approaches use a slower speed for control. Flying with a load hanging from a winch is slower again. A Trestle with a pod locked in place can cruise normally. World travel still uses the separate flight speed in the cargo table.
+
 ### Comparing material costs
 
 The table values all ingredients in silver at the base game’s standard market values. This makes the cost of advanced components and plasteel easier to compare. Labor, weapons, the freight pod, fuel for flying and trader markups are excluded. The right column compares the three upgrades combined with the stock airframe.
@@ -61,7 +75,7 @@ The calculation uses 1.9 per steel, 32 per component, 200 per advanced component
 
 ### Example completed builds
 
-These are total costs for a new aircraft with all three airframe upgrades and the listed extras. Research includes only Low Skies projects and counts shared projects once. The Trestle example includes Gannet research for the Rasp. Leave off the gun to save 1,400 RP if you haven’t researched Gannet.
+These build costs cover a new aircraft, all three airframe upgrades and the listed extras. Budget for [ammunition](#ammunition-and-payload) and flight fuel separately. Research includes only Low Skies projects and counts shared projects once. The Trestle example includes Gannet research for the Rasp. Leave off the gun to save 1,400 RP if you haven’t researched Gannet.
 
 | Build | RP | Steel | Components | Advanced | Plasteel | Silver | Gold | Chemfuel | Work |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -153,7 +167,7 @@ A weapon reduces the available payload by its mass. The game accounts for the ou
 | Borer 20 mm cannon | Shrike | 27 kg | 195 | 10 | 2 | 35 | 900 |
 | Thistle rocket pod | Aircraft rockets | 30 kg | 165 | 8 | 2 | 30 | 833 |
 
-Either combat system uses the same installation costs. Rill fits every model, Rasp fits all except the Lantern and the two heavy installations fit Shrike or Kestrel. In the cost planner, select guns in **Hangar** and check the installations you want in **Workshop**.
+Installation costs are the same with or without Combat Extended. Rill fits every model, Rasp fits all except the Lantern and the two heavy installations fit Shrike or Kestrel. In the cost planner, select guns in **Hangar** and check the installations you want in **Workshop**.
 
 A Kestrel with a Borer and a Thistle uses 57 kg for its guns and has 143 kg free, or 183 kg with ammunition lockers. A Trestle with a Rasp has 138 kg free onboard, or 238 kg with bracing. A full pod adds 2,000 kg of separate freight. Reserve space for ammunition and any loose guns.
 
@@ -163,7 +177,33 @@ Work is shown at standard speed and rounded to the nearest displayed unit. Advan
 
 ### Ammunition and payload
 
-Set **Ammo targets** in **Fit weapons** or the airborne **Crew panel**. Each slider covers the entire aircraft and counts both cargo and mounted magazines. **Save and load** requests the difference while parked. A normal home landing does the same if **Top up after landing at home** is enabled. Requests stop at the available stock or remaining payload. An existing cargo job takes priority. Lowering a target leaves cargo aboard.
+Installation leaves the magazines empty. Board a gunner and put supplies in the onboard hold. Reload times below are in seconds at normal game speed. Both loaded ammunition and spare items use payload space.
+
+**Without Combat Extended**
+
+| Weapon | Magazine | Ammunition use | First full load | Default cargo reserve | Reload |
+| --- | ---: | --- | --- | --- | ---: |
+| Rill | 75 | 4 shots per steel | 19 steel | 38 steel | 2.4 s |
+| Rasp | 50 | 2 shots per steel | 25 steel | 50 steel | 2.4 s |
+| Borer | 30 | 1 steel per shot | 30 steel | 60 steel | 3.5 s |
+| Thistle | 16 | 10 chemfuel per rocket | 160 chemfuel | 320 chemfuel | 12.2 s |
+
+The Rill saves any unused shots from the last piece of steel for its next reload. The Thistle uses chemfuel from cargo. You can also choose high-explosive shells at one shell per rocket. A full pod takes 16 shells. To carry two reloads, set a target of 32 shells.
+
+**With Combat Extended**
+
+| Weapon | Standard ammunition | Magazine | Default cargo reserve | Reload |
+| --- | --- | ---: | ---: | ---: |
+| Rill | 7.62 × 51 mm NATO | 200 | 400 | 7.8 s |
+| Rasp | .50 BMG | 100 | 200 | 7.8 s |
+| Borer | 20 × 102 mm NATO | 50 | 100 | 7.8 s |
+| Thistle | 57 mm direct-fire rockets | 12 | 24 | 7.2 s |
+
+Check the reload menu for the types supported by your CE settings. With CE ammunition disabled, the magazine sizes and reload times still apply, but the aircraft weapons need no loose ammunition. Colony guns use their own reload rules.
+
+**Planning a load.** The default reserve covers two reloads of the initial ammunition type. Both mounts share the same cargo target for a given item. For example, two Borer cannons without CE need 60 steel to fill both magazines. A further 60 steel meets their shared reserve. Set it to 120 if you want two full reloads for each gun.
+
+Click a weapon’s gear for one target or open **Cargo → Ammo targets** for the full list. **Save and load** requests the shortfall while parked. **Top up while parked at home** keeps looking for stock as it becomes available. Orders respect existing cargo jobs and available payload. The [weapon guide](README.md#weapons) covers fitting, reloading and targeting.
 
 ### Emergency landing
 

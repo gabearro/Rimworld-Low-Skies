@@ -70,18 +70,13 @@ internal static class InterruptedAircraftWork
     }
 }
 
-[HarmonyPatch(typeof(WorkGiver_RefuelVehicle),nameof(WorkGiver_RefuelVehicle.CanRefuel))]
-internal static class GroundRefueling
-{
-    static bool Prefix(VehiclePawn vehicle) => vehicle is not Helicopter {Airborne:true};
-}
-
 public sealed partial class Helicopter
 {
     internal bool Releasing {get; private set;}
     public override void Destroy(DestroyMode mode=DestroyMode.Vanish)
     {
         Releasing=true;
+        ReleaseMagazines();
         ReleaseCargoOnLoss();
         base.Destroy(mode);
     }
@@ -92,6 +87,7 @@ public sealed partial class Helicopter
             return;
         }
         Releasing=true;
+        ReleaseMagazines();
         ReleaseCargoOnLoss();
         // The framework creates wreckage as an impassable ground building.
         // Never allow a mid-flight loss to replace an occupied building below.

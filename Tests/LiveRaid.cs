@@ -50,7 +50,7 @@ public sealed partial class Bench
             var target=NearestDefender();
             Check(target!=null,"enemy settlement has live defenders");
             Write("DEFENDERS  "+map.mapPawns.AllPawnsSpawned.Count(p=>p.Faction==raidTarget.Faction));
-            GizmoTarget(h,"Fly to",target.Position);
+            Check(h.FlyTo(target.Position),"fly toward defenders");
             phase=31;
         }
         if(phase==31){
@@ -63,11 +63,13 @@ public sealed partial class Bench
             rangeCenter=defender.Position;
             Check(h.Orbit(rangeCenter,10f,true),"orbit a defending squad");
             Write($"WEAPONS  mount warmup={h.Context(0).Gun.Warmup} door warmup={h.Context(2).Gun.Warmup} door reload={Magazine(h,2).ReloadTicks}");
-            foreach(string label in new[]{"Auto mounts","Auto doors"}){
-                var toggle=h.GetGizmos().OfType<Command_Toggle>().Single(c=>c.defaultLabel==label);
-                toggle.toggleAction();
-                Check(toggle.isActive(),label+" enabled in game");
-            }
+            var weapon=h.GetGizmos().OfType<Vehicles.Rendering.Command_TargeterCooldownAction>()
+                .First(c=>c.turret.autoTargeting);
+            weapon.turret.SubGizmos.Last().onClick();
+            Check(weapon.turret.AutoTarget && h.Automatic(FireGroup.Mounts),"VF mount auto-target enabled in game");
+            var toggle=h.GetGizmos().OfType<Command_Toggle>().Single(c=>c.defaultLabel=="Auto doors");
+            toggle.toggleAction();
+            Check(toggle.isActive(),"Auto doors enabled in game");
             CameraAt(rangeCenter+IntVec3.North,20.5f);
             phase=32;moment=elapsed;
         }

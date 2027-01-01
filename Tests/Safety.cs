@@ -65,7 +65,7 @@ public sealed partial class Bench
             Write($"POD STATE  {box} count={box.Hold.innerContainer.Count} mass={box.LoadedMass} over={box.Hold.OverMassCapacity} ready={h.CanHook(box)} cell={box.Position} loading={box.Hold.AnythingLeftToLoad} stock={box.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)}");
             GizmoTarget(rescue,"Hoist pawn",patient);
             GizmoTarget(h,"Hook pod",box);
-            Check(CargoButton(h,"Leave map","Depart").Disabled && CargoButton(rescue,"Leave map","Depart").Disabled,
+            Check(LaunchButton(h).Disabled && LaunchButton(rescue).Disabled,
                   "cannot leave during a cargo or rescue lift");
             Button(h,"Stop lift");Button(rescue,"Stop lift");
             Check(box.Spawned && patient.Spawned && !h.CableBusy && !rescue.CableBusy && h.Pod==null,"cancel both without teleporting the load");

@@ -63,13 +63,13 @@ public sealed partial class Bench : GameComponent
             }
             int now=Find.TickManager.TicksGame;
             if(now-last>300){last=now;Write("tick "+(now-start)+" phase "+phase+" "+h?.Mode+" "+h?.Position);}
-            int limit=run.StartsWith("mechanic") || run.StartsWith("crashrecover")?120000:run.StartsWith("crashdebris") && run.Contains("repair")?18000:run.StartsWith("rigfleet") || run.StartsWith("sling") || run.StartsWith("mountstocktrim")?18000:run.StartsWith("raid")?48000:
+            int limit=run.StartsWith("mechanic") || run.StartsWith("crashrecover")?120000:run.StartsWith("crashdebris") && run.Contains("repair")?18000:run.StartsWith("rigfleet") || run.StartsWith("sling") || run.StartsWith("mountstocktrim") || run.StartsWith("mountreserve")?18000:run.StartsWith("raid")?48000:
                 run.StartsWith("squad") || run.StartsWith("hardware") || run.StartsWith("scientist")?36000:8000;
             if(now-start>limit)throw new TimeoutException($"Test did not finish in {limit} ticks.");
             if(active)Advance(now-start);
         }catch(Exception ex){End("FAIL  "+ex);}
     }
-    bool IsolatedRange=>run.StartsWith("crash") || run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
+    bool IsolatedRange=>run.StartsWith("aircover") || run.StartsWith("reach") || run.StartsWith("controls") || run.StartsWith("crash") || run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
         run.StartsWith("commission") || run.StartsWith("hardware") || run.StartsWith("mechanic") || run.StartsWith("scientist");
     bool clearedRange;
     void HoldBystanders()
@@ -159,7 +159,7 @@ public sealed partial class Bench : GameComponent
         Write("SPAWN  "+d.defName+" "+cell+"  seats="+craft.handlers.Sum(x=>x.role.Slots)+"  armor="+craft.GetStatValue(StatDefOf.ArmorRating_Sharp)+"  flight="+craft.CompVehicleLauncher.FlightSpeed);
         return craft;
     }
-    Pawn Crew(Helicopter craft,string role,bool violent=false)
+    Pawn Crew(VehiclePawn craft,string role,bool violent=false)
     {
         for(int i=0;i<30;i++){
             var p=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
@@ -172,7 +172,15 @@ public sealed partial class Bench : GameComponent
     VehiclePositionManager Claims => map.GetDetachedMapComponent<VehiclePositionManager>();
     void StartCase()
     {
+        if(run.StartsWith("aircover")){SetupAirCover();return;}
+        if(run.StartsWith("reach")){SetupReach();return;}
+        if(run.StartsWith("controls")){SetupControlCheck();return;}
         if(run.StartsWith("guardtrace")){SetupForensic();return;}
+        if(run.StartsWith("mountpair")){SetupUnmeteredPair();return;}
+        if(run.StartsWith("mountreserve")){SetupReserve();return;}
+        if(run.StartsWith("mountguide")){SetupMountGuide();return;}
+        if(run.StartsWith("mountstockoneshell")){CheckOneShell();return;}
+        if(run.StartsWith("mountstockdropsave")){CheckDroppedMount();return;}
         if(run.StartsWith("mountstock")){SetupSupply();return;}
         if(run.StartsWith("mountpacks")){CheckChargePacks();return;}
         if(run.StartsWith("mounthazard")){SetupHazard();return;}
@@ -192,7 +200,13 @@ public sealed partial class Bench : GameComponent
     }
     void Advance(int elapsed)
     {
+        if(run.StartsWith("aircover")){RunAirCover();return;}
+        if(run.StartsWith("reach")){RunReach();return;}
+        if(run.StartsWith("controls")){RunControlCheck();return;}
         if(run.StartsWith("guardtrace")){RunForensic(elapsed);return;}
+        if(run.StartsWith("mountpair")){RunUnmeteredPair();return;}
+        if(run.StartsWith("mountreserve")){RunReserve();return;}
+        if(run.StartsWith("mountguide")){RunMountGuide();return;}
         if(run.StartsWith("mountstock")){RunSupply(elapsed);return;}
         if(run.StartsWith("mounthazard")){RunHazard();return;}
         if(run.StartsWith("mountsweep")){RunSweep(elapsed);return;}
@@ -216,7 +230,7 @@ public sealed partial class Bench : GameComponent
         if(phase==3 && !h.Airborne){
             Check(h.Position==origin && h.Rotation==Rot4.East,"landed at requested pad and facing");
             Check(Claims.ClaimedBy(origin)==h,"restore pad claim");
-            Check(h.CompFueledTravel.Fuel<h.CompFueledTravel.FuelCapacity-2,"burn chemfuel");
+            Check(h.CompFueledTravel.Fuel<h.CompFueledTravel.FuelCapacity-.02f,"burn chemfuel");
             h.DisembarkAll();Check(h.AllPawnsAboard.Count==0,"safe exit after landing");
             End("COMPLETE");
         }

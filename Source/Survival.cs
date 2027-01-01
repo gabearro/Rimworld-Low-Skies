@@ -27,13 +27,14 @@ public sealed partial class Helicopter
             return;
         }
         fall.criticalAt=fall.age;
-        float speed=Mathf.Clamp01(60f*Mathf.Sqrt(vx*vx+vz*vz)/9f);
+        float actual=60f*Mathf.Sqrt(vx*vx+vz*vz);
+        float speed=Mathf.Clamp01(actual/(fall.overland?9f:23.5f));
         float chance=.95f-.33f*fall.Height-.45f*speed*speed;
         float roll=Rand.ValueSeeded(Gen.HashCombineInt(thingIDNumber,Find.TickManager.TicksGame));
         fall.pilotLost=!PilotAtControls();
         fall.braced=!fall.pilotLost && roll<chance;
         fall.terminal=!fall.braced;
-        Log.Message($"[Low Skies] {ThingID} critical hit, {fall.Height:P0} height, {speed*9f:0.0} cells/s, "+
+        Log.Message($"[Low Skies] {ThingID} critical hit, {fall.Height:P0} height, {actual:0.0} cells/s, "+
             $"open-ground recovery {chance:P0}, pilot braced {fall.braced}.");
     }
 

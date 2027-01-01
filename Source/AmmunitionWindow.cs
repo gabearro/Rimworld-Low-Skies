@@ -92,7 +92,10 @@ internal sealed class AmmunitionWindow : Window
         for(int i=0;i<rounds.Count;i++)Option(shot,rounds[i],i,inside);
         Widgets.EndScrollView();
         Widgets.DrawLineHorizontal(0,rect.height-63,w);
-        string help=feed.Capacity>0?
+        string help=gun.Magazine!=null && Ballistics.Current is StandardAmmunition?
+            (gun.Rocket?"One rocket uses 10 chemfuel or one high-explosive shell.":
+             feed.UnitsPerItem==1?"One shot uses one steel.":$"One steel supplies {feed.UnitsPerItem} shots."):
+            feed.Capacity>0?
             "Unused rounds go back to cargo on reload. The gun waits for the chosen type.":
             "The mount waits if the chosen round runs out. Use Ammo targets to request more.";
         Widgets.Label(new Rect(0,rect.height-57,w-253,58),help);

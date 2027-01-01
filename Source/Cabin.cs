@@ -91,15 +91,19 @@ public sealed partial class Helicopter
         slide=crossing=0;doorPlaces?.Clear();
         RefreshExposure();
     }
+    // Temporarily replace VF's random passenger roll with the directional
+    // intercept. Removing the modifier restores this seat's own armor upgrades.
+    private static readonly VehicleUpgrade.RoleUpgrade OpenDoorRole=new(){
+        key="doors",editKey="doors",exposed=true,chanceToHit=0f
+    };
+    private VehicleRole exposedRole;
     private void RefreshExposure()
     {
-        var handler=GetHandler("doors");
-        if(handler==null)return;
-        // VehicleRoleHandler has its own role copy. Only this helicopter
-        // changes. The directional test below replaces the random external
-        // roll for this role. Behind armor use VF's normal internal hit path.
-        handler.role.exposed=DoorsExposed;
-        handler.role.chanceToHit=DoorsExposed?0f:.14f;
+        var next=DoorsExposed?GetHandler("doors")?.role:null;
+        if(next==exposedRole)return;
+        exposedRole?.RemoveUpgrade(OpenDoorRole);
+        exposedRole=next;
+        exposedRole?.AddUpgrade(OpenDoorRole);
     }
     private void TickCabin()
     {

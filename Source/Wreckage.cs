@@ -133,6 +133,7 @@ public sealed partial class Helicopter
                        SetPod(at,turn,true))break;
                 }
             }
+            ReleaseMagazines();
             field.Scatter(inventory.innerContainer,true);
             Kill(null,DestroyMode.KillFinalize,false);
         }

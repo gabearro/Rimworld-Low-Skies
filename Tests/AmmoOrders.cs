@@ -17,10 +17,19 @@ public sealed partial class Bench
     HashSet<int> haulJobIDs=new();
     bool RifleLoads=>Ammo && !run.Contains("rocket");
     bool NormalShift=>run.Contains("shift");
-    int GoalA=>RifleLoads?120:3;
+    int GoalA=>RifleLoads?100:3;
     int GoalB=>RifleLoads?60:0;
-    int NeedA=>RifleLoads?75:2;
-    int NeedB=>RifleLoads?42:0;
+    int NeedA=>GoalA-(RifleLoads?40:0);
+    int NeedB=>GoalB-(RifleLoads?7:0);
+    int StockA=>NeedA*2;
+    int StockB=>RifleLoads?90:0;
+    int InitialMagA=>RifleLoads?30:1;
+    int InitialMagB=>RifleLoads?11:0;
+    int drawA,drawB;
+    int SpareCount(ThingDef type)=>type==null?0:Loose(type);
+    bool AtReserves=>SpareCount(firstType)==GoalA && SpareCount(secondType)==GoalB;
+    bool OriginalStores=>SpareCount(firstType)==GoalA-NeedA && SpareCount(secondType)==GoalB-NeedB &&
+        BoardCount(firstType)==GoalA-NeedA+InitialMagA && BoardCount(secondType)==GoalB-NeedB+InitialMagB;
     int ToLoad(ThingDef type)=>type==null?0:h.cargoToLoad.Where(t=>t.ThingDef==type).Sum(t=>t.CountToTransfer);
     int InHangar(ThingDef type)=>type==null?0:map.listerThings.ThingsOfDef(type).Where(t=>t.Spawned && t.Position.InHorDistOf(origin,22)).Sum(t=>t.stackCount);
     int BoardCount(ThingDef type)=>type==null?0:Account(type);
@@ -66,6 +75,22 @@ public sealed partial class Bench
         }
         return result;
     }
+    void CheckRifleDefault(Helicopter craft)
+    {
+        var types=Ballistics.Current.Choices(craft.Context(0).Gun).Distinct().Where(t=>craft.AmmoTarget(t)>0).ToList();
+        var mag=Magazine(craft,0);
+        Check(types.Count==1 && mag.Capacity>0 && craft.AmmoTarget(types[0])==2*mag.Capacity,
+            "a single two-magazine reserve is shared by identical fitted rifles");
+    }
+    void ZeroSupplyPolicy(Helicopter craft)
+    {
+        var dlg=NewSupply(craft);
+        foreach(var row in DraftRows(dlg))
+            if(row.Field("Target").GetValue<int>()!=0)SetSupply(dlg,row.Field("Type").GetValue<ThingDef>(),0);
+        Traverse.Create(craft).Method("RememberSupply",SupplyDraft(dlg).GetValue(),false).GetValue();
+        Check(!craft.TopUpAtHome && DraftRows(dlg).All(r=>craft.AmmoTarget(r.Field("Type").GetValue<ThingDef>())==0),
+            "explicit zero reserves disable incidental loads during setup");
+    }
     void PrepareAmmoStocks()
     {
         if(RifleLoads){
@@ -73,29 +98,50 @@ public sealed partial class Bench
             Check(Ballistics.Current.Reload(h.Context(0),Magazine(h,0)) && InMagazine(0,firstType)==30,"thirty rounds on left wing");
             Add(h,secondType,11);
             Check(Ballistics.Current.Reload(h.Context(1),Magazine(h,1)) && InMagazine(1,secondType)==11,"eleven rounds on right wing");
-            Add(h,firstType,15);Add(h,secondType,7);
-            PutRounds(firstType,150,-2);PutRounds(secondType,80,2);
+            Add(h,firstType,40);Add(h,secondType,7);
+            PutRounds(firstType,StockA,-2);PutRounds(secondType,StockB,2);
             PutRounds(firstType,6,6,false);
             var all=Ballistics.Current.Choices(h.Context(0).Gun).Skip(2).Take(4).ToList();
             for(int i=0;i<all.Count;i++)PutRounds(all[i],14+10*i,-5-i);
         }else{
             Add(h,firstType);
-            PutRounds(firstType,4,-2);
+            var pod=Magazine(h,0);
+            Check(pod.Capacity==(CE?12:16) && pod.Left==0 && pod.Cartridge==firstType &&
+                Ballistics.Current.Reload(h.Context(0),pod) && InMagazine(0,firstType)==1 && Loose(firstType)==0,
+                "load one physical rocket without creating spare ammunition");
+            PutRounds(firstType,StockA,-2);
         }
+    }
+    void SpawnArmorer()
+    {
+        for(int i=0;i<60;i++){
+            armorer=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
+            if(!armorer.WorkTagIsDisabled(WorkTags.ManualDumb) && !armorer.Downed && !armorer.InMentalState &&
+                !armorer.WorkTypeIsDisabled(DefDatabase<WorkGiverDef>.GetNamed("PackVehicle").workType) &&
+                armorer.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))break;
+            armorer.Destroy();armorer=null;
+        }
+        if(armorer==null)throw new InvalidOperationException("No capable hauler");
+        GenSpawn.Spawn(armorer,Relative(-10,1),map);
+        armorer.drafter.Drafted=true;
+        map.areaManager.Home[origin]=true;
     }
     void SetupSupply()
     {
+        if(MixedSupply)Check(RifleLoads,"mixed manifest test requires CE ammunition");
         if(reloaded && run.Contains("fleet")){RestoreSupplyPair();return;}
         if(reloaded){
             h=map.listerThings.AllThings.OfType<Helicopter>().Single();origin=h.Position;
             armorer=map.mapPawns.FreeColonistsSpawned.First(p=>p is not VehiclePawn && p.Drafted && p.Position.InHorDistOf(origin,16));
             firstType=h.GunAt(0).Cartridge;secondType=RifleLoads?h.GunAt(1).Cartridge:null;
+            if(MixedSupply){RestoreMixedSupply();return;}
             Check(h.AmmoTarget(firstType)==GoalA && h.AmmoTarget(secondType)==GoalB && h.TopUpAtHome,
                 "saved aircraft inventory goals, policy and selected rounds restored");
             Check(ToLoad(firstType)==NeedA && ToLoad(secondType)==NeedB && map.GetComponent<VehicleReservationManager>().VehicleListed(h,"LoadVehicle"),
                 "pending VF requests persisted exactly once");
-            Check(BoardCount(firstType)==GoalA-NeedA && BoardCount(secondType)==GoalB-NeedB,
-                "no rounds materialized on reload");
+            Check(OriginalStores && InMagazine(0,firstType)==InitialMagA &&
+                (!RifleLoads || InMagazine(1,secondType)==InitialMagB),
+                "reload preserves both physical magazines and each loose reserve independently");
             if(run.Contains("keepselection"))Check(!h.Map.Disposed && h.GetGizmos().Any(),
                 "parked commands restored on the new map");
             phase=4;return;
@@ -117,24 +163,25 @@ public sealed partial class Bench
         if(CE && !Ammo){
             Check(options.Count==0 && !(bool)Traverse.Create(h).Method("UsesLooseAmmo").GetValue() && h.RequestAmmo()==0,
                 "CE ammo disabled suppresses supply controls and orders");
+            if(run.Contains("rocket")){
+                var pod=Magazine(h,0);
+                Check(pod.Capacity==12 && pod.Reserve<0 && pod.Cartridge==null && pod.ReloadTicks>0 &&
+                    (pod.Left==12 || Ballistics.Current.Reload(h.Context(0),pod)) && Magazine(h,0).Left==12,
+                    "an ammunition-free CE pod still has a finite magazine and a reload time");
+            }
             End("COMPLETE");return;
         }
-        firstType=options[0];
+        if(RifleLoads)CheckRifleDefault(h);
+        ZeroSupplyPolicy(h);
+        firstType=CE?options[0]:ThingDef.Named("Shell_HighExplosive");
+        if(!CE)Check(options.Contains(firstType) && options.Contains(ThingDefOf.Chemfuel),
+            "legacy HE shells remain selectable alongside the standard chemfuel load");
         secondType=RifleLoads?options[1]:null;
         Check(h.ChooseAmmo(0,firstType) && (!RifleLoads || h.ChooseAmmo(1,secondType)),"gunner choices set independently of supply targets");
         PrepareAmmoStocks();
         if(run.Contains("limit")){SupplyLimits();return;}
-        for(int i=0;i<60;i++){
-            armorer=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
-            if(!armorer.WorkTagIsDisabled(WorkTags.ManualDumb) && !armorer.Downed && !armorer.InMentalState &&
-                !armorer.WorkTypeIsDisabled(DefDatabase<WorkGiverDef>.GetNamed("PackVehicle").workType) &&
-                armorer.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))break;
-            armorer.Destroy();armorer=null;
-        }
-        if(armorer==null)throw new InvalidOperationException("No capable hauler");
-        GenSpawn.Spawn(armorer,Relative(-10,1),map);
-        armorer.drafter.Drafted=true;
-        map.areaManager.Home[origin]=true;
+        SpawnArmorer();
+        if(MixedSupply){StartMixedSupply();return;}
         if(run.Contains("fleet")){StartSupplyPair();return;}
         if(run.Contains("trim")){StartTightLoad();return;}
         CameraAt(origin,11f);
@@ -146,7 +193,7 @@ public sealed partial class Bench
         Write($"SUPPLY A {firstType} goal={h.AmmoTarget(firstType)} on board={BoardCount(firstType)} order={ToLoad(firstType)} B {secondType} goal={h.AmmoTarget(secondType)} on board={BoardCount(secondType)} order={ToLoad(secondType)}");
         Check(ToLoad(firstType)==NeedA && ToLoad(secondType)==NeedB && h.cargoToLoad.Sum(t=>t.CountToTransfer)==NeedA+NeedB,
             "exact shortfalls ordered once per shared type");
-        Check(BoardCount(firstType)==GoalA-NeedA && BoardCount(secondType)==GoalB-NeedB && !h.Lift(),
+        Check(OriginalStores && !h.Lift(),
             "a loading order neither spawns ammunition nor permits departure");
         var first=h.cargoToLoad;
         Check(h.RequestAmmo()==0 && first==h.cargoToLoad && ToLoad(firstType)==NeedA &&
@@ -190,6 +237,7 @@ public sealed partial class Bench
     }
     void RunSupply(int elapsed)
     {
+        if(MixedSupply){RunMixedSupply();return;}
         if(run.Contains("fleet")){RunSupplyPair();return;}
         if(run.Contains("trim")){RunTightLoad();return;}
         if(run.Contains("limit")){RunSupplyLimits();return;}
@@ -203,11 +251,15 @@ public sealed partial class Bench
                 var rows=DraftRows(dlg);
                 Check(rows.Count==Ballistics.Current.Choices(h.Context(0).Gun).Distinct().Count() &&
                     rows.All(r=>r.Field("Type").GetValue<ThingDef>()!=ThingDefOf.Steel),"one slider per supported type across all fitted guns");
-                Check(SupplyRow(dlg,firstType).Field("Aboard").GetValue<int>()==GoalA-NeedA &&
-                    (!RifleLoads || SupplyRow(dlg,secondType).Field("Aboard").GetValue<int>()==GoalB-NeedB),
-                    "loose stacks and loaded magazines counted exactly once");
+                bool CorrectCounts(ThingDef t)=>SupplyRow(dlg,t).Field("Loose").GetValue<int>()==SpareCount(t) &&
+                    SupplyRow(dlg,t).Field("Aboard").GetValue<int>()==BoardCount(t);
+                Check(OriginalStores && CorrectCounts(firstType) && (!RifleLoads || CorrectCounts(secondType)),
+                    "cargo and the physical total are separate for each supported type");
                 SetSupply(dlg,firstType,GoalA);SetSupply(dlg,secondType,GoalB);
+                Traverse.Create(dlg).Field("automatic").SetValue(true);
                 var stat=SupplyDraft(dlg);
+                Check(stat.Field("Requested").GetValue<int>()==NeedA+NeedB,
+                    "magazines do not count toward the spare ammunition request");
                 Write($"STOCK {SupplyRow(dlg,firstType).Field("Available").GetValue<int>()} order={stat.Field("Requested").GetValue<int>()} mass={stat.Field("LoadMass").GetValue<float>()}");
                 Check(h.AmmoTarget(firstType)==0 && h.cargoToLoad.Count==0,"draft is private until applied");
             }
@@ -233,9 +285,10 @@ public sealed partial class Bench
             if(h.cargoToLoad.Count>0)AssignArmorer();
             else{
                 Write($"DELIVERED tick={clock.TicksGame} jobs={haulJobIDs.Count} board={BoardCount(firstType)}/{BoardCount(secondType)} ground={InHangar(firstType)}/{InHangar(secondType)} current job={armorer.CurJobDef} ship={h.ThingID} spawned={h.Spawned}");
-                Check(haulJobIDs.Count>0 && BoardCount(firstType)==GoalA && BoardCount(secondType)==GoalB,
-                    "actual hauler delivered exact amounts after reload");
-                Check(InHangar(firstType)==(RifleLoads?156:4)-NeedA && InHangar(secondType)==(RifleLoads?80:0)-NeedB,
+                Check(haulJobIDs.Count>0 && AtReserves && BoardCount(firstType)==GoalA+InitialMagA &&
+                    BoardCount(secondType)==GoalB+InitialMagB,
+                    "VF haulers delivered exact spares after reload without shrinking either magazine");
+                Check(InHangar(firstType)==StockA+(RifleLoads?6:0)-NeedA && InHangar(secondType)==StockB-NeedB,
                     "the stockpile lost precisely the ordered quantity");
                 haulJobIDs.Clear();
                 Check(h.RequestAmmo()==0,"a full load cannot trigger an extra delivery");
@@ -249,26 +302,51 @@ public sealed partial class Bench
             Check(h.OrderFire(RifleLoads?FireGroup.Mounts:FireGroup.Rockets,Relative(0,17)),"order a live burst");
             phase=6;
         }
-        if(phase==6 && h.GunAt(0).Shots>0 && (!RifleLoads || h.GunAt(1).Shots>0)){
+        // The right magazine starts with 11 rounds. Fire enough live bursts to
+        // reload it once while the left rifle is still on its first magazine.
+        if(phase==6 && RifleLoads && Loose(secondType)==GoalB && h.GunAt(1).Shots>0 &&
+            !h.GunAt(0).Target.IsValid && !h.GunAt(1).Target.IsValid)
+            Check(h.OrderFire(FireGroup.Mounts,Relative(0,17)),"continue until the right rifle draws from cargo");
+        // The first rocket is already chambered. The second order must wait
+        // for the pod to reload all three spares, and leave two in the pod.
+        if(phase==6 && !RifleLoads && h.GunAt(0).Shots==1){
+            Check(Loose(firstType)==GoalA && InMagazine(0,firstType)==0 &&
+                h.OrderFire(FireGroup.Rockets,Relative(0,20)),"order a second rocket from an empty pod");
+            phase=16;
+        }
+        if(phase==16 && h.GunAt(0).Reloading && h.GunAt(0).Remaining>0){
+            Check(h.GunAt(0).Shots==1 && Loose(firstType)==GoalA && InMagazine(0,firstType)==0,
+                "the reload timer runs before cargo is debited or the second rocket launches");
+            phase=17;
+        }
+        if(phase==6 && RifleLoads && h.GunAt(0).Shots>0 && Loose(secondType)<GoalB ||
+            phase==17 && h.GunAt(0).Shots==2){
             h.HoldFire();
-            Check(BoardCount(firstType)+h.GunAt(0).Shots==GoalA && (!RifleLoads || BoardCount(secondType)+h.GunAt(1).Shots==GoalB),
-                "spent rounds match both guns");
-            Button(h,"Crew panel");
+            drawA=GoalA-SpareCount(firstType);
+            drawB=GoalB-SpareCount(secondType);
+            Check(RifleLoads || drawA==3 && InMagazine(0,firstType)==2,
+                "two rocket shots used the starting rocket and one of three reloaded spares");
+            Check(!RifleLoads || drawA==0 && drawB==Magazine(h,1).Capacity && h.GunAt(1).Shots>=InitialMagB,
+                "a reload draws one magazine from cargo and shots alone leave the other reserve unchanged");
+            Check(BoardCount(firstType)+h.GunAt(0).Shots==GoalA+InitialMagA &&
+                (!RifleLoads || BoardCount(secondType)+h.GunAt(1).Shots==GoalB+InitialMagB),
+                "both magazines and reserves balance against actual shots");
+            InspectAircrew(h);
             phase=9;frames=0;
         }
         if(phase==9){
             frames++;
-            if(frames==4)Traverse.Create(StationPanel).Method("SupplyMenu").GetValue();
+            if(frames==4)GunMenu(h,0,"Ammo targets");
             if(frames==9){
                 var dlg=SupplyDialog;
-                Check(SupplyRow(dlg,firstType).Property("Missing").GetValue<int>()==h.GunAt(0).Shots &&
-                    (!RifleLoads || SupplyRow(dlg,secondType).Property("Missing").GetValue<int>()==h.GunAt(1).Shots) &&
+                Check(SupplyRow(dlg,firstType).Property("Missing").GetValue<int>()==drawA &&
+                    (!RifleLoads || SupplyRow(dlg,secondType).Property("Missing").GetValue<int>()==drawB) &&
                     SupplyDraft(dlg).Field("Requested").GetValue<int>()==0,"airborne panel shows deficits and requests nothing");
                 Capture("flying-targets");
             }
             if(frames<14)return;
             SaveSupply(SupplyDialog,true,false);
-            StationPanel.Close(false);
+            Find.Selector.ClearSelection();
             Check(h.cargoToLoad.Count==0 && h.TopUpAtHome,"saving the flight plan waits for a home landing");
             Check(h.LandAt(origin,Rot4.North),"accept ordinary return to home pad");
             phase=7;
@@ -276,19 +354,22 @@ public sealed partial class Bench
         if(phase==7 && !h.Airborne){
             int a=h.GunAt(0).Shots,b=RifleLoads?h.GunAt(1).Shots:0;
             Write($"RETURN  used {a}/{b} requested {ToLoad(firstType)}/{ToLoad(secondType)}");
-            if(!RifleLoads)Check(a==1 && ToLoad(firstType)==1 && h.AmmoTarget(firstType)==3,
-                "one explicit rocket launch requests exactly one replacement");
-            Check(a>0 && h.LastEmergency==FlightFault.None && ToLoad(firstType)==a && ToLoad(secondType)==b &&
-                h.cargoToLoad.Sum(t=>t.CountToTransfer)==a+b,"home landing automatically requested only the fired rounds");
+            if(!RifleLoads)Check(a==2 && InMagazine(0,firstType)==2 && ToLoad(firstType)==3 && h.AmmoTarget(firstType)==3,
+                "two loaded rockets do not reduce the three-round cargo request");
+            Check(a>0 && h.LastEmergency==FlightFault.None && ToLoad(firstType)==drawA && ToLoad(secondType)==drawB &&
+                h.cargoToLoad.Sum(t=>t.CountToTransfer)==drawA+drawB,"only the actual cargo deficit is ordered at home");
             phase=8;
         }
         if(phase==8){
             if(h.cargoToLoad.Count>0)AssignArmorer();
             else{
-                Check(haulJobIDs.Count>0 && BoardCount(firstType)==GoalA && BoardCount(secondType)==GoalB && h.LiftProblem()==null,
-                    "hauler replenished the saved quantities and cleared takeoff");
-                Check(InHangar(firstType)==(RifleLoads?156:4)-NeedA-h.GunAt(0).Shots &&
-                    InHangar(secondType)==(RifleLoads?80-NeedB-h.GunAt(1).Shots:0),"stock after restock reconciles with the live shots");
+                Check(haulJobIDs.Count>0 && AtReserves && h.LiftProblem()==null,
+                    "hauler replenished both spare targets and cleared takeoff");
+                Check(InHangar(firstType)==StockA+(RifleLoads?6:0)-NeedA-drawA &&
+                    InHangar(secondType)==StockB-NeedB-drawB &&
+                    BoardCount(firstType)+h.GunAt(0).Shots==GoalA+InitialMagA+drawA &&
+                    (!RifleLoads || BoardCount(secondType)+h.GunAt(1).Shots==GoalB+InitialMagB+drawB),
+                    "stock, cargo, magazines and shots balance after the home top-up");
                 Check(h.GunAt(0).Cartridge==firstType && (!RifleLoads || h.GunAt(1).Cartridge==secondType),"loading policy leaves firing preferences unchanged");
                 End("COMPLETE");return;
             }

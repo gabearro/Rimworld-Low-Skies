@@ -5,6 +5,7 @@ using UnityEngine;
 using RimWorld;
 using Verse;
 using Vehicles;
+using Vehicles.Rendering;
 
 namespace LowSkies;
 
@@ -24,8 +25,9 @@ internal static class SkyUI
     }
     public static void Menu(List<FloatMenuOption> entries)=>Find.WindowStack.Add(new FloatMenu(entries));
     public static void Edge(IntVec3 cell,Rot4 facing,IntVec2 size,bool valid)
+        =>Edge(GenAdj.OccupiedRect(cell,facing,size),valid);
+    public static void Edge(CellRect area,bool valid)
     {
-        var area=GenAdj.OccupiedRect(cell,facing,size);
         if(area.InBounds(Find.CurrentMap))GenDraw.DrawFieldEdges(area.Cells.ToList(),valid?Color.green:Color.red);
     }
     public static readonly Color Amber=new(.95f,.84f,.60f);
@@ -55,39 +57,22 @@ public sealed partial class Helicopter
             Reject(why);return false;
         },this,mouseAttachment:SkyUI.Icon(icon));
     }
-    private void SelectOrbit()
+    private void ChoosePodSite()
     {
+        if(Pod==null)return;
+        var size=Pod.def.size;
         var choices=new List<FloatMenuOption>();
-        foreach(int distance in new[]{10,16,24})
-            foreach(bool clockwiseTurn in new[]{true,false}){
-                string turn=clockwiseTurn?"clockwise":"counterclockwise";
-                choices.Add(new FloatMenuOption(distance+" cells · "+turn,()=>
-                    Pick(OnMap(),"Orbit",t=>Orbit(t.Cell,distance,clockwiseTurn),
-                    "Choose a center farther from the map edge.",t=>{
-                        if(t.IsValid && Inside(t.Cell))GenDraw.DrawRadiusRing(t.Cell,distance,SkyUI.Amber);
-                    })));
-            }
-        SkyUI.Menu(choices);
-    }
-    private void ChoosePad(bool pod)
-    {
-        if(pod && Pod==null)return;
-        var size=pod?Pod.def.size:def.size;
-        var choices=new List<FloatMenuOption>();
-        foreach(var f in new[]{Rot4.North,Rot4.East,Rot4.South,Rot4.West}){
-            if(pod && (f==Rot4.South || f==Rot4.West))continue;
-            string label=pod?(f.IsHorizontal?$"{size.z} wide × {size.x} long":$"{size.x} wide × {size.z} long"):"Face "+f.ToStringHuman();
-            choices.Add(new FloatMenuOption(label,()=>Pick(OnMap(),pod?"Release":"Land",
-                t=>pod?LowerPod(t.Cell,f):LandAt(t.Cell,f),
-                pod?$"Choose clear, unroofed ground within {SlingReach} cells of the helicopter.":"Choose a clear, unroofed landing site.",
+        foreach(var f in new[]{Rot4.North,Rot4.East}){
+            string label=f.IsHorizontal?$"{size.z} wide × {size.x} long":$"{size.x} wide × {size.z} long";
+            choices.Add(new FloatMenuOption(label,()=>Pick(OnMap(),"Release",t=>LowerPod(t.Cell,f),
+                $"Choose clear, unroofed ground within {SlingReach} cells of the helicopter.",
                 t=>{
-                    if(pod)GenDraw.DrawRadiusRing(Position,SlingReach,SkyUI.Sea);
-                    if(!t.IsValid || !t.Cell.InBounds(Map) || (pod && Pod==null))return;
-                    if(!pod){SkyUI.Edge(t.Cell,f,def.size,CanSetDown(t.Cell,f));return;}
+                    GenDraw.DrawRadiusRing(Position,SlingReach,SkyUI.Sea);
+                    if(!t.IsValid || !t.Cell.InBounds(Map) || Pod==null)return;
                     bool valid=CheckPad(t.Cell,f,false,out var blocked)==null;
                     SkyUI.Edge(t.Cell,f,Pod.def.size,valid);
                     if(blocked.IsValid)GenDraw.DrawFieldEdges(new List<IntVec3>{blocked},SkyUI.Amber);
-                },pod?t=>DeliveryProblem(t.Cell,f,false):null)));
+                },t=>DeliveryProblem(t.Cell,f,false))));
         }
         SkyUI.Menu(choices);
     }
@@ -102,56 +87,67 @@ public sealed partial class Helicopter
                     if(t.IsValid)SkyUI.Edge(t.Cell,Rot4.North,new IntVec2(1,1),CanLower(who,t.Cell));
                 }))).ToList());
     }
-    private string GroupProblem(FireGroup group)
+    private string GroupProblem(FireGroup group,int slot=-1)
     {
         if(Ballistics.Unavailable)return "CE was detected but the adapter is unavailable.";
         if(!CombatReady)return "Wait for local flight and a clear cable.";
         bool manned=false;
         string blocked=null;
         for(int i=0;i<StationCount;i++){
-            if(GroupAt(i)!=group || !CanShoot(i))continue;
+            if((slot>=0 && slot!=i) || GroupAt(i)!=group || !CanShoot(i))continue;
             manned=true;
             var feed=Ballistics.Current.Inspect(Context(i));
             if(feed.CanFire || feed.CanLoad)return null;
             blocked??=feed.BlockReason;
         }
         if(blocked!=null)return blocked;
-        if(manned)return "Out of ammunition. Check the crew panel.";
+        if(manned)return group==FireGroup.Doors?"Out of ammunition. Check the door shooters’ gear.":
+            "Out of ammunition. Open Cargo and choose Ammo targets.";
         return group==FireGroup.Doors?"Board a capable door shooter with a direct-fire gun.":"Board a capable mount gunner.";
     }
-    private void PickTarget(FireGroup group,string icon)
+    private void PickTarget(FireGroup group,string icon,int slot=-1)
     {
-        Pick(OnMap(true,true),icon,t=>OrderFire(group,t),
+        Pick(OnMap(true,true),icon,t=>OrderFire(group,t,slot),
             "Check range, ammunition, roof, line of sight and nearby friendlies.",t=>{
                 float range=0,min=999;
                 for(int i=0;i<StationCount;i++){
-                    if(GroupAt(i)!=group || !CanShoot(i))continue;
+                    if((slot>=0 && slot!=i) || GroupAt(i)!=group || !CanShoot(i))continue;
                     var gun=Context(i).Gun;
                     range=Mathf.Max(range,gun.Range);min=Mathf.Min(min,gun.Minimum);
                 }
                 if(range>0 && range<GenRadial.MaxRadialPatternRadius)GenDraw.DrawRadiusRing(Position,range,SkyUI.Amber);
                 if(min>=4 && min<GenRadial.MaxRadialPatternRadius)GenDraw.DrawRadiusRing(Position,min,Color.red);
                 if(t.IsValid && group==FireGroup.Rockets)GenDraw.DrawRadiusRing(t.Cell,6f,Color.red);
-            });
+            },t=>ShotProblem(group,t,slot));
+    }
+    private string ShotProblem(FireGroup group,LocalTargetInfo target,int slot=-1)
+    {
+        if(!TargetAllowed(target,true))return "Choose a visible hostile or a clear cell away from friendlies.";
+        if(target.Cell.Roofed(Map))return "A roof covers the target. Choose a target in the open.";
+        bool inRange=false;
+        int distance=Position.DistanceToSquared(target.Cell);
+        for(int i=0;i<StationCount;i++){
+            if((slot>=0 && slot!=i) || GroupAt(i)!=group || !CanShoot(i))continue;
+            var gun=Context(i).Gun;
+            if(distance<gun.Minimum*gun.Minimum || distance>gun.Range*gun.Range)continue;
+            inRange=true;
+            if(InSight(gun,target,i))return null;
+        }
+        return inRange?"A wall or roof blocks the shot. Try another angle.":"The target is outside weapon range.";
     }
     private IEnumerable<Gizmo> CombatCommands()
     {
-        foreach(var group in new[]{FireGroup.Mounts,FireGroup.Doors,FireGroup.Rockets}){
-            if(!HasGun(group))continue;
-            bool doors=group==FireGroup.Doors, rockets=group==FireGroup.Rockets;
-            string icon=doors?"Doors":rockets?"Rocket":"Mount";
-            string label=doors?"Door fire":rockets?"Fire rocket":"Mount fire";
-            string desc=rockets?"Turn the aircraft to line up each pod, then fire one rocket per pod. The pilot keeps your flight path. The short yellow line shows the tube direction. It turns red when lined up. Manual only. Keep the blast area clear.":
-                (doors?"Open the doors and use the riders’ own guns. Riders can be hit by ground fire.":"Use the gunner’s fitted weapons.")+
-                " Track a hostile target or fire one burst at a cell. Orders take priority over automatic fire.";
-            yield return SkyUI.Button(icon,label,desc,()=>PickTarget(group,icon),GroupProblem(group));
-            if(rockets)continue;
+        foreach(var gizmo in MountCommands())yield return gizmo;
+        if(HasGun(FireGroup.Doors)){
+            yield return SkyUI.Button("Doors","Door fire",
+                "Open the doors and have riders fire their own guns. Riders can be hit from the ground while exposed.",
+                ()=>PickTarget(FireGroup.Doors,"Doors"),GroupProblem(FireGroup.Doors));
             yield return new Command_Toggle {
-                icon=SkyUI.Icon(doors?"AutoDoors":"AutoMount"),
-                defaultLabel=doors?"Auto doors":"Auto mounts",
-                defaultDesc=(doors?"Opens the side doors and exposes the shooters to ground fire. ":"")+"Engage visible hostiles automatically when there is no manual order. Explosives, overhead fire and special effects require a direct order. Cease fire clears all orders.",
-                isActive=()=>Automatic(group),
-                toggleAction=()=>SetAutomatic(group,!Automatic(group))
+                icon=SkyUI.Icon("AutoDoors"),
+                defaultLabel="Auto doors",
+                defaultDesc="Open the doors and engage visible hostiles automatically. Explosives and special effects require a direct order.",
+                isActive=()=>doorAuto,
+                toggleAction=()=>SetAutomatic(FireGroup.Doors,!doorAuto)
             };
         }
         if(stations!=null && (mountAuto || doorAuto || stations.Any(s=>s.target.IsValid || s.reloading)))
@@ -167,18 +163,28 @@ public sealed partial class Helicopter
             foreach(var g in base.GetGizmos())yield return g;
             yield break;
         }
+        var engine=ignition.GetGizmos().OfType<Command_Toggle>()
+            .FirstOrDefault(cmd=>cmd.hotKey==KeyBindingDefOf.Command_ColonistDraft);
         if(!Airborne){
-            yield return SkyUI.Button("Takeoff","Lift off","Start a flight on this map. Use the standard Vehicle Framework launcher to travel to another tile.",()=>Lift(),LiftProblem());
+            // VF hides the switch on immobile vehicles. When it does offer
+            // the switch, keep its existing position in the command group.
+            if(engine!=null && (MovementPermissions & VehiclePermissions.Mobile)==0)yield return FlightSwitch(engine);
+            foreach(var g in base.GetGizmos())yield return engine!=null && g==engine?FlightSwitch(engine):CargoCommand(g);
+            foreach(var gizmo in MountCommands())yield return gizmo;
             yield return SkyUI.Button("Fit","Fit weapons","Install aircraft weapons through Customize, fit colony guns from cargo or choose ammunition.",()=>Find.WindowStack.Add(new FlightPanel(this)));
-            foreach(var g in base.GetGizmos())yield return g;
             yield break;
         }
-        string busy=CanSteer?null:forced?$"Emergency descent ({EmergencyText}).":CheckingFlight?"Checking flight controls.":CableBusy?"Wait for the winch to line up or finish.":"Wait for takeoff or landing to finish.";
+        if(engine!=null)yield return FlightSwitch(engine);
+        // Reuse VF's cached tank slider, including its order, hotkey, target
+        // and auto-refuel state. VF shows it for a single selection only.
+        foreach(var gizmo in CompFueledTravel.CompGetGizmosExtra())
+            if(gizmo is Gizmo_RefuelableFuelTravel)yield return gizmo;
+        string busy=SteeringProblem;
         string stow=CableBusy?"Stow the winch first.":busy;
         if(CanHoldWinch)yield return new Command_Toggle {
             icon=SkyUI.Icon("Winch"),
             defaultLabel="Hold winch",
-            defaultDesc="Keep the load suspended once clear of the ground. Fly to or orbit with it hanging, or hover to let the swing settle. Switch off to reel it in. The crew recovers the line automatically near obstacles.",
+            defaultDesc="Keep the load suspended once clear of the ground. Right-click to fly or choose Orbit. Stop to let the swing settle. Switch off to reel it in. The crew recovers the line automatically near obstacles.",
             isActive=()=>WinchHeld,
             toggleAction=()=>SetWinchHeld(!WinchHeld)
         };
@@ -187,14 +193,13 @@ public sealed partial class Helicopter
             CanRewind?null:trip?.reverse==true?"Reeling in.":"The handoff is complete.");
         string sling=trip==null?"":trip.picking?" Wait for lift clearance, then fly with the load. Enable Hold winch to keep it suspended.":
             " Moving before touchdown cancels the delivery and brings the load back up.";
-        yield return SkyUI.Button("Move","Fly to","Move to a cell and hover. Fly over obstacles while keeping the hull inside the map."+sling,
-            ()=>Pick(OnMap(),"Move",t=>FlyTo(t.Cell),"Choose a point farther from the edge."),busy);
-        yield return SkyUI.Button("Hover","Hover",CableBusy?"Cancel a queued move or brake gently with a load on the line.":"Hold here. A stationary hover enables hoist and freight operations.",()=>Hold(),busy);
-        yield return SkyUI.Button("Orbit","Orbit","Choose a radius and direction, then select the center. The radius shortens near map edges."+sling,SelectOrbit,busy);
-        yield return SkyUI.Button("Land","Land","Choose a facing, then click a clear site. The entire footprint must stay clear until touchdown."+
-            (Spec.amphibious?" The floats permit shallow-water landings.":""),()=>ChoosePad(false),stow);
-        yield return SkyUI.Button("Depart","Leave map","Choose a world destination without landing. Everyone aboard travels with the aircraft. Pawns outside stay behind.",ChooseWorldRoute,busy??ExitProblem());
-        yield return SkyUI.Button("Panel","Crew panel","Inspect the crew, magazine levels, cargo and fitted ammunition.",()=>Find.WindowStack.Add(new FlightPanel(this)));
+        yield return SkyUI.Button("Orbit","Orbit","Click a center and then the rim, or drag out a circle. Use the rotation arrows to change direction. Right-click to cancel."+sling,SelectOrbit,busy);
+        foreach(var gizmo in CompVehicleLauncher.CompGetGizmosExtra()){
+            if(gizmo is Command_ActionHighlighter launch &&
+               (launch.icon==Vehicles.TexData.LaunchCommandTex || launch.defaultLabel=="CommandLaunchGroup".Translate()))
+                PrepareAirLaunch(launch);
+            yield return gizmo;
+        }
         if(wantDoors)
             yield return SkyUI.Button("Seal","Close doors","Stop the door shooters and pull them behind the hull. The mounted guns keep their orders.",CloseDoors);
         else
@@ -217,7 +222,7 @@ public sealed partial class Helicopter
                     ()=>Pick(OnMap(false,true,false),"Hook",t=>LiftPod(t.Thing as FreightPod),
                     "Choose a freight pod with a clear cable path.",_=>GenDraw.DrawRadiusRing(Position,SlingReach,SkyUI.Sea),
                     t=>HookProblem(t.Thing as FreightPod)),needHover);
-            else yield return SkyUI.Button("Release","Lower pod",$"Choose the facing and a clear patch of ground within {SlingReach} cells. The pilot turns to match and returns here after delivery. Contents stay inside.",()=>ChoosePad(true),needHover);
+            else yield return SkyUI.Button("Release","Lower pod",$"Choose the facing and a clear patch of ground within {SlingReach} cells. The pilot turns to match and returns here after delivery. Contents stay inside.",ChoosePodSite,needHover);
         }
         if(!forced && !CheckingFlight && !CableBusy)foreach(var command in CombatCommands())yield return command;
     }
@@ -228,20 +233,23 @@ public sealed partial class Helicopter
             DrawDescentPath();
             return;
         }
+        DrawRoute();
+        if(moveAfterClimb)GenDraw.DrawLineBetween(DrawPos,destination.ToVector3Shifted());
         if(MovingLoad){
             // The route line shows the destination. A separate arrow near
             // the shadow follows the actual velocity, including braking.
             var travel=new Vector3(vx,0f,vz).normalized;
             GenDraw.DrawArrowRotated(GroundCenter+travel*1.52f-Vector3.forward*.55f,TravelAngle,false);
         }
-        if(trip is {order:FlightMode.Transit or FlightMode.Orbit} && trip.goal.IsValid){
-            GenDraw.DrawLineBetween(DrawPos,trip.goal.ToVector3Shifted());
-            if(trip.order==FlightMode.Orbit)GenDraw.DrawRadiusRing(trip.goal,trip.circle,SkyUI.Amber);
+        if(!OrbitTargeter.Editing(this) && trip is {order:FlightMode.Transit or FlightMode.Orbit} && trip.goal.IsValid){
+            if(trip.order==FlightMode.Orbit)OrbitTargeter.DrawRing(trip.goal,trip.circle,trip.clockwise,false);
+            else GenDraw.DrawLineBetween(DrawPos,trip.goal.ToVector3Shifted());
         }
         if(mode is FlightMode.Transit or FlightMode.Approach or FlightMode.Landing or FlightMode.Orbit && destination.IsValid){
-            GenDraw.DrawLineBetween(DrawPos,destination.ToVector3Shifted());
-            if(mode==FlightMode.Orbit)GenDraw.DrawRadiusRing(destination,radius,SkyUI.Amber);
-            if(mode is FlightMode.Approach or FlightMode.Landing)SkyUI.Edge(destination,padFacing,def.size,CanSetDown(destination,padFacing));
+            if(mode!=FlightMode.Orbit)GenDraw.DrawLineBetween(DrawPos,destination.ToVector3Shifted());
+            else if(!OrbitTargeter.Editing(this) && trip is not {order:FlightMode.Orbit})
+                OrbitTargeter.DrawRing(destination,radius,clockwise,false);
+            if(mode is FlightMode.Approach or FlightMode.Landing)SkyUI.Edge(this.VehicleRect(destination,padFacing),CanSetDown(destination,padFacing));
         }
         if(stations==null)return;
         for(int i=0;i<stations.Count;i++){
@@ -271,14 +279,22 @@ public sealed partial class Helicopter
             if(Spawned && Pod is {} attached)info=info.TrimEnd()+"\n"+attached.CargoSummary;
             return emergency==FlightFault.None?info:$"Emergency landing ({EmergencyText}){ImpactSummary}\n"+info;
         }
-        float left=CompFueledTravel.Fuel;
-        string status=mode==FlightMode.Crashing?$"Emergency · {CrashStatus} ({EmergencyText})":forced?$"Emergency descent ({EmergencyText})":CheckingFlight?"Checking flight controls":LinePaused?LiftStatus:CableBusy?$"{LiftStatus} · {Progress:P0}":
-            mode==FlightMode.Orbit?$"Orbit · {radius:0.#} cells":mode.ToString();
-        if(SquadActive && !forced && !CheckingFlight)status=SquadStatus+status;
+        // VF already shows fuel, seats, doors and each gun's current order.
+        // Leave the inspector for flight state and time-sensitive information.
+        if(mode==FlightMode.Crashing)return $"Emergency · {CrashStatus} ({EmergencyText})";
+        if(forced)return $"Emergency descent ({EmergencyText})";
+        if(CheckingFlight)return "Checking flight controls";
+        string status=LinePaused?LiftStatus:CableBusy?$"{LiftStatus} · {Progress:P0}":mode switch {
+            FlightMode.Lifting=>"Taking off",
+            FlightMode.Hover=>Braking?"Braking to a hover":"Hovering",
+            FlightMode.Transit=>"Flying",
+            FlightMode.Orbit=>$"Orbiting · {radius:0.#} cells",
+            FlightMode.Approach=>"Approaching landing site",
+            FlightMode.Landing=>"Landing",
+            _=>mode.ToString()
+        };
+        if(SquadActive)status=SquadStatus+status;
         if(finishingOnBackup && CableBusy)status+=" · Checking individual controls";
-        string load=Pod!=null?$" · Pod {Pod.Hold.MassUsage:0.#}/{Pod.Hold.MassCapacity:0.#} kg":"";
-        string weapons=mountAuto && doorAuto?"Mounts and doors on automatic":mountAuto?"Mounts on automatic":doorAuto?"Door shooters on automatic":
-            stations?.Any(s=>s.target.IsValid)==true?"Engaging designated target":"Holding fire";
-        return $"{status}  ·  {left:0.#} chemfuel\n{AllPawnsAboard.Count} aboard{load}  ·  {CabinState}\n{weapons}";
+        return status;
     }
 }

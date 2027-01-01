@@ -654,7 +654,7 @@
       <li>
         <key>LS_Shrike_Mount1_Salvo</key>
         <label>Thistle rocket pod</label>
-        <description>Unguided rocket pod. Use Fire rocket to order a shot. Bring HE shells or the matching CE rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>Unguided rocket pod. Select the pod and pick a target. Without CE, bring chemfuel or high-explosive shells. With CE ammunition enabled, load compatible rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
         <icon>LowSkies/Icons/Salvo</icon>
         <work>50000</work>
         <gridCoordinate>(40, 11)</gridCoordinate>
@@ -903,7 +903,7 @@
       <li>
         <key>LS_Kestrel_Mount1_Salvo</key>
         <label>Thistle rocket pod (left)</label>
-        <description>Unguided rocket pod. Use Fire rocket to order a shot. Bring HE shells or the matching CE rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>Unguided rocket pod. Select the pod and pick a target. Without CE, bring chemfuel or high-explosive shells. With CE ammunition enabled, load compatible rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
         <icon>LowSkies/Icons/Salvo</icon>
         <work>50000</work>
         <gridCoordinate>(40, 6)</gridCoordinate>
@@ -1052,7 +1052,7 @@
       <li>
         <key>LS_Kestrel_Mount2_Salvo</key>
         <label>Thistle rocket pod (right)</label>
-        <description>Unguided rocket pod. Use Fire rocket to order a shot. Bring HE shells or the matching CE rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>Unguided rocket pod. Select the pod and pick a target. Without CE, bring chemfuel or high-explosive shells. With CE ammunition enabled, load compatible rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
         <icon>LowSkies/Icons/Salvo</icon>
         <work>50000</work>
         <gridCoordinate>(40, 16)</gridCoordinate>

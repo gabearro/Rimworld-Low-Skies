@@ -31,7 +31,7 @@ public sealed partial class Bench
         route.targets.Add(target);
         var picker=(ITargeterSource<GlobalTargetInfo,ArrivalOption>)craft.CompVehicleLauncher;
         var arrival=picker.Select(target).options.Cast<ArrivalOption>().Single(o=>o.arrivalAction is FlightArrival);
-        Check(!CargoButton(craft,"Leave map","Depart").Disabled,"can carry a load across the world");
+        Check(!LaunchButton(craft).Disabled,"can carry a load across the world");
         picker.OnTargetingFinished(route,arrival);
         Check(!craft.Spawned && craft.GetAerialVehicle()!=null,"loaded flight over a neighboring tile");
     }
@@ -39,7 +39,7 @@ public sealed partial class Bench
     {
         if(!Safe)return;
         active=true;reloaded=true;Write("LOADED  "+run);
-        if(run.StartsWith("crash") || run.StartsWith("squad") || run.StartsWith("guard") || run.StartsWith("mountstock") || run.StartsWith("scientist"))Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
+        if(run.StartsWith("crash") || run.StartsWith("squad") || run.StartsWith("guard") || run.StartsWith("mountstock") || run.StartsWith("mountreserve") || run.StartsWith("scientist"))Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
         if(run.StartsWith("raid") && MeasureStores){
             try{ObserveRaidReload();}
             catch(Exception e){End("FAIL  "+e);return;}
@@ -86,7 +86,7 @@ public sealed partial class Bench
     {
         // An explicitly copied older test save can be replayed under this
         // run name. The driver accepts only its own isolated -quicktest root.
-        if(!reloaded && run.Contains("replay") && (run.StartsWith("refits") || run.StartsWith("crashrecover") || run.StartsWith("sling") ||
+        if(!reloaded && run.Contains("replay") && (run.StartsWith("guardline") || run.StartsWith("refits") || run.StartsWith("crashrecover") || run.StartsWith("sling") ||
             run.StartsWith("raid") || run.StartsWith("mountswitch"))){
             var name="LS-test-"+run;
             if(!File.Exists(Path.Combine(folder,"Saves",name+".rws")))throw new InvalidOperationException("Missing test fixture "+name);

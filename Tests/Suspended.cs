@@ -135,11 +135,15 @@ public sealed partial class Bench
             if(phase==2){
                 int t=RigGet<int>("lineTicks");
                 if(t==Mark("FirstLine")+10){
-                    GizmoTarget(h,"Fly to",SlingFirst);RigCamera();
+                    Check(h.FlyTo(SlingFirst),"queue pickup departure");RigCamera();
                     Check(h.Mode==FlightMode.Hover && SlingValue<FlightMode>("order")==FlightMode.Transit,
                         "early order waits at the rescue site");
-                    Check(!h.LandAt(ReallyClear,Rot4.East) && CargoButton(h,"Leave map","Depart").Disabled &&
-                        CargoButton(h,"Land","Land").Disabled && !h.CombatReady,"landing, world travel and weapons interlocked");
+                    Check(!h.LandAt(ReallyClear,Rot4.East) && LaunchButton(h).Disabled &&
+                        !EngineSwitch(h).Disabled && !h.CombatReady,"landing, world travel and weapons interlocked, braking available");
+                    SwitchEngine(h);
+                    Check(SlingValue<FlightMode>("order")==FlightMode.Hover && h.CableBusy && h.Drafted &&
+                        EngineSwitch(h).Disabled,"Stop cancels only the departure, not the winch");
+                    Check(h.FlyTo(SlingFirst),"restore queued departure");
                 }
                 if(t>=Mark("FirstLine") && (t<Mark("Haul") || LineExtension>.731f) &&
                     (h.GroundCenter-initialSupport).MagnitudeHorizontal()>.001f)
@@ -180,7 +184,7 @@ public sealed partial class Bench
                     brakingAt=h.GroundCenter;
                     if(AutoBrake)Check(h.Mode==FlightMode.Transit && h.InMotion,"in motion approaching assigned hover");
                     else{
-                        Button(h,"Hover");Find.Selector.ClearSelection();
+                        SwitchEngine(h);Find.Selector.ClearSelection();
                         Check(h.Mode==FlightMode.Hover && h.InMotion,"hover starts braking without an instant stop");
                     }
                     SwingSample("brake");
@@ -210,7 +214,7 @@ public sealed partial class Bench
                             var barrier=h.Position+IntVec3.East*5;
                             foreach(var c in CellRect.CenteredOn(barrier,1,13))map.roofGrid.SetRoof(c,RoofDefOf.RoofConstructed);
                         }
-                        GizmoTarget(h,"Fly to",Obstacle?Relative(10,0):SlingEnd);
+                        Check(h.FlyTo(Obstacle?Relative(10,0):SlingEnd),"carry the suspended load");
                         Find.Selector.ClearSelection();
                     }
                 }

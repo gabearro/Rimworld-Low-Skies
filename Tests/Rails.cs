@@ -50,7 +50,17 @@ public sealed partial class Bench
                 bool pod=PairOfPods || h.MountCount==1 || i==1;
                 if(run.Contains("integrated"))InstallGun(h,i,pod?"Salvo":"Lance");
                 else Check(h.Fit(i,Add(h,ThingDef.Named(pod?"LS_Salvo":"LS_Lance"))),"fit station "+i);
-                if(pod)Supply(h,i,SweepRails?8:1);
+            }
+            // Stage each pod separately. A short common reserve could all fit
+            // in the first pod, leaving the other unable to join a volley.
+            for(int i=0;i<h.MountCount;i++){
+                if(h.GroupAt(i)!=FireGroup.Rockets)continue;
+                int rounds=SweepRails?8:1;
+                Supply(h,i,rounds);
+                PrimeTestGun(h,i);
+                var feed=Magazine(h,i);
+                Check(feed.CanFire && feed.Left==(!CE || Ammo?rounds:feed.Capacity) && feed.Reserve<=0,
+                    "independent pod load "+i);
             }
             Crew(h,"pilot");Crew(h,"gunner",true);
         }finally{Rand.PopState();}
@@ -81,7 +91,13 @@ public sealed partial class Bench
                 "all launches visible under the wing and aligned with the actual flight path");
             if(PairOfPods)Check(samples.Select(s=>s.tick).Distinct().Count()==samples.Count,"paired pods line up in sequence");
             Check(!h.Automatic(FireGroup.Rockets) && h.HoverReady && h.Position==origin,"pilot stayed on station throughout");
-            if(Ammo || !CE)Check(Magazine(h,h.MountCount-1).Reserve==0,"one round consumed per ordered pod");
+            for(int i=0;i<h.MountCount;i++){
+                if(h.GroupAt(i)!=FireGroup.Rockets)continue;
+                var feed=Magazine(h,i);
+                Check(h.GunAt(i).Shots==volleyNumber && (!CE || Ammo?
+                    feed.Left==0 && feed.Reserve==0:feed.Left+volleyNumber==feed.Capacity && feed.Reserve<0),
+                    "one round per volley from pod "+i);
+            }
             Write("END RAIL  frames="+frameCount);
             projection=null;End("COMPLETE");return;
         }

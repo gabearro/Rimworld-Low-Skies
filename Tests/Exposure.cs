@@ -12,6 +12,7 @@ namespace SkyTest;
 
 public sealed partial class Bench
 {
+    readonly VehicleUpgrade.RoleUpgrade doorArmor=new(){key="doors",editKey="doors",chanceToHit=.08f};
     Pawn shooterOnGround, frontRider, rearRider;
     Pawn[] seated;
     ThingDef testGun;
@@ -142,9 +143,12 @@ public sealed partial class Bench
     {
         if(phase==1 && h.HoverReady){
             Check(ProbeSeats(1,1,null,DamageDefOf.Bullet)==0,"closed has no direct route to a rider");
+            h.GetHandler("doors").role.AddUpgrade(doorArmor);
             Check(h.OpenDoors(),"open the cabin");phase=2;
         }
         if(phase==2 && h.DoorsOpen){
+            var role=h.GetHandler("doors").role;
+            Check(role.Exposed && role.ChanceToHit==0f,"open doors suppress the extra VF armor roll");
             TestDamage();
             phase=3;moment=elapsed;
         }
@@ -188,6 +192,10 @@ public sealed partial class Bench
         }
         if(phase==4 && elapsed-moment>60){
             Check(!h.DoorsExposed && ProbeSeats(1,1,null,DamageDefOf.Bullet)==0,"closing restores protection from direct hits");
+            var role=h.GetHandler("doors").role;
+            Check(!role.Exposed && role.ChanceToHit==.08f,"closing restores the VF seat upgrade");
+            role.RemoveUpgrade(doorArmor);
+            Check(role.ChanceToHit==h.VehicleDef.GetRole("doors").chanceToHit,"original seat chance survives a door cycle");
             if(!run.Contains("loss")){End("COMPLETE");return;}
             shooterOnGround.stances.stunner.StunFor(2000,h);
             Check(h.OpenDoors(),"reopen for incapacitation check");

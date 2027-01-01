@@ -140,11 +140,15 @@ public sealed partial class Bench
                 return t.defName+"="+(cargo+carried+loaded+spent);
             }));
         }
-        // Keep the 1.5 save fixture's format for its three distinct feeds.
+        // Track the three distinct feeds in the fixture's original order.
+        // Include the remaining shot from a partially consumed Steel item.
         return string.Join(" ",Enumerable.Range(0,3).Select(i=>{
             var mag=i==2?Ballistics.Current.Inspect(InspectDoorWeapon()):Magazine(h,i);
-            return mag.Reserve<0?"unlimited":mag.Cartridge.defName+"="+
-                (mag.Left+mag.Reserve+mag.PerShot*h.GunAt(i).Shots);
+            if(mag.Reserve<0)return "unlimited";
+            int credit=mag.UnitsPerItem>1 && h.Context(i).Gun?.Magazine is {} belt?
+                Traverse.Create(belt).Field("credit").GetValue<int>():0;
+            return mag.Cartridge.defName+"="+(mag.Reserve*mag.UnitsPerItem+
+                (mag.Left+credit+mag.PerShot*h.GunAt(i).Shots)*mag.ItemsPerShot);
         }));
     }
     void CheckSupplies(string when)
@@ -201,7 +205,8 @@ public sealed partial class Bench
                     "pending top-up and target restored on the home map");
                 CheckRaidSupply();
                 int count=h.cargoToLoad.Sum(q=>q.CountToTransfer);
-                Check(count==2+(Ammo?h.GunAt(0).Shots:0),"verified post-raid order exactly once after reload");
+                var rifle=Ammo?Magazine(h,0).Cartridge:null;
+                Check(count==3+(Ammo?50-Loose(rifle):0),"verified the spare-ammo deficit exactly once after reload");
                 if(h.AllPawnsAboard.Count!=0)h.DisembarkAll();
                 CheckHomeManifest("after disembarkation");
                 Check(h.AllPawnsAboard.Count==0 && h.cargoToLoad.Sum(q=>q.CountToTransfer)==count &&
@@ -229,6 +234,7 @@ public sealed partial class Bench
             }else{
                 map=raidTarget.Map;
                 h=map.listerThings.AllThings.OfType<Helicopter>().Single();
+                Check(h.Drafted && EngineSwitch(h).isActive(),"restore ignition on an airborne raid save");
                 Check(h.Airborne && h.Mode==FlightMode.Orbit && CrewAndGear()==File.ReadAllText(RaidRecord),"orbit and crew survive a raid-map save");
                 Check(map.mapPawns.AnyPawnBlockingMapRemoval,"map remains active after overflight save");
                 inboundCell=h.Position;
@@ -272,10 +278,21 @@ public sealed partial class Bench
                 }
             }
             else if(!run.Contains("integrated"))Check(h.Fit(0,Add(h,ThingDef.Named("LS_Belt"))) && h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"load Kestrel before launch");
+            ZeroSupplyPolicy(h);
+            if(!CE)Check(h.ChooseAmmo(1,ThingDef.Named("Shell_HighExplosive")),"select legacy HE rockets for this raid");
             bool separate=Ammo && run.Contains("pinned") && run.Contains("separate");
             if(separate)Supply(h,2,70);
             Supply(h,0,LiveRaid?120:50);Supply(h,1,1);
             if(!separate)Supply(h,2,70);
+            var pod=Magazine(h,1);
+            Check(pod.Capacity==(CE?12:16) && Ballistics.Current.Reload(h.Context(1),pod) &&
+                Magazine(h,1).Left==(pod.Cartridge==null?pod.Capacity:1),
+                "take the installed or legacy rocket pod through departure with its magazine loaded");
+            if(h.Context(0).Gun.BuiltIn!=null){
+                var belt=Magazine(h,0);
+                Check(belt.Capacity>0 && Ballistics.Current.Reload(h.Context(0),belt) && Magazine(h,0).Left>0,
+                    "begin the raid with a finite aircraft gun magazine");
+            }
             if(Ammo && run.Contains("pinned")){
                 Check((Magazine(h,0).Cartridge!=Magazine(h,2).Cartridge)==separate,
                     separate?"different types for door and mount":"shared type for door and mount");
@@ -314,6 +331,20 @@ public sealed partial class Bench
             "standard VF landing options retained");
         return stay;
     }
+    void EstimateTrip(PlanetTile tile)
+    {
+        float expectedFuel=h.CompVehicleLauncher.FuelNeededToLaunchAtDist(tile);
+        File.WriteAllText(Path.Combine(folder,run+".route"),FormattableString.Invariant($"{h.CompFueledTravel.Fuel:R} {expectedFuel:R}"));
+        Write($"WORLD LAUNCH  {h.CompFueledTravel.Fuel:0.000} fuel with VF estimate {expectedFuel:0.000}");
+    }
+    void CheckTrip()
+    {
+        var prediction=File.ReadAllText(Path.Combine(folder,run+".route")).Split(' ');
+        float actual=float.Parse(prediction[0],System.Globalization.CultureInfo.InvariantCulture)-h.CompFueledTravel.Fuel;
+        float estimate=float.Parse(prediction[1],System.Globalization.CultureInfo.InvariantCulture);
+        Write($"WORLD COST  {actual:F3} measured vs {estimate:F3} estimated");
+        Check(actual>0 && Math.Abs(actual-estimate)<Math.Max(.3f,estimate*.075f),"arrival fuel agrees with VF launch estimate");
+    }
     void SendFlight(MapParent destination,bool raid)
     {
         var order=AirOption(destination,raid);
@@ -327,7 +358,7 @@ public sealed partial class Bench
     {
         var target=new GlobalTargetInfo(parent);
         var choice=AirOption(parent,raid);
-        if(h.Airborne)Button(h,"Leave map");
+        if(h.Airborne)LaunchButton(h).action();
         else h.CompVehicleLauncher.CompGetGizmosExtra().OfType<Command_ActionHighlighter>().Single().action();
         var picker=Traverse.Create(typeof(TargeterDispatcher)).Property("Current").GetValue() as WorldTargeter<ArrivalOption>;
         Check(picker!=null && picker.TargetTexture!=null,"VF world targeter opened through the flight command");
@@ -374,8 +405,17 @@ public sealed partial class Bench
         Find.GameEnder.CheckOrUpdateGameOver();
         Check(!Find.GameEnder.gameEnding,"airborne crew keeps colony alive");
         var commands=h.GetGizmos().OfType<Command>().ToList();
-        foreach(var title in new[]{"Fly to","Orbit","Hover","Land","Leave map","Mount fire","Door fire"}
-            .Concat(TeamRaid?new[]{"Insert squad","Extract squad"}:new[]{"Fire rocket"})){
+        Check(commands.All(c=>c.defaultLabel is not ("Fly to" or "Hover" or "Land")) &&
+              EngineSwitch(h).defaultLabel=="VF_UndraftVehicle".Translate(),"arrival has one engine switch and no redundant flight buttons");
+        Check(!LaunchButton(h).Disabled,"world launch available on arrival");
+        var mounts=commands.OfType<Vehicles.Rendering.Command_TargeterCooldownAction>().ToArray();
+        int expected=Enumerable.Range(0,h.MountCount).Count(i=>h.Context(i).Gun!=null);
+        Check(mounts.Length==expected && expected>0 && mounts.All(m=>!m.Disabled && m.vehicle==h),
+            "all mounted guns have active VF turret commands on arrival");
+        Check(!commands.Any(c=>c.defaultLabel is "Mount fire" or "Auto mounts" or "Fire rocket"),
+            "no duplicate firing commands");
+        foreach(var title in new[]{"Orbit","Door fire"}
+            .Concat(TeamRaid?new[]{"Insert squad","Extract squad"}:Array.Empty<string>())){
             var command=commands.FirstOrDefault(c=>c.defaultLabel==title);
             Check(command!=null && !command.Disabled,"enabled on arrival "+title);
         }
@@ -412,6 +452,7 @@ public sealed partial class Bench
             phase=2;
         }
         if(phase==2 && (!run.Contains("air") || h.HoverReady)){
+            EstimateTrip(raidTarget.Tile);
             if(UseMenu){OpenOrderMenu(raidTarget,!RaidSite);phase=21;return;}
             SendFlight(raidTarget,!RaidSite);phase=22;
         }
@@ -447,6 +488,8 @@ public sealed partial class Bench
             map=raidTarget.Map;
             Check(map!=null && map!=homeMap && raidTarget.Faction.HostileTo(Faction.OfPlayer),"hostile map generated with correct relations");
             RaidEntryChecks(map);
+            Check(h.Drafted && EngineSwitch(h).isActive(),"ignition on after airborne arrival");
+            CheckTrip();
             Check(!raidTarget.ShouldRemoveMapNow(out _) && map.mapPawns.AnyPawnBlockingMapRemoval,"crewed helicopter keeps enemy map open");
             inboundCell=h.Position;
             Write("INBOUND  "+inboundCell+" facing "+h.Rotation+" guns "+h.GunAt(0).Shots);
@@ -525,9 +568,9 @@ public sealed partial class Bench
         if(phase==6 && UseMenu && elapsed-moment>96 && frames!=101){
             frames=101;Capture("orbit");
         }
-        // A CE rifle can start with an empty magazine and take several
-        // seconds to reload and aim. Allow a full circle before timing out.
-        if(phase==6 && elapsed-moment>255 && (elapsed-moment>1000 || (h.GunAt(0).Shots>0 && h.GunAt(2).Shots>0))){
+        // Give each gun a full reload plus time to aim and find an open arc.
+        if(phase==6 && elapsed-moment>255 && (elapsed-moment>1000+Math.Max(Magazine(h,0).ReloadTicks,Magazine(h,2).ReloadTicks) ||
+            h.GunAt(0).Shots>0 && h.GunAt(2).Shots>0)){
             Diagnose(h);
             Check(h.Mode==FlightMode.Orbit && h.GunAt(0).Shots>0 && h.GunAt(2).Shots>0,"mounted and personal guns fire during the raid");
             Check(h.GunAt(1).Shots==0,"rocket still requires an explicit order");
@@ -547,19 +590,24 @@ public sealed partial class Bench
             var shell=Magazine(h,1).Cartridge;
             Check(!map.IsPlayerHome && h.LastEmergency==FlightFault.None && h.cargoToLoad.NullOrEmpty() &&
                 ToLoad(shell)==0 && h.AmmoTarget(shell)==3,"normal touchdown away from home did not issue a request");
-            Check(SupplyRow(NewSupply(h),shell).Field("Request").GetValue<int>()==2,
-                "two missing rockets were available for a voluntary away load");
+            Check(InMagazine(1,shell)==1 && Loose(shell)==0 &&
+                SupplyRow(NewSupply(h),shell).Field("Request").GetValue<int>()==3,
+                "three spare rockets are available for a voluntary away load despite the loaded pod");
             Check(h.Lift(),"crew lifts off again from the raid");
             phase=42;return;
         }
         bool leavingOutpost=phase==42 && h.HoverReady;
         if(phase==9 || leavingOutpost){
-            if(!LiveRaid)Check(h.Hold() && h.HoverReady,"can resume orders before departure");
+            if(!LiveRaid && !h.HoverReady){
+                if(h.Mode!=FlightMode.Hover)Check(h.Hold(),"brake before departure");
+                return;
+            }
+            if(!LiveRaid)Check(h.HoverReady,"can resume orders before departure");
             if(run.Contains("topup"))CheckAwaySupply();
             if(run.Contains("outpost") && !leavingOutpost){
                 var away=GenRadial.RadialCellsAround(h.Position,42f,true).First(p=>h.CanSetDown(p,Rot4.North));
                 var stack=ThingMaker.MakeThing(Magazine(h,1).Cartridge);
-                stack.stackCount=2;
+                stack.stackCount=3;
                 var store=GenRadial.RadialCellsAround(away,12f,false).First(p=>p.InBounds(map) &&
                     !p.InHorDistOf(away,6f) && !p.Fogged(map) && p.Standable(map) && p.GetItemCount(map)==0);
                 GenSpawn.Spawn(stack,store,map);
@@ -568,12 +616,13 @@ public sealed partial class Bench
                 Check(!map.IsPlayerHome && h.LandAt(away,Rot4.North),"land voluntarily beside ammo in a marked home area on a hostile map");
                 phase=41;return;
             }
-            var depart=CargoButton(h,"Leave map","Depart");
+            var depart=LaunchButton(h);
             if(depart.Disabled)Write($"BLOCKED  {depart.disabledReason} at {h.Position} mode={h.Mode} fuel={h.CompFueledTravel.Fuel:F1} heading={h.Heading:F1}");
             if(run.Contains("overfire"))
                 Check(h.Height>.99f && h.IsBurning() && !h.HasAttachment(ThingDefOf.Fire) && h.AttachedExplosives==0,
                     "reproduced fire below the airborne footprint with a clear airframe");
             Check(!depart.Disabled,"departure control enabled");
+            EstimateTrip(homeMap.Tile);
             if(PadReturn){
                 var route=new TargetData<GlobalTargetInfo>();
                 route.targets.Add(new GlobalTargetInfo(homeMap.Parent));
@@ -592,7 +641,9 @@ public sealed partial class Bench
         }
         if(phase==10 && h.Spawned){
             map=homeMap;
+            if(!LostSite)CheckTrip();
             if(PadReturn){
+                Check(!h.Drafted,"engine stays off after a VF world landing");
                 Check(h.Map==map && !h.Airborne && h.Position==homeMap.Center+new IntVec3(-28,0,-26) && Claims.ClaimedBy(h.Position)==h,
                     "ordinary VF landing at the home pad after airborne departure");
                 Check(h.GunAt(0).Shots>0 && h.GunAt(1).Shots==0,"fitted weapons retain firing history on a normal landing");
@@ -601,6 +652,7 @@ public sealed partial class Bench
                 End("COMPLETE");return;
             }
             RaidEntryChecks(map);
+            Check(h.Drafted && EngineSwitch(h).isActive(),"ignition on after airborne arrival");
             Check((LostSite || TeamRaid?h.GunAt(0).Shots==0:h.GunAt(0).Shots>0) && h.GunAt(1).Shots==0,"fitted weapons retain firing history");
             if(LiveRaid)Check(!h.Automatic(FireGroup.Mounts) && !h.Automatic(FireGroup.Doors) &&
                 !h.GunAt(0).Target.IsValid && !h.GunAt(2).Target.IsValid,"leave combat orders at the enemy settlement");

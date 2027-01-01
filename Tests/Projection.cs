@@ -120,11 +120,12 @@ public sealed partial class Bench
         Crew(h,"pilot");Crew(h,"gunner",true);DoorCrew(h,0);
         string gun=run.Contains("stock")?"Gun_AssaultRifle":"LS_Lance";
         Check(h.Fit(0,Add(h,ThingDef.Named(gun))) && h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"fit gun and rockets");
+        if(!CE && run.Contains("stock"))
+            Check(h.ChooseAmmo(1,ThingDef.Named("Shell_HighExplosive")),"use the old one-shell rocket load");
         Supply(h,0,45);Supply(h,1,3);Supply(h,2,60);
-        for(int i=0;i<3;i++){
-            var comp=(h.Context(i).Gun.Weapon as ThingWithComps)?.AllComps.FirstOrDefault(c=>c.GetType().Name=="CompAmmoUser");
-            if(comp!=null)AccessTools.Method(comp.GetType(),"ResetAmmoCount").Invoke(comp,new object[]{null});
-        }
+        // This frame-by-frame test follows muzzle alignment, including a
+        // change of heading. The combat tests exercise the reload timers.
+        for(int i=0;i<3;i++)PrimeTestGun(h,i);
         InstallProbes();
         CameraAt(Relative(0,2),9f);
         Check(h.Lift(),"lift for projectile checks");
@@ -164,6 +165,8 @@ public sealed partial class Bench
             Check(samples.All(s=>s.seen && s.error<.001f),"every drawn flash coincides with projectile start");
             Check(samples.Where(s=>s.rocket).All(s=>s.tube && s.flight),"both rockets departed forward from the rendered center tube");
             Check(h.GunAt(1).Shots==2 && h.GunAt(0).Shots+h.GunAt(1).Shots+h.GunAt(2).Shots==samples.Count,"all live rounds accounted for");
+            CheckAircraftRounds(h,1,3);
+            if(!run.Contains("stock"))CheckAircraftRounds(h,0,45);
             Write($"MEASURED  shots={samples.Count}, peak error={samples.Max(s=>s.error):F6} cells");
             projection=null;End("COMPLETE");return;
         }

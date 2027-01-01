@@ -42,6 +42,7 @@ public sealed partial class Helicopter
         rail.weapon?.GetModExtension<AircraftWeapon>()!=null && rail.weapon.BaseMass<=Spec.maxGunMass+.001f;
     internal void InstallRail(int slot,ThingDef weapon,bool restoring)
     {
+        if(!restoring){ReleaseMagazine(slot);SetMountAutomatic(slot,false);}
         fixedGuns??=new ThingDef[MountCount];
         fixedGuns[slot]=weapon;
         if(restoring)return; // Saved ammunition, targets, bursts and timers belong to this gun.
@@ -51,10 +52,12 @@ public sealed partial class Helicopter
         s.fitted=null;
         s.cartridge=null;
         s.Forget();
-        s.checkedWeapon=s.reloading=false;
+        s.StopReload();
+        s.checkedWeapon=false;
         s.lastShot=-100;
         s.due=s.scanAt=0;
         Synchronize(slot);
+        InitialQuota(slot);
     }
     internal string RailProblem(HardpointUpgrade rail)
     {

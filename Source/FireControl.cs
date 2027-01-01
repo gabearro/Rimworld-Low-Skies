@@ -15,12 +15,35 @@ public enum FireGroup { Mounts, Doors, Rockets }
 public sealed class Station : IExposable
 {
     internal Thing fitted;
+    internal AircraftMagazine belt;
     internal ThingDef cartridge;
+    internal string stockRound;
+    internal int stockCount;
     internal int due, burst, shots, scanAt;
     internal int lastShot=-100,obstructed;
     internal Vector3 lastBearing;
     internal int ShotAge=>Find.TickManager.TicksGame-lastShot;
     internal bool aimed, reloading, manual;
+    internal bool requestedReload;
+    internal string reloadType;
+    internal int reloadDuration, reloadItems;
+    internal void StartReload(Feed feed,int now,bool requested=false,FiringContext shot=default)
+    {
+        reloading=true;burst=0;aimed=false;
+        requestedReload=requested;
+        reloadType=feed.Cartridge?.defName;
+        reloadDuration=Math.Max(1,feed.ReloadTicks);
+        // A later delivery cannot buy extra shells with time already paid.
+        reloadItems=feed.Cartridge!=null && Ballistics.Current is IItemizedReload loader
+            ?loader.CountItems(shot,feed):0;
+        due=now+reloadDuration;
+    }
+    internal void StopReload()
+    {
+        if(reloading)due=0;
+        reloading=requestedReload=false;
+        reloadType=null;reloadDuration=reloadItems=0;
+    }
     internal LocalTargetInfo target=LocalTargetInfo.Invalid;
     internal Pawn operatorPawn;
     internal GunSpec gun;
@@ -64,24 +87,28 @@ public sealed class Station : IExposable
         if(checkedWeapon && lastWeapon==item && lastHardpoint==hardpoint && who==operatorPawn)return;
         if(checkedWeapon){
             Forget();
-            reloading=false;
-            if(lastWeapon!=item || lastHardpoint!=hardpoint)cartridge=null;
+            StopReload();
+            if(lastWeapon!=item || lastHardpoint!=hardpoint){cartridge=null;stockRound=null;stockCount=0;}
         }
         lastWeapon=item;
         operatorPawn=who;
         lastHardpoint=hardpoint;
         gun=hardpoint!=null?GunSpec.IntegratedWeapon(hardpoint):GunSpec.For(item,!door);
+        if(!door && gun?.BuiltIn!=null)gun.Magazine=belt??=new AircraftMagazine();
         // A mod list or CE generic-ammo change can retire a saved choice.
         // Never reinterpret a pending attack as permission to use a different load.
         if(gun!=null && cartridge!=null && !Ballistics.Current.Choices(gun).Contains(cartridge)){
-            cartridge=null;Forget();reloading=false;
+            cartridge=null;Forget();StopReload();
         }
         checkedWeapon=true;
     }
     public void ExposeData()
     {
         Scribe_References.Look(ref fitted,"gun");
+        Scribe_Deep.Look(ref belt,"lsMagazine");
         Scribe_Defs.Look(ref cartridge,"cartridge");
+        Scribe_Values.Look(ref stockRound,"lsStockRound");
+        Scribe_Values.Look(ref stockCount,"lsStockCount");
         Scribe_TargetInfo.Look(ref target,"target",LocalTargetInfo.Invalid);
         Scribe_Values.Look(ref manual,"manual");
         Scribe_Values.Look(ref due,"due");
@@ -90,13 +117,31 @@ public sealed class Station : IExposable
         Scribe_Values.Look(ref obstructed,"lsObstructed");
         Scribe_Values.Look(ref aimed,"aimed");
         Scribe_Values.Look(ref reloading,"reloading");
+        Scribe_Values.Look(ref requestedReload,"lsReloadRequested");
+        Scribe_Values.Look(ref reloadType,"lsReloadType");
+        Scribe_Values.Look(ref reloadDuration,"lsReloadDuration");
+        Scribe_Values.Look(ref reloadItems,"lsReloadItems");
     }
 }
 
 public sealed partial class Helicopter
 {
     private List<Station> stations;
-    private bool mountAuto, doorAuto;
+    private int automaticMounts;
+    private bool doorAuto;
+    private bool mountAuto=>automaticMounts!=0;
+    internal bool AutomaticAt(int slot)=>IsDoor(slot)?doorAuto:
+        (automaticMounts&(1<<slot))!=0 && GroupAt(slot)==FireGroup.Mounts;
+    internal void SetMountAutomatic(int slot,bool enabled)
+    {
+        if(slot<0 || slot>=MountCount)return;
+        if(enabled && Context(slot).Gun is {Rocket:false} && !Ballistics.Current.Inspect(Context(slot)).ManualOnly)
+            automaticMounts|=1<<slot;
+        else{
+            automaticMounts&=~(1<<slot);
+            if(!GunAt(slot).Manual)GunAt(slot).Forget();
+        }
+    }
     public bool Automatic(FireGroup group) => group==FireGroup.Mounts?mountAuto:group==FireGroup.Doors && doorAuto;
     public int MountCount => Spec.mounts;
     public int StationCount => Spec.mounts+(GetHandler("doors")?.role.Slots ?? 0);
@@ -116,7 +161,9 @@ public sealed partial class Helicopter
         var who=seats!=null && number<seats.thingOwner.Count?seats.thingOwner[number]:null;
         var rail=door?null:InstalledGun(i);
         if(!door && s.fitted!=null && (rail!=null || s.fitted.Destroyed || inventory==null || !inventory.innerContainer.Contains(s.fitted))){
-            s.fitted=null;s.cartridge=null;s.Forget();s.reloading=false;
+            ReleaseMagazine(i);
+            SetMountAutomatic(i,false);
+            s.fitted=null;s.cartridge=null;s.Forget();s.StopReload();
         }
         s.ChangeGear(door?who?.equipment?.Primary:s.fitted,who,rail,door);
     }
@@ -126,7 +173,8 @@ public sealed partial class Helicopter
         var s=GunAt(i);
         return new FiringContext(this,s.gun,s.operatorPawn,IsDoor(i),s.cartridge);
     }
-    public FireGroup GroupAt(int i)=>IsDoor(i)?FireGroup.Doors:Context(i).Gun?.Rocket==true?FireGroup.Rockets:FireGroup.Mounts;
+    private static FireGroup GroupFor(FiringContext shot)=>shot.Door?FireGroup.Doors:shot.Gun?.Rocket==true?FireGroup.Rockets:FireGroup.Mounts;
+    public FireGroup GroupAt(int i)=>IsDoor(i)?FireGroup.Doors:GroupFor(Context(i));
     public bool HasGun(FireGroup group)
     {
         for(int i=0;i<StationCount;i++)if(GroupAt(i)==group && Context(i).Gun!=null)return true;
@@ -134,14 +182,20 @@ public sealed partial class Helicopter
     }
     partial void SaveEquipment()
     {
-        if(Scribe.mode==LoadSaveMode.Saving && stations!=null && inventory!=null)
-            for(int i=0;i<MountCount;i++)Synchronize(i);
         Scribe_Collections.Look(ref stations,"lsStations",LookMode.Deep);
-        Scribe_Values.Look(ref mountAuto,"lsAutomaticMounts");
+        bool allMounts=mountAuto;
+        Scribe_Values.Look(ref allMounts,"lsAutomaticMounts");
+        Scribe_Values.Look(ref automaticMounts,"lsAutomaticMountMask",-1);
+        if(Scribe.mode==LoadSaveMode.LoadingVars && automaticMounts<0)
+            automaticMounts=allMounts?(1<<MountCount)-1:0;
         Scribe_Values.Look(ref doorAuto,"lsAutomaticDoors");
     }
     partial void ParkedTick()
     {
+        int now=Find.TickManager.TicksGame;
+        if(stations!=null)for(int i=0;i<Math.Min(stations.Count,MountCount);i++)
+            if(stations[i].reloading && stations[i].due<=now)CompleteReload(i,Context(i));
+        ParkedSupply(now);
         if(!this.IsHashIntervalTick(60))return;
         if(stations!=null)for(int i=0;i<MountCount;i++)Synchronize(i);
     }
@@ -167,8 +221,12 @@ public sealed partial class Helicopter
     {
         if(FitProblem(slot,item)!=null)return false;
         var s=GunAt(slot);
+        if(s.fitted==item)return true;
+        ReleaseMagazine(slot);
+        SetMountAutomatic(slot,false);
         s.fitted=item;
         Synchronize(slot);
+        InitialQuota(slot);
         return true;
     }
     public bool ChooseAmmo(int slot,ThingDef def)
@@ -179,18 +237,18 @@ public sealed partial class Helicopter
         var s=GunAt(slot);
         if(s.cartridge==def)return true;
         s.cartridge=def;
+        if(s.stockRound!=null)InitialQuota(slot);
         // A shot authorized for one kind of payload must not silently launch another.
         s.Forget();
-        if(s.reloading){s.reloading=false;s.due=0;}
+        s.StopReload();
         return true;
     }
-    public bool CanShoot(int i)
-    {
-        var ctx=Context(i);
-        return ctx.Gun!=null && ctx.Shooter!=null && GetHandler(ctx.Door?"doors":"gunner").CanOperateRole(ctx.Shooter) &&
-               ctx.Shooter.Faction==Faction && !ctx.Shooter.WorkTagIsDisabled(WorkTags.Violent) &&
-               !ctx.Shooter.InMentalState && !ctx.Shooter.Downed && !ctx.Shooter.Dead;
-    }
+    public bool CanShoot(int i)=>StationReady(Context(i));
+    // Both positions are VF turret roles. Let the handler check faction,
+    // violent work, consciousness, manipulation and other operator limits.
+    private bool StationReady(FiringContext shot)=>
+        shot.Gun!=null && shot.Shooter!=null && GetHandler(shot.Door?"doors":"gunner") is {} seat &&
+        (seat.role.HandlingTypes&HandlingType.Turret)!=0 && seat.CanOperateRole(shot.Shooter);
     public bool CombatReady => InFlightControl && !CableBusy && !forced && !CheckingFlight && Spawned && Faction==Faction.OfPlayer;
     public bool TargetAllowed(LocalTargetInfo aim,bool manual)
     {
@@ -208,11 +266,12 @@ public sealed partial class Helicopter
         if(t is Pawn pawn)return !pawn.Dead && !pawn.Downed && !pawn.IsPsychologicallyInvisible() && pawn.HostileTo(this);
         return t is Building && (t.HostileTo(this) || (manual && t.Faction==null && t.def.useHitPoints));
     }
-    private bool InSight(GunSpec gun,LocalTargetInfo aim)
+    private bool InSight(GunSpec gun,LocalTargetInfo aim,int slot)
     {
         int d2=Position.DistanceToSquared(aim.Cell);
-        if(d2<gun.Minimum*gun.Minimum || d2>gun.Range*gun.Range || aim.Cell.Roofed(Map) || Position.Roofed(Map) || Position.Fogged(Map))return false;
-        return GenSight.LineOfSight(Position,aim.Cell,Map,true);
+        if(d2<gun.Minimum*gun.Minimum || d2>gun.Range*gun.Range)return false;
+        // Test the possible shot without changing the station's current aim.
+        return AirSight.Clear(Map,LaunchPoint(ProjectedGun(slot,true,aim)),aim);
     }
     private bool BlastClear(LocalTargetInfo aim,Feed feed)
     {
@@ -231,14 +290,15 @@ public sealed partial class Helicopter
         }
         return true;
     }
-    public bool OrderFire(FireGroup group,LocalTargetInfo aim)
+    public bool OrderFire(FireGroup group,LocalTargetInfo aim)=>OrderFire(group,aim,-1);
+    private bool OrderFire(FireGroup group,LocalTargetInfo aim,int slot)
     {
         if(!CombatReady || !TargetAllowed(aim,true))return false;
         bool assigned=false;
         for(int i=0;i<StationCount;i++){
-            if(GroupAt(i)!=group || !CanShoot(i))continue;
             var shot=Context(i);
-            if(!InSight(shot.Gun,aim))continue;
+            if((slot>=0 && slot!=i) || GroupFor(shot)!=group || !StationReady(shot))continue;
+            if(!InSight(shot.Gun,aim,i))continue;
             if(IsDoor(i) && !LoneRider && !aim.HasThing && !InDoorArc(i-MountCount,aim.Cell))continue;
             var ammo=Ballistics.Current.Inspect(shot);
             if(!(ammo.CanFire || ammo.CanLoad) || !BlastClear(aim,ammo))continue;
@@ -256,16 +316,20 @@ public sealed partial class Helicopter
     {
         if(group==FireGroup.Rockets)return;
         if(group==FireGroup.Doors && enabled && !OpenDoors())return;
-        if(group==FireGroup.Mounts)mountAuto=enabled;else doorAuto=enabled;
+        if(group==FireGroup.Mounts){
+            for(int i=0;i<MountCount;i++)SetMountAutomatic(i,enabled);
+            return;
+        }
+        doorAuto=enabled;
         for(int i=0;i<StationCount;i++)
             if(GroupAt(i)==group && !GunAt(i).Manual)GunAt(i).Forget();
     }
     public void HoldFire()
     {
         CloseDoors();
-        mountAuto=doorAuto=false;
+        automaticMounts=0;doorAuto=false;
         if(stations==null)return;
-        foreach(var s in stations){s.Forget();s.reloading=false;}
+        foreach(var s in stations){s.Forget();s.StopReload();}
     }
     partial void CeaseFire()=>HoldFire();
 
@@ -283,7 +347,7 @@ public sealed partial class Helicopter
                 if(!LoneRider)continue;
                 d2+=100000; // Prefer visible targets on this side before crossing.
             }
-            if(d2>=distance || !TargetAllowed(t,false) || target.ThreatDisabled(this) || !InSight(gun,t))continue;
+            if(d2>=distance || !TargetAllowed(t,false) || target.ThreatDisabled(this) || !InSight(gun,t,slot))continue;
             distance=d2;best=t;
         }
         return best!=null?new LocalTargetInfo(best):LocalTargetInfo.Invalid;
@@ -299,13 +363,9 @@ public sealed partial class Helicopter
         if(state.due>now)return;
         var shot=Context(i);
         var gun=shot.Gun;
-        if(gun==null || !CanShoot(i)){state.Forget();state.reloading=false;return;}
-        bool auto=Automatic(GroupAt(i));
-        if(state.reloading){
-            var reload=Ballistics.Current.Inspect(shot);
-            if(reload.CanLoad)Ballistics.Current.Reload(shot,reload);
-            state.reloading=false;
-        }
+        if(!StationReady(shot)){state.Forget();state.StopReload();return;}
+        bool auto=AutomaticAt(i);
+        if(state.reloading)CompleteReload(i,shot);
         if(state.target.IsValid && !TargetAllowed(state.target,state.manual))state.Forget();
         if(!state.target.IsValid){
             if(!auto || now<state.scanAt)return;
@@ -320,12 +380,11 @@ public sealed partial class Helicopter
             state.aimed=false;state.burst=0;state.due=now+8;
             return;
         }
-        if(!InSight(gun,state.target)){state.WaitForOpening(now);return;}
+        if(!InSight(gun,state.target,i)){state.WaitForOpening(now);return;}
         var ammo=Ballistics.Current.Inspect(shot);
         if(!state.manual && ammo.ManualOnly){state.Forget();state.scanAt=now+90;return;}
         if(ammo.CanLoad){
-            state.reloading=true;state.burst=0;state.aimed=false;
-            state.due=now+ammo.ReloadTicks;
+            state.StartReload(ammo,now,shot:shot);
             return;
         }
         if(!ammo.CanFire){
@@ -348,10 +407,8 @@ public sealed partial class Helicopter
             state.due=now+1;return;
         }
         var muzzle=LaunchPoint(pose);
-        var muzzleCell=muzzle.Yto0().ToIntVec3();
-        if(!muzzleCell.InBounds(Map) || muzzleCell.Fogged(Map) || muzzleCell.Roofed(Map) ||
-           !GenSight.LineOfSight(muzzleCell,state.target.Cell,Map,true)){
-            // A wing can skim a ridge even when the center has line of sight.
+        if(!AirSight.Clear(Map,muzzle,state.target)){
+            // A fixed rail can turn between acquiring the target and firing.
             state.WaitForOpening(now);return;
         }
         state.obstructed=0;

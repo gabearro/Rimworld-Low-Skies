@@ -79,10 +79,10 @@ public sealed partial class Bench
             if(frames>=59 && frames<109 && (frames-59)%10==0)Capture("view"+((frames-59)/10));
             if(frames==111){Find.ScreenshotModeHandler.Active=false;CameraAt(h.Position,10);ShowActions(h);}
             if(frames==121)Capture("menu");
-            if(frames==125)Button(h,"Crew panel");
+            if(frames==125)InspectAircrew(h);
             if(frames==132)Capture("panel");
             if(frames==138){
-                Find.WindowStack.Windows.FirstOrDefault(x=>x.GetType().Name=="FlightPanel")?.Close();
+                Find.Selector.ClearSelection();
                 if(run.Contains("save")){Reload();return;}
                 phase=5;
             }

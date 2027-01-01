@@ -17,7 +17,7 @@ public sealed partial class Bench
     int checkpoint,previous,initialMag,initialReserve;
     bool CE => ModsConfig.IsActive("CETeam.CombatExtended");
     bool Ammo => CE && run.IndexOf("noammo",StringComparison.OrdinalIgnoreCase)<0;
-    bool ReloadSeen;
+    bool ReloadSeen,cannonReloadSeen,podReloadSeen;
     Helicopter flanker,gunShip;
     IntVec3 Relative(int x,int z)=>origin+new IntVec3(x,0,z);
     Thing Add(Pawn p,ThingDef def,int count=1)
@@ -26,18 +26,74 @@ public sealed partial class Bench
         if(!p.inventory.innerContainer.TryAdd(item,false))throw new Exception("Could not load "+item);
         return item;
     }
+    // Aircraft quantities are shots. Supply physical items only, leaving
+    // both loading and timing to the gun unless a test explicitly preloads.
     void Supply(Helicopter craft,int slot,int count=36)
     {
         var s=craft.Context(slot);
         if(s.Gun==null)throw new Exception("No gun for "+craft.def+" #"+slot);
         var feed=Ballistics.Current.Inspect(s);
         Write("FEED  "+s.Gun.WeaponDef+" => "+feed.Projectile+" "+feed.Summary);
-        if(Ammo || (!CE && s.Gun.Rocket)){
+        if(s.Gun.BuiltIn!=null){
+            var (capacity,ticks,perItem)=s.Gun.WeaponDef.defName switch{
+                "LS_Belt"=>(CE?200:75,CE?468:144,CE?1:4),
+                "LS_Hammer"=>(CE?100:50,CE?468:144,CE?1:2),
+                "LS_Lance"=>(CE?50:30,CE?468:210,1),
+                "LS_Salvo"=>(CE?12:16,CE?432:732,1),
+                _=>throw new Exception("Unknown aircraft gun "+s.Gun.WeaponDef)
+            };
+            int perShot=!CE && feed.Cartridge==ThingDefOf.Chemfuel?10:1;
+            Check(feed.Capacity==capacity && feed.ReloadTicks==ticks && feed.UnitsPerItem==perItem &&
+                feed.ItemsPerShot==perShot,"aircraft magazine, timer and item conversion for "+s.Gun.WeaponDef);
+            if(!CE)Check(feed.Cartridge==(s.Gun.Rocket?s.Preferred??ThingDefOf.Chemfuel:ThingDefOf.Steel),
+                "vanilla hardpoint uses steel, chemfuel or the selected legacy shell");
+            count=(count+perItem-1)/perItem*perShot;
+        }
+        if(Ammo || (!CE && s.Gun.BuiltIn!=null)){
             Check(feed.Cartridge!=null,"ammunition required on "+s.Gun.WeaponDef+" ("+feed.Cartridge+")");
             if(s.Door){doorAmmo=feed.Cartridge;initialMag=feed.Left;initialReserve=feed.Reserve+count;}
-            Add(s.Door?s.Shooter:craft,feed.Cartridge,count);
+            while(count>0){
+                int stack=Math.Min(count,feed.Cartridge.stackLimit);
+                Add(s.Door?s.Shooter:craft,feed.Cartridge,stack);
+                count-=stack;
+            }
         }
-        else Check(feed.Reserve==-1,"unlimited feed on "+s.Gun.WeaponDef);
+        else Check(feed.Reserve==-1 && feed.Cartridge==null,"no loose ammunition required on "+s.Gun.WeaponDef);
+    }
+    void PrimeTestGun(Helicopter craft,int slot)
+    {
+        var shot=craft.Context(slot);
+        var feed=Ballistics.Current.Inspect(shot);
+        if(feed.CanLoad)Check(Ballistics.Current.Reload(shot,feed),"load test gun from its actual supplies");
+        Check(Magazine(craft,slot).CanFire,"gun ready after preloading "+slot);
+    }
+    // For these tests each aircraft gun has its own cargo type. Count the
+    // physical stacks rather than deriving a second copy from Feed.Reserve.
+    void CheckAircraftRounds(Helicopter craft,int slot,int issued)
+    {
+        var feed=Magazine(craft,slot);
+        int shots=craft.GunAt(slot).Shots;
+        if(CE && !Ammo){
+            Check(feed.Cartridge==null && feed.Reserve==-1 && feed.Left+shots==feed.Capacity,
+                "CE ammo off uses one timed magazine without consuming cargo");
+            return;
+        }
+        var ammo=feed.Loaded??feed.Cartridge;
+        int loose=craft.inventory.innerContainer.TotalStackCountOfDef(ammo);
+        int supplied=(issued+feed.UnitsPerItem-1)/feed.UnitsPerItem*feed.UnitsPerItem;
+        Check(loose==feed.Reserve && loose%feed.ItemsPerShot==0 &&
+            loose/feed.ItemsPerShot*feed.UnitsPerItem+feed.Left+shots==supplied,
+            $"conserved {ammo} on {craft.def} slot {slot}, cargo {loose}, loaded {feed.Left}, fired {shots}");
+    }
+    void ObserveInitialLoad(int slot,int issued,ref bool observed)
+    {
+        var station=h.GunAt(slot);
+        if(observed || !station.Reloading || station.Remaining<=0)return;
+        var feed=Magazine(h,slot);
+        Check(station.Shots==0 && feed.Left==0 && station.Remaining<=feed.ReloadTicks &&
+            (feed.Reserve<0 || feed.Reserve==issued*feed.ItemsPerShot),
+            "reload timer started before any cargo was spent on slot "+slot);
+        observed=true;
     }
     Building Wall(int x,int z)
     {
@@ -73,6 +129,7 @@ public sealed partial class Bench
             Check(File.ReadAllText(data)==h.GunAt(0).Weapon.ThingID+" "+h.GunAt(1).Weapon.ThingID+" "+h.Context(2).Gun.Weapon.ThingID,"weapon identities survived save");
             Check(h.Airborne && h.Mode==FlightMode.Orbit && h.Automatic(FireGroup.Mounts) && !h.Automatic(FireGroup.Doors),"mode and independently selected fire policy persisted");
             Check(!h.Automatic(FireGroup.Rockets) && h.GunAt(1).Shots==1,"rocket order stays single");
+            CheckAircraftRounds(h,0,20);CheckAircraftRounds(h,1,1);
             h.HoldFire();
             Check(!h.Automatic(FireGroup.Mounts) && !h.GunAt(0).Target.IsValid,"cease fire clears automatic and manual orders");
             h.Hold();
@@ -133,14 +190,20 @@ public sealed partial class Bench
         if(phase==1 && h.HoverReady && flanker.HoverReady && gunShip.HoverReady){
             Check(!gunShip.OrderFire(FireGroup.Mounts,Relative(16,3)) && !h.OrderFire(FireGroup.Doors,flanker),"no pilot gunnery or deliberate friendly target");
             if(Ammo || !CE)Check(!h.OrderFire(FireGroup.Rockets,Relative(17,-12)),"avoid friendly blast zone");
-            Check(h.Orbit(Relative(-2,16),16),"enter combat orbit");
+            // The pod may finish reloading anywhere on this circuit. The
+            // mark stays 15–25 cells away, outside its 13-cell minimum.
+            Check(h.Orbit(Relative(-2,16),20),"enter combat orbit");
             Aim(h,FireGroup.Mounts,dummy);
             Aim(h,FireGroup.Doors,dummy);
-            Aim(h,FireGroup.Rockets,Relative(18,9));
+            Aim(h,FireGroup.Rockets,Relative(3,16));
             Aim(flanker,FireGroup.Mounts,pier);
             phase=2;checkpoint=elapsed;
         }
-        if(phase==2 && elapsed-checkpoint>1000){
+        if(phase==2){
+            ObserveInitialLoad(0,20,ref cannonReloadSeen);
+            ObserveInitialLoad(1,1,ref podReloadSeen);
+        }
+        if(phase==2 && elapsed-checkpoint>1150){
             Diagnose(h);Diagnose(flanker);
             Check(h.GunAt(0).Shots>0 && h.GunAt(2).Shots>0 && h.Mode==FlightMode.Orbit,"mounted cannon and door rifle fired in moving orbit");
             Check(flanker.GunAt(0).Shots>0,"mounted colony rifle fired");
@@ -148,15 +211,17 @@ public sealed partial class Bench
             Check(dummy.Destroyed || dummy.HitPoints<dummy.MaxHitPoints,"damage from orbit");
             Check(pier.Destroyed || pier.HitPoints<pier.MaxHitPoints,"damage from hovering colony rifle");
             Check(h.GunAt(1).Shots==1,"one deliberate rocket");
-            if(CE)Check(ReloadSeen,"timed magazine reload");
+            if(CE)Check(ReloadSeen,"timed colony gun reload");
+            Check(cannonReloadSeen && podReloadSeen,"both aircraft weapons observed reloading before firing");
+            CheckAircraftRounds(h,0,20);CheckAircraftRounds(h,1,1);
             if(Ammo){
                 var mag=Magazine(h,2);
                 Check(mag.Reserve+mag.Left+h.GunAt(2).Shots==initialReserve+initialMag,"conserve rifleman ammunition across reloads");
-                Check(Magazine(h,0).Reserve+h.GunAt(0).Shots==20,"cannon draws exact ammunition from cargo");
                 var f=Magazine(flanker,0);
                 Check(f.Reserve+f.Left+flanker.GunAt(0).Shots==32,"mounted colony rifle conserves magazine plus cargo");
             }
-            if(Ammo || !CE)Check(Magazine(h,1).Reserve==0 && !h.OrderFire(FireGroup.Rockets,Relative(10,9)),"empty pod cannot fire");
+            if(Ammo || !CE)Check(Magazine(h,1).Left==0 && Magazine(h,1).Reserve==0 &&
+                !h.OrderFire(FireGroup.Rockets,Relative(3,16)),"empty pod cannot fire at the same in-range mark");
             h.HoldFire();flanker.HoldFire();
             h.SetAutomatic(FireGroup.Mounts,true);
             Reload();return;
@@ -165,6 +230,7 @@ public sealed partial class Bench
             Diagnose(h);
             Check(h.GunAt(0).Shots>previous,"automatic fire acquired a hostile mech");
             Check(h.GunAt(1).Shots==1,"automatic fire never spent another rocket");
+            CheckAircraftRounds(h,0,20);CheckAircraftRounds(h,1,1);
             h.HoldFire();End("COMPLETE");
         }
     }

@@ -34,7 +34,7 @@ public sealed partial class Bench
                 rider.equipment.DestroyAllEquipment();
                 rider.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
                 if(!run.Contains("integrated"))Check(craft.Fit(0,Add(craft,ThingDef.Named("LS_Lance"))),"fit cannon "+i);
-                Supply(craft,0,20);Supply(craft,1,45);
+                Supply(craft,1,45);
             }
             Check(craft.Lift(),"departure "+i);
         }
@@ -45,10 +45,13 @@ public sealed partial class Bench
         var clock=Find.TickManager;clock.CurTimeSpeed=TimeSpeed.Paused;
         for(int step=0;step<7;step++){
             clock.DoSingleTick();
+            watchAircraftLoads?.Invoke();
             if(phase==1 && line.All(c=>c.HoverReady)){
                 for(int i=0;i<2;i++){
                     int x=i==0?-17:17;
+                    Supply(line[i],0,20);
                     Aim(line[i],FireGroup.Mounts,Relative(x+9,15));
+                    WatchAircraftLoad(line[i],0,20);
                     Aim(line[i],FireGroup.Doors,Relative(x,-13));
                     Check(line[i+2].FlyTo(Relative(x+12,-20)),"gearbox test route "+i);
                 }
@@ -70,7 +73,7 @@ public sealed partial class Bench
                 Check(times[(1,0)]<times[(0,0)] && Mathf.Abs(times[(1,0)]-times[(0,0)]*.8f)<=1.01f,"mounted sight reduces real warm-up by 20 percent within tick rounding");
                 Check(times[(1,1)]==times[(0,1)],"door shooters unchanged");
                 foreach(var craft in line.Take(2)){
-                    if(Ammo)Check(Magazine(craft,0).Reserve+craft.GunAt(0).Shots==20,"ammunition conserved");
+                    CheckAircraftRounds(craft,0,20);
                     craft.HoldFire();
                 }
                 End("COMPLETE");return;

@@ -31,7 +31,10 @@ internal sealed class Descent : IExposable
     internal float releaseHeight,releaseYaw;
     internal int separationTicks;
     internal float Drag=>skid==ImpactSurface.Rough?.00155f:separatedCrane?.00020f:.00070f;
-    internal float AirBrake=>separatedCrane?.10f:.30f;
+    // Retain the initial velocity and bearing. A faster entry loses more
+    // speed during the glide so the ground slide cannot span half a map.
+    internal float AirBrake=>Mathf.Max(separatedCrane?.10f:.30f,
+        1f-(separatedCrane?3.8f:6.2f)/Mathf.Max(.01f,Speed));
     internal float Progress=>Mathf.Clamp01(age/(float)Math.Max(1,duration));
     internal float Height=>altitude*(1f-Progress*(.23f+.77f*Progress));
     internal float Speed=>Mathf.Sqrt(dx*dx+dz*dz)*60f;
@@ -110,6 +113,7 @@ public sealed partial class Helicopter
         CancelCable();
         CeaseFire();
         ShutCabin();
+        ClearRoute();
         mode=FlightMode.Crashing;
         vx=fall.dx;vz=fall.dz;
         padFacing=FlightView;
@@ -190,7 +194,7 @@ public sealed partial class Helicopter
     {
         ImpactSurface result=height>0f?ImpactSurface.None:ImpactSurface.Ground;
         cell=center;struck=null;
-        foreach(var c in GenAdj.OccupiedRect(center,facing,def.size)){
+        foreach(var c in this.VehicleRect(center,facing)){
             var roof=c.GetRoof(map);
             if(roof?.isThickRoof==true){cell=c;struck=null;return ImpactSurface.Mountain;}
             var things=map.thingGrid.ThingsListAtFast(c);
@@ -203,7 +207,7 @@ public sealed partial class Helicopter
                 ImpactSurface kind;
                 if(height<=.34f && t is VehiclePawn && t is not Helicopter{Airborne:true})kind=ImpactSurface.Vehicle;
                 else if(height<=.32f && t is Building && (t.def.fillPercent>.15f ||
-                        t.def.passability==Traversability.Impassable))kind=ImpactSurface.Structure;
+                        t.def.ImpassableForVehicles()))kind=ImpactSurface.Structure;
                 else if(height<=.49f && t is Plant plant && plant.def.plant.IsTree)kind=ImpactSurface.Trees;
                 else continue;
                 if(kind>result || (kind==result && struck==null)){result=kind;cell=c;struck=t;}
@@ -226,7 +230,9 @@ public sealed partial class Helicopter
     {
         // Rotor loss leaves less time to flare. A wall intercepts horizontal
         // energy that open terrain dissipates through the slide.
-        float cruise=Mathf.Clamp(fall.Speed/8f,0f,1.25f);
+        // World arrivals use approach speeds. A local crash can start at
+        // full cruise, so continue to distinguish fast and slow impacts.
+        float cruise=Mathf.Clamp(fall.Speed/(fall.overland?8f:21f),0f,1.25f);
         float sink=emergency switch {
             FlightFault.Rotor=>.31f,FlightFault.Airframe=>.42f,FlightFault.Integrity=>.24f,FlightFault.Controls=>.21f,
             FlightFault.Fuel=>.11f,_=>.145f

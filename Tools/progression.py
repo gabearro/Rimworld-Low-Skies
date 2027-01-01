@@ -159,7 +159,7 @@ def write_progression(fleet):
                 'Belt':'Light belt gun. Fires six rounds per burst.',
                 'Hammer':'Heavy gun. Fires three rounds per burst.',
                 'Lance':'20 mm cannon. Fires two rounds per burst.',
-                'Salvo':'Unguided rocket pod. Use Fire rocket to order a shot. Bring HE shells or the matching CE rockets.'
+                'Salvo':'Unguided rocket pod. Select the pod and pick a target. Without CE, bring chemfuel or high-explosive shells. With CE ammunition enabled, load compatible rockets.'
             }[mount['profile']]
             tech=next(title for key,title,*_ in projects if key==mount['research'][-1])
             info+=' Requires '+tech+'.'

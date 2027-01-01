@@ -91,11 +91,21 @@ public sealed partial class Bench
                 var feed=Magazine(craft,0);
                 // VF can reposition a spawned vehicle to a clear pad before hover.
                 LocalTargetInfo aim=craft.Position+targets[craft];
+                if(run.Contains("overwall")){
+                    int step=targets[craft].z>0?1:-1;
+                    int offset=Math.Max(4,Math.Abs(targets[craft].z)/3);
+                    for(int x=-4;x<=4;x++){
+                        var c=craft.Position+new IntVec3(x,0,offset*step);
+                        GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall,ThingDefOf.Steel),c,map);
+                        map.roofGrid.SetRoof(c,RoofDefOf.RoofConstructed);
+                    }
+                    Check(!GenSight.LineOfSight(craft.Position,aim.Cell,map),"ground line blocked in native range "+gun.WeaponDef);
+                }
                 if(!craft.OrderFire(FireGroup.Mounts,aim)){
                     var state=Traverse.Create(craft);
                     var cell=aim.Cell;
                     Write($"DECLINED  {gun.WeaponDef} position={craft.Position} at={cell} target={craft.TargetAllowed(aim,true)} combat={craft.CombatReady} shooter={craft.CanShoot(0)} " +
-                        $"manual={feed.ManualOnly} ready={feed.CanFire} reload={feed.CanLoad} sight={state.Method("InSight",gun,aim).GetValue<bool>()} clear={state.Method("BlastClear",aim,feed).GetValue<bool>()} " +
+                        $"manual={feed.ManualOnly} ready={feed.CanFire} reload={feed.CanLoad} sight={state.Method("InSight",gun,aim,0).GetValue<bool>()} clear={state.Method("BlastClear",aim,feed).GetValue<bool>()} " +
                         $"range={gun.Minimum}-{gun.Range} roof={cell.Roofed(map)} fog={cell.Fogged(map)} items={string.Join(",",cell.GetThingList(map))} crew={craft.Context(0).Shooter} {feed.Summary}");
                     throw new InvalidOperationException("order declined "+gun.WeaponDef);
                 }

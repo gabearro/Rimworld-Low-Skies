@@ -20,7 +20,7 @@ public sealed partial class Helicopter
     private Rot4 podFacing=Rot4.North;
     public LiftJob Operation => line;
     public bool CableBusy => line!=LiftJob.Idle;
-    public bool HoverReady => mode==FlightMode.Hover && !forced && !CheckingFlight && !CableBusy;
+    public bool HoverReady => mode==FlightMode.Hover && !Braking && !forced && !CheckingFlight && !CableBusy;
     public float Progress => !CableBusy || trip==null ? 0f :
         Mathf.Clamp01((float)lineTicks/(trip.free?trip.Return+17:trip.Duration));
     partial void SaveCable()

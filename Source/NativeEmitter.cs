@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -21,7 +22,21 @@ internal sealed class NativeEmitter
         AccessTools.FieldRefAccess<Verb_ShootBeam,MoteDualAttached>("mote");
     private static readonly Action<Verb> Pulse=AccessTools.MethodDelegate<Action<Verb>>(
         AccessTools.Method(typeof(Verb),"TryCastNextBurstShot"),virtualCall:false);
+    // A native verb is unique to this physical mount. Only that verb gets
+    // elevated sight, never a ground pawn carrying another copy of the gun.
+    private static readonly ConditionalWeakTable<Verb,NativeEmitter> Mounts=new();
     private Verb action;
+    private Vector3 origin;
+
+    internal static bool Mounted(Verb verb,out Vector3 muzzle)
+    {
+        if(verb.caster is Helicopter {Airborne:true,Spawned:true} && Mounts.TryGetValue(verb,out var mount)){
+            muzzle=mount.origin;
+            return true;
+        }
+        muzzle=default;
+        return false;
+    }
 
     public static bool Fire(FiringContext shot,LocalTargetInfo target,Vector3 muzzle)
     {
@@ -32,6 +47,7 @@ internal sealed class NativeEmitter
     private bool Emit(FiringContext shot,LocalTargetInfo target,Vector3 muzzle)
     {
         var gun=shot.Gun;
+        origin=muzzle;
         if(action==null){
             var original=gun.Weapon.TryGetComp<CompEquippable>();
             if(original==null)return false;
@@ -39,6 +55,7 @@ internal sealed class NativeEmitter
             action.verbTracker=original.VerbTracker;
             action.verbProps=gun.Verb;
             action.caster=shot.Ship;
+            Mounts.Add(action,this);
             action.preventFriendlyFire=true;
             NonInterrupting(action)=true;
             Aim(action)=target;
@@ -73,7 +90,46 @@ internal sealed class NativeEmitter
     {
         if(action==null || action.caster!=craft || Remaining(action)<=0 || action.CurrentTarget!=target ||
             (target.HasThing && !target.Thing.Spawned) || !target.Cell.InBounds(craft.Map))return;
+        origin=muzzle;
         action.BurstingTick();
         if(action is Verb_ShootBeam b)Align(b,craft,muzzle);
     }
+}
+
+// Beam verbs perform another 2D sight test inside the burst, after the mount
+// has checked range, safety, ammunition and the chosen target. Use that same
+// firing position for the beam and every cell it sweeps across.
+[HarmonyPatch(typeof(Verb),nameof(Verb.TryFindShootLineFromTo))]
+internal static class MountedShootLine
+{
+    static bool Prefix(Verb __instance,LocalTargetInfo targ,ref ShootLine resultingLine,ref bool __result)
+    {
+        if(!NativeEmitter.Mounted(__instance,out var muzzle))return true;
+        var map=__instance.caster.Map;
+        resultingLine=new ShootLine(muzzle.ToIntVec3(),targ.Cell);
+        __result=(!targ.HasThing || targ.Thing.Map==map) && targ.Cell.InBounds(map) &&
+            !targ.Cell.Fogged(map) && AirSight.Clear(map,muzzle,targ);
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Verb_ShootBeam),"TryGetHitCell")]
+internal static class MountedBeamSweep
+{
+    static bool Prefix(Verb_ShootBeam __instance,IntVec3 source,IntVec3 targetCell,ref IntVec3 hitCell,ref bool __result)
+    {
+        if(!NativeEmitter.Mounted(__instance,out var muzzle))return true;
+        var props=__instance.verbProps;
+        __result=(!props.beamCantHitWithinMinRange || source.DistanceTo(targetCell)>=props.minRange) &&
+            AirSight.Clear(__instance.caster.Map,muzzle,targetCell);
+        hitCell=__result?targetCell:IntVec3.Invalid;
+        return false;
+    }
+}
+
+[HarmonyPatch(typeof(Verb_ShootBeam),"HitCell")]
+internal static class MountedBeamImpact
+{
+    static bool Prefix(Verb_ShootBeam __instance,IntVec3 cell)=>
+        !NativeEmitter.Mounted(__instance,out var muzzle) || AirSight.Clear(__instance.caster.Map,muzzle,cell);
 }

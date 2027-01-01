@@ -147,7 +147,7 @@ public sealed partial class Helicopter
     private List<(IntVec3 offset,float height)> ProjectedApproach(Vector3 course)
     {
         var trace=new List<(IntVec3,float)>();
-        var velocity=new Vector2(course.x,course.z)*(Spec.mapSpeed/60f);
+        var velocity=new Vector2(course.x,course.z)*(Spec.maneuverSpeed/60f);
         var path=Descent.Start(worldFault,1f,velocity,true);
         Vector2 pos=Vector2.zero;
         for(path.age=1;path.age<=path.duration+Descent.MaxSlide;path.age++){
@@ -233,7 +233,7 @@ public sealed partial class Helicopter
         SpawnInAir(map,cell,face);
         yaw=worldBearing;
         worldBearing=0f;
-        vx=course.x*Spec.mapSpeed/60f;vz=course.z*Spec.mapSpeed/60f;
+        vx=course.x*Spec.maneuverSpeed/60f;vz=course.z*Spec.maneuverSpeed/60f;
         BeginDescent(fault,true);
         if(fresh)((RecoverySite)map.Parent).BeginRecovery(this,site!=under);
         else Warn($"Going down ({EmergencyText}).");

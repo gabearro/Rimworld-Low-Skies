@@ -3,7 +3,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>LS_Belt</defName>
     <label>Rill light belt gun</label>
-    <description>A light belt-fed gun that fits all five helicopters. The gunner fires six rounds per burst. Research the Lantern to unlock it.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
+    <description>A light belt-fed gun that fits all five helicopters. The gunner fires six rounds per burst. Research the Lantern to unlock it. Without CE, one steel makes four shots.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>1</stackLimit>
     <techLevel>Industrial</techLevel>
@@ -40,6 +40,12 @@
         <interval>6</interval>
         <warmup>34</warmup>
         <cooldown>73</cooldown>
+        <magazine>75</magazine>
+        <reloadTicks>144</reloadTicks>
+        <shotsPerItem>4</shotsPerItem>
+        <itemsPerShot>1</itemsPerShot>
+        <ceMagazine>200</ceMagazine>
+        <ceReloadTicks>468</ceReloadTicks>
         <rocket>false</rocket>
       </li>
     </modExtensions>
@@ -47,7 +53,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>LS_Hammer</defName>
     <label>Rasp heavy gun</label>
-    <description>A heavy gun that fires three rounds per burst. Research the Gannet to unlock it. It fits every helicopter except the Lantern.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
+    <description>A heavy gun that fires three rounds per burst. Research the Gannet to unlock it. It fits every helicopter except the Lantern. Without CE, one steel makes two shots.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>1</stackLimit>
     <techLevel>Industrial</techLevel>
@@ -85,6 +91,12 @@
         <interval>11</interval>
         <warmup>45</warmup>
         <cooldown>103</cooldown>
+        <magazine>50</magazine>
+        <reloadTicks>144</reloadTicks>
+        <shotsPerItem>2</shotsPerItem>
+        <itemsPerShot>1</itemsPerShot>
+        <ceMagazine>100</ceMagazine>
+        <ceReloadTicks>468</ceReloadTicks>
         <rocket>false</rocket>
       </li>
     </modExtensions>
@@ -92,7 +104,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>LS_Lance</defName>
     <label>Borer 20 mm cannon</label>
-    <description>A 20 mm cannon that fires two rounds per burst. Research the Shrike to unlock it. Only the Shrike and Kestrel can carry it.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
+    <description>A 20 mm cannon that fires two rounds per burst. Research the Shrike to unlock it. Only the Shrike and Kestrel can carry it. Without CE, each shot uses one steel.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>1</stackLimit>
     <techLevel>Industrial</techLevel>
@@ -131,6 +143,12 @@
         <interval>14</interval>
         <warmup>55</warmup>
         <cooldown>142</cooldown>
+        <magazine>30</magazine>
+        <reloadTicks>210</reloadTicks>
+        <shotsPerItem>1</shotsPerItem>
+        <itemsPerShot>1</itemsPerShot>
+        <ceMagazine>50</ceMagazine>
+        <ceReloadTicks>468</ceReloadTicks>
         <rocket>false</rocket>
       </li>
     </modExtensions>
@@ -138,7 +156,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>LS_Salvo</defName>
     <label>Thistle rocket pod</label>
-    <description>Research Aircraft rockets to fit this pod to a Shrike or Kestrel. Fire rocket orders one unguided shot per ready pod. The pilot turns to line up each shot. Keep friendlies clear. Without CE, each shot uses one high-explosive shell. With CE ammunition enabled, check the Crew panel for compatible rockets.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
+    <description>Research Aircraft rockets to fit this pod to a Shrike or Kestrel. Select the pod and pick a target for one unguided shot. Each ready pod can fire once with a paired order. The pilot turns to line up each shot. Keep friendlies clear. Without CE, each rocket uses 10 chemfuel or one high-explosive shell. With CE ammunition enabled, open the reload menu to choose a compatible rocket.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>1</stackLimit>
     <techLevel>Industrial</techLevel>
@@ -177,6 +195,12 @@
         <interval>1</interval>
         <warmup>75</warmup>
         <cooldown>290</cooldown>
+        <magazine>16</magazine>
+        <reloadTicks>732</reloadTicks>
+        <shotsPerItem>1</shotsPerItem>
+        <itemsPerShot>10</itemsPerShot>
+        <ceMagazine>12</ceMagazine>
+        <ceReloadTicks>432</ceReloadTicks>
         <rocket>true</rocket>
       </li>
     </modExtensions>

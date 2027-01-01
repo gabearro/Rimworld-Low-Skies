@@ -72,7 +72,7 @@ public sealed partial class Bench
         if(run.Contains("ignition"))CheckNewFire();
         var fire=PadFlame();
         Check(h.IsBurning() && !h.HasAttachment(ThingDefOf.Fire) && h.Height>.99f,"RimWorld sees ground fire inside footprint");
-        Check(!h.CanSetDown(h.Position,h.Rotation) && !CargoButton(h,"Leave map","Depart").Disabled,
+        Check(!h.CanSetDown(h.Position,h.Rotation) && !LaunchButton(h).Disabled,
             "can depart above fire but cannot land on it");
         fire.Destroy();
         if(h.TryGetComp<CompAttachBase>()!=null){
@@ -80,13 +80,13 @@ public sealed partial class Bench
             attached.fireSize=1f;
             attached.AttachTo(h);
             GenSpawn.Spawn(attached,h.Position,map);
-            Check(h.HasAttachment(ThingDefOf.Fire) && CargoButton(h,"Leave map","Depart").Disabled,
+            Check(h.HasAttachment(ThingDefOf.Fire) && LaunchButton(h).Disabled,
                 "a fire attached to the aircraft blocks departure");
             attached.Destroy();
         }
-        Check(!CargoButton(h,"Leave map","Depart").Disabled,"safe airframe can leave");
+        Check(!LaunchButton(h).Disabled,"safe airframe can leave");
         h.AddTimedExplosion(new TimedExplosion.Data(new IntVec2(0,0),5000,1,DamageDefOf.Bomb,1));
-        Check(h.AttachedExplosives>0 && CargoButton(h,"Leave map","Depart").Disabled,
+        Check(h.AttachedExplosives>0 && LaunchButton(h).Disabled,
             "a live attached explosive still blocks departure");
         End("COMPLETE");
     }
@@ -210,6 +210,7 @@ public sealed partial class Bench
                 var state=Traverse.Create(h);
                 Check(h.CableBusy && h.Mode==FlightMode.Hover && !patient.Spawned && h.LastEmergency==FlightFault.None,
                     "reload with the original patient still suspended");
+                Check(h.Drafted && EngineSwitch(h).Disabled,"active engine protected while resuming a suspended lift");
                 Check(state.Field("finishingOnBackup").GetValue<bool>(),"backup check survived the save");
                 if(h.GetStatValue(VehicleStatDefOf.FlightControl)>0)OffsetControl(true);
                 var progress=h.Progress;
@@ -231,6 +232,15 @@ public sealed partial class Bench
                 Check(h.CableBusy && h.Progress==previous,"still on the same handoff at tick 19");
                 guardPilot=h.GetHandler("passenger").thingOwner[0];
                 Check(h.RemovePawn(guardPilot) && h.TryAddPawn(guardPilot,h.GetHandler("pilot")),"restore pilot after reload");
+                if(run.Contains("legacy")){
+                    Find.TickManager.DoSingleTick();
+                    Check(h.Drafted && h.CableBusy && h.LastEmergency==FlightFault.None,
+                        "restore VF ignition when the returning pilot resumes an old winch save");
+                    float oldFuel=h.CompFueledTravel.Fuel;
+                    Find.TickManager.DoSingleTick();
+                    Check(h.CompFueledTravel.ConsumptionRatePerTick<=0f || h.CompFueledTravel.Fuel<oldFuel,
+                        "VF resumes fuel use after the pilot returns");
+                }
                 phase=4;
             }else{
                 Check(h.Airborne && h.LastEmergency==FlightFault.Fuel && !h.CableBusy && !h.CanSteer,"actual emergency retained through reload");
@@ -281,6 +291,11 @@ public sealed partial class Bench
                 Check(h.Hoist(patient),"hoist patient");phase=2;
             }else if(phase==2 && !patient.Spawned && h.CableBusy){
                 if(run.Contains("groundfire"))CheckSurfaceFlames();
+                var engine=EngineSwitch(h);
+                Check(engine.Disabled && h.Drafted,"engine shutdown is blocked during a hoist");
+                h.ignition.Drafted=false;
+                engine.toggleAction();
+                Check(h.CableBusy && h.Drafted && h.Mode==FlightMode.Hover,"stale shutdown or ground damage cannot strand a passenger");
                 Check(!h.LandAt(origin,Rot4.North) && h.HasEnoughOperators && h.GetStatValue(VehicleStatDefOf.FlightControl)>0,"stable hover with a pilot and functioning controls");
                 h.CompVehicleLauncher.flightSpeedModifier=-h.GetStatValue(VehicleStatDefOf.FlightSpeed);
                 Check(h.CompVehicleLauncher.FlightSpeed==0f,"zero world speed during lift");
@@ -297,6 +312,7 @@ public sealed partial class Bench
                 if(run.Contains("savecheck")){
                     Check(h.RemovePawn(guardPilot) && h.TryAddPawn(guardPilot,h.GetHandler("passenger")),"pilot moves before reload");
                     for(int t=0;t<10;t++)clock.DoSingleTick();
+                    if(run.Contains("legacy"))Traverse.Create(h.ignition).Field("drafted").SetValue(false);
                     Reload();return;
                 }
                 phase=4;

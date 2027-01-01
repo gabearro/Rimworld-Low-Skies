@@ -53,8 +53,10 @@ public sealed partial class Bench
                 if(i==0)p.apparel.Wear(FlightKit("Apparel_SimpleHelmet"));
                 if(i==2)p.apparel.Wear(FlightKit("Apparel_FlakVest"));
             }
+            Supply(h,0,45);
+            PrimeTestGun(h,0);
             if(CE){
-                for(int i=0;i<5;i++){
+                for(int i=1;i<5;i++){
                     var gun=h.Context(i).Gun;
                     var ammo=(gun.Weapon as ThingWithComps)?.AllComps.FirstOrDefault(x=>x.GetType().Name=="CompAmmoUser");
                     if(ammo!=null)AccessTools.Method(ammo.GetType(),"ResetAmmoCount").Invoke(ammo,new object[]{null});
