@@ -28,19 +28,67 @@ public sealed partial class Bench
     bool WorldPod=>run.Contains("pod");
     bool ThreatCheck=>run.Contains("attack") || RetrieveCrew;
     bool RetrieveCrew=>run.Contains("rescue");
+    bool HomeRidge=>ExistingMap && run.Contains("ridge");
+    IntVec3 homeRock;
+    string homeMedicine;
+
+    // The departure pad is near the map center. A real world emergency
+    // enters from a different edge on every generated map. Prepare a
+    // landing strip on that bearing before the last VF fuel tick.
+    void PrepareHomeApproach()
+    {
+        var direction=Quaternion.AngleAxis(courseIn,Vector3.up)*Vector3.forward;
+        float reach=Mathf.Min(map.Size.x,map.Size.z)*.5f-h.Border-21f;
+        var center=(map.Center.ToVector3Shifted()-direction*reach).ToIntVec3();
+        Flat(center,37,37);
+        Write($"APPROACH  prepared soil at {center} on course {courseIn:0.0}");
+    }
+
+    void PlaceHomeRidge()
+    {
+        // Commit to the same entry before adding an obstacle to the path.
+        var course=Quaternion.AngleAxis(h.Heading,Vector3.up)*Vector3.forward;
+        homeRock=(h.GroundCenter+course*11f).ToIntVec3();
+        Check(homeRock.InBounds(map) && homeRock.GetEdifice(map)==null &&
+            !homeRock.Roofed(map) && homeRock.GetFirstPawn(map)==null,"ridge test lane was clear");
+        GenSpawn.Spawn(ThingMaker.MakeThing(ThingDef.Named("Granite")),homeRock,map);
+        map.roofGrid.SetRoof(homeRock,RoofDefOf.RoofRockThick);
+    }
+
+    void CheckHomeRidge()
+    {
+        Check(h.Destroyed && h.LastImpact==ImpactSurface.Mountain &&
+            homeRock.GetEdifice(map)?.def.defName=="Granite" && homeRock.GetRoof(map)?.isThickRoof==true,
+            "a full speed mountain impact wrecked the helicopter and preserved the ridge");
+        Check(map.listerThings.AllThings.Count(t=>t.def.defName==h.def.defName+"_Wreck")==1,
+            "one wreck on the original home map");
+        Check((rescuePilot.Spawned && rescuePilot.Map==map) || (rescuePilot.Dead && rescuePilot.Corpse?.Map==map),
+            "original pilot accounted for at the ridge");
+        Check(map.listerThings.AllThings.Single(t=>t.ThingID==homeMedicine).stackCount==9,
+            "all nine doses of medicine in the original stack beside the wreck");
+        Check(!rescuePilot.IsWorldPawn() && !Find.WorldObjects.AllWorldObjects.OfType<AerialVehicleInFlight>().Any(o=>o.Vehicle==h),
+            "no duplicate world flight or stranded pilot");
+    }
+
     void SetupRecovery()
     {
         if(reloaded){
             var record=File.ReadAllLines(LeftBehind);
             recoveryHome=Find.Maps.Single(m=>m.IsPlayerHome);
-            disaster=Find.WorldObjects.AllWorldObjects.OfType<RecoverySite>().Single();
-            map=disaster.Map;
+            disaster=Find.WorldObjects.AllWorldObjects.OfType<RecoverySite>().SingleOrDefault();
+            map=ExistingMap?recoveryHome:disaster.Map;
             h=map.listerThings.AllThings.OfType<Helicopter>().Single();
             rescuePilot=h.AllPawnsAboard.Single();
             Check(h.Mode==FlightMode.Crashing && h.ThingID==record[0] && rescuePilot.ThingID==record[1],
                 "original aircraft and pilot restored on crash map");
             Check(h.Height.ToString()==record[2] && h.GroundCenter.ToString()==record[3],"world descent height and position restored");
-            Check(disaster.TicksToScavengers.ToString()==record[4],"no reroll of scavengers or deadline on load");
+            if(ExistingMap){
+                Check(disaster==null && h.Map==recoveryHome,"reloaded flight still over home with no extra map");
+                if(HomeRidge){
+                    homeRock=new IntVec3(int.Parse(record[6]),0,int.Parse(record[7]));
+                    homeMedicine=record[8];
+                }
+            }else Check(disaster.TicksToScavengers.ToString()==record[4],"no reroll of scavengers or deadline on load");
             if(WorldPod){box=h.Pod;Check(box.ThingID==record[5],"same attached pod after map reload");}
             Current.Game.CurrentMap=map;
             phase=4;
@@ -51,6 +99,7 @@ public sealed partial class Bench
         h=Make(WorldPod?"Trestle":"Lantern",origin);
         rescuePilot=Crew(h,"pilot");
         var supplies=ThingMaker.MakeThing(ThingDefOf.MedicineIndustrial);supplies.stackCount=9;
+        homeMedicine=supplies.ThingID;
         Check(h.inventory.innerContainer.TryAdd(supplies,false),"medical supplies loaded");
         if(WorldPod){
             box=(FreightPod)ThingMaker.MakeThing(ThingDef.Named("LS_TrestleContainer"));
@@ -125,6 +174,7 @@ public sealed partial class Bench
                     .16f*(waypoint.Layer.GetTileCenter(recoveryHome.Tile)-waypoint.Layer.GetTileCenter(waypoint)).sqrMagnitude)continue;
                 courseIn=Find.WorldGrid.GetHeadingFromTo(flight.Tile.Layer,flight.DrawPos,flight.flightPath.First.GetCenter(flight));
                 Write($"WORLD  home={recoveryHome.Tile} waypoint={waypoint} course={courseIn} fuel={h.CompFueledTravel.Fuel}");
+                if(ExistingMap)PrepareHomeApproach();
                 if(LostEngine)h.statHandler.SetComponentHealthPercent("Power",0f);
                 else{
                     h.CompFueledTravel.ConsumeFuel(float.MaxValue);
@@ -141,6 +191,7 @@ public sealed partial class Bench
                 if(ExistingMap){
                     Check(recoveryHome==map && disaster==null && !Find.WorldObjects.AllWorldObjects.OfType<RecoverySite>().Any(),
                         "dry over home uses existing map with no new encounter");
+                    if(HomeRidge)PlaceHomeRidge();
                 }else{
                     Check(disaster!=null && map.Tile==waypoint && map!=recoveryHome,"new encounter on the tile under the flight");
                     Check(!disaster.ShouldRemoveMapNow(out _) && disaster.GetGizmos().Any(),"crash map retained with player controls");
@@ -167,10 +218,13 @@ public sealed partial class Bench
             }else if(phase==4){
                 if(!reloaded && run.Contains("save") && h.Height<.84f && h.Height>.4f){
                     File.WriteAllLines(LeftBehind,new[]{h.ThingID,rescuePilot.ThingID,h.Height.ToString(),h.GroundCenter.ToString(),
-                        disaster.TicksToScavengers.ToString(),h.Pod?.ThingID??"none"});
+                        disaster?.TicksToScavengers.ToString()??"home",h.Pod?.ThingID??"none",
+                        homeRock.x.ToString(),homeRock.z.ToString(),homeMedicine});
                     Reload();return;
                 }
                 if(h.Airborne)continue;
+                if(HomeRidge){CheckHomeRidge();End("COMPLETE");return;}
+                if(ExistingMap)Check(h.LastImpact==ImpactSurface.Ground,"clear approach ended on open ground");
                 Check(h.Spawned && !h.Destroyed && h.GetInspectString().Contains("Emergency landing") && h.LastImpact!=ImpactSurface.None,
                     "recoverable forced landing on the incident map");
                 VerifyManifest();
