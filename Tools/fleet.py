@@ -70,13 +70,8 @@ def generate(f,patch):
     tree=ET.Element('Defs')
     n=f['name'];key='LS_'+n
     count=f['cabin']+2+f['doors']+f['litter']
-    crew=['1 pilot','1 mount gunner']
-    for kind,slots in [('door shooter',f['doors']),('cabin passenger',f['cabin']),('rescue litter',f['litter'])]:
-        if slots:crew.append(str(slots)+' '+kind+('s' if slots>1 else ''))
-    desc=f['flavor']+'\\n\\n'+str(count)+' seats including '+', '.join(crew[:-1])+' and '+crew[-1]+'.'
-    mount='One weapon mount.' if f['mounts']==1 else 'Two independent weapon mounts.'
-    desc+='\\n'+mount+' Uses chemfuel.'
-    desc+='\\n\\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. Use the reload menu to choose ammunition. In Cargo, open Ammo targets to set how much spare ammunition to keep on board. Loaded magazines count toward weight separately.'
+    desc=f['flavor']+'\\n\\n'+str(count)+' seats including crew'
+    desc+=' · '+('1 weapon mount' if f['mounts']==1 else '2 weapon mounts')+' · Chemfuel'
     v=add(tree,'Vehicles.VehicleDef',ParentName='BaseVehiclePawn')
     fields(v,defName=key,label=f['code']+' '+n,description=desc,thingClass='LowSkies.Helicopter',buildDef=key+'_Build',
         nameable='true',seeThroughFog='true',hasCustomRectForSelector='true',size=point(*f['foot']),techLevel='Industrial',type='Air',
@@ -137,7 +132,7 @@ def generate(f,patch):
     # center. VF already drops cargo and production materials on destruction.
     wreck=add(tree,'ThingDef',ParentName='BuildingBase')
     fields(wreck,defName=key+'_Wreck',label=n+' wreck',
-        description='The twisted remains of a '+n+'. Survivors can walk through the debris. Deconstruct the wreck to recover scrap steel.',
+        description='The twisted remains of a '+n+'. Some of the steel is salvageable.',
         passability='PassThroughOnly',altitudeLayer='ItemImportant',pathCost=28,fillPercent=.12,rotatable='true',
         leaveResourcesWhenKilled='false')
     fields(add(wreck,'graphicData'),texPath='LowSkies/Wrecks/'+n,graphicClass='Graphic_Multi',

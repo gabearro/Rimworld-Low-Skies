@@ -1,6 +1,6 @@
 # Low Skies on the Steam Workshop
 
-[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.9.0.txt) · [GitHub release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.9.0) · [Publication checks](Launch/README.md)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.9.1.txt) · [GitHub release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.9.1) · [Publication checks](Launch/README.md)
 
 I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
 
@@ -65,11 +65,11 @@ The gear on a gun sets how many spares to keep in cargo. Open **Cargo** and choo
 
 [![How 40 rounds in cargo and a delivery of 60 meet a target of 100](Gallery/19-Ammo-targets.png)](Gallery/19-Ammo-targets.png)
 
-Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the onboard limits before upgrades, after cargo supports and with your chosen equipment. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.0/Workshop.html) includes all the media and the current and future text for review.
+Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.1/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the onboard limits before upgrades, after cargo supports and with your chosen equipment. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.1/Workshop.html) includes all the media and the current and future text for review.
 
 ## Updating the same item
 
-The item is **3867508148**. Keep the package ID `gabriel.lowskies`, the title **Low Skies** and tags **Mod** and **1.7**. The game and Workshop descriptions link to the [source code](https://github.com/gabearro/Rimworld-Low-Skies) and [issue tracker](https://github.com/gabearro/Rimworld-Low-Skies/issues). Players can also ask for help in the Workshop comments.
+The item is **3867508148**. Keep the package ID `gabriel.lowskies`, the title **Low Skies** and tags **Mod** and **1.7**. The mod’s website button opens GitHub. The Workshop page links to the [source code](https://github.com/gabearro/Rimworld-Low-Skies) and [issue tracker](https://github.com/gabearro/Rimworld-Low-Skies/issues). Players can also ask for help in the Workshop comments.
 
 Use the existing Workshop ID in `Mod/About/PublishedFileId.txt` only for the owner’s update. The manual installation ZIP deliberately omits the publishing ID. Only the game files in `Mod` belong in Steam’s content directory. The Workshop kit, source and test driver stay outside that upload.
 

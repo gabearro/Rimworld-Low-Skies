@@ -140,12 +140,12 @@ public sealed partial class Helicopter
         foreach(var gizmo in MountCommands())yield return gizmo;
         if(HasGun(FireGroup.Doors)){
             yield return SkyUI.Button("Doors","Door fire",
-                "Open the doors and have riders fire their own guns. Riders can be hit from the ground while exposed.",
+                "Open the doors and fire at a target. Ground fire can hit exposed shooters.",
                 ()=>PickTarget(FireGroup.Doors,"Doors"),GroupProblem(FireGroup.Doors));
             yield return new Command_Toggle {
                 icon=SkyUI.Icon("AutoDoors"),
                 defaultLabel="Auto doors",
-                defaultDesc="Open the doors and engage visible hostiles automatically. Explosives and special effects require a direct order.",
+                defaultDesc="Door shooters open fire on visible hostiles. Open doors expose them to ground fire.",
                 isActive=()=>doorAuto,
                 toggleAction=()=>SetAutomatic(FireGroup.Doors,!doorAuto)
             };
@@ -171,7 +171,7 @@ public sealed partial class Helicopter
             if(engine!=null && (MovementPermissions & VehiclePermissions.Mobile)==0)yield return FlightSwitch(engine);
             foreach(var g in base.GetGizmos())yield return engine!=null && g==engine?FlightSwitch(engine):CargoCommand(g);
             foreach(var gizmo in MountCommands())yield return gizmo;
-            yield return SkyUI.Button("Fit","Fit weapons","Install aircraft weapons through Customize, fit colony guns from cargo or choose ammunition.",()=>Find.WindowStack.Add(new FlightPanel(this)));
+            yield return SkyUI.Button("Fit","Fit weapons","Fit reusable guns from cargo or change aircraft weapons.",()=>Find.WindowStack.Add(new FlightPanel(this)));
             yield break;
         }
         if(engine!=null)yield return FlightSwitch(engine);
@@ -184,16 +184,16 @@ public sealed partial class Helicopter
         if(CanHoldWinch)yield return new Command_Toggle {
             icon=SkyUI.Icon("Winch"),
             defaultLabel="Hold winch",
-            defaultDesc="Keep the load suspended once clear of the ground. Right-click to fly or choose Orbit. Stop to let the swing settle. Switch off to reel it in. The crew recovers the line automatically near obstacles.",
+            defaultDesc="Keep the load suspended during flight. The crew reels it in near obstacles.",
             isActive=()=>WinchHeld,
             toggleAction=()=>SetWinchHeld(!WinchHeld)
         };
-        if(SquadActive)yield return SkyUI.Button("Abort","Stop squad","Cancel the remaining lifts. Reel back a passenger still above the ground, or finish a pickup already attached to the cable.",StopSquad);
-        else if(CableBusy)yield return SkyUI.Button("Abort","Stop lift","Reel the line back in. Before pickup the load stays on the ground. During delivery it comes back aboard.",AbortHoist,
+        if(SquadActive)yield return SkyUI.Button("Abort","Stop squad","Cancel the remaining lifts and bring anyone on the cable aboard.",StopSquad);
+        else if(CableBusy)yield return SkyUI.Button("Abort","Stop lift","Reel in the cable and any attached load.",AbortHoist,
             CanRewind?null:trip?.reverse==true?"Reeling in.":"The handoff is complete.");
         string sling=trip==null?"":trip.picking?" Wait for lift clearance, then fly with the load. Enable Hold winch to keep it suspended.":
             " Moving before touchdown cancels the delivery and brings the load back up.";
-        yield return SkyUI.Button("Orbit","Orbit","Click a center and then the rim, or drag out a circle. Use the rotation arrows to change direction. Right-click to cancel."+sling,SelectOrbit,busy);
+        yield return SkyUI.Button("Orbit","Orbit","Circle a point on the map. Drag outward to set the radius."+sling,SelectOrbit,busy);
         foreach(var gizmo in CompVehicleLauncher.CompGetGizmosExtra()){
             if(gizmo is Command_ActionHighlighter launch &&
                (launch.icon==Vehicles.TexData.LaunchCommandTex || launch.defaultLabel=="CommandLaunchGroup".Translate()))
@@ -201,28 +201,28 @@ public sealed partial class Helicopter
             yield return gizmo;
         }
         if(wantDoors)
-            yield return SkyUI.Button("Seal","Close doors","Stop the door shooters and pull them behind the hull. The mounted guns keep their orders.",CloseDoors);
+            yield return SkyUI.Button("Seal","Close doors","Pull door shooters inside. Mounted guns keep their orders.",CloseDoors);
         else
-            yield return SkyUI.Button("Open","Open doors","Expose the door seats without giving a fire order. Ground fire can hit riders in an open doorway. Door fire and Auto doors also open the doors.",()=>OpenDoors(),stow);
+            yield return SkyUI.Button("Open","Open doors","Open the doors without firing. Ground fire can hit exposed riders.",()=>OpenDoors(),stow);
         string needHover=HoverReady?null:"Hover and wait for the cable to clear.";
         if(RescueRadius>0){
-            string reach=$" Reach {RescueRadius} cells. The line must be free of roofs and walls.";
-            yield return SkyUI.Button("Insert","Insert squad","Select troops and a drop zone. Lower them one by one onto separate cells, drafted and ready. The pilot stays aboard."+reach,
+            string reach=$" Range {RescueRadius} cells with a clear cable path.";
+            yield return SkyUI.Button("Insert","Insert squad","Lower troops one at a time onto separate cells. They arrive drafted."+reach,
                 ()=>Find.WindowStack.Add(new SquadWindow(this,false)),needHover);
-            yield return SkyUI.Button("Extract","Extract squad","Pick a group within reach. They keep fighting until their turn on the winch. Leave them at their pickup cells."+reach,
+            yield return SkyUI.Button("Extract","Extract squad","Winch a squad aboard one at a time. Each pawn must stay at the pickup point."+reach,
                 ()=>Find.WindowStack.Add(new SquadWindow(this,true)),needHover);
-            yield return SkyUI.Button("Hoist","Hoist pawn","Extract one colonist by harness or lift a downed pawn on a litter. The pilot returns here."+reach,
+            yield return SkyUI.Button("Hoist","Hoist pawn","Lift one pawn aboard by harness or litter."+reach,
                 ()=>Pick(OnMap(true,false,false),"Hoist",t=>Hoist(t.Thing as Pawn),
                 "Choose an unroofed colonist within reach and leave a suitable seat free.",_=>GenDraw.DrawRadiusRing(Position,RescueRadius,SkyUI.Sea)),needHover);
-            yield return SkyUI.Button("Lower","Lower pawn","Deploy a passenger at a safe cell. Armed troops arrive drafted. The pilot returns here."+reach,SelectRider,needHover);
+            yield return SkyUI.Button("Lower","Lower pawn","Lower one passenger to the ground. Armed troops arrive drafted."+reach,SelectRider,needHover);
         }
         if(Spec.freightHook){
             if(Pod==null)
-                yield return SkyUI.Button("Hook","Hook pod",$"Line up over a pod within {SlingReach} cells. Winch it up on four cables and return to this hover. The freight pod has its own storage. Attaching it leaves onboard cargo space unchanged.",
+                yield return SkyUI.Button("Hook","Hook pod",$"Lift a freight pod within {SlingReach} cells. Its contents stay separate from onboard cargo.",
                     ()=>Pick(OnMap(false,true,false),"Hook",t=>LiftPod(t.Thing as FreightPod),
                     "Choose a freight pod with a clear cable path.",_=>GenDraw.DrawRadiusRing(Position,SlingReach,SkyUI.Sea),
                     t=>HookProblem(t.Thing as FreightPod)),needHover);
-            else yield return SkyUI.Button("Release","Lower pod",$"Choose the facing and a clear patch of ground within {SlingReach} cells. The pilot turns to match and returns here after delivery. Contents stay inside.",ChoosePodSite,needHover);
+            else yield return SkyUI.Button("Release","Lower pod",$"Set the loaded pod down on clear ground within {SlingReach} cells.",ChoosePodSite,needHover);
         }
         if(!forced && !CheckingFlight && !CableBusy)foreach(var command in CombatCommands())yield return command;
     }

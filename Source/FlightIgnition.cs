@@ -26,20 +26,20 @@ public sealed partial class Helicopter
         if(!Airborne){
             engine.toggleAction=()=>{if(!Airborne)Lift();};
             engine.defaultLabel=VehicleDef.draftLabel;
-            engine.defaultDesc="Lift off here. Right-click to fly and drag with the right button to set your facing. Use Launch for world travel.";
+            engine.defaultDesc="Lift off and hover here.";
             if(LiftProblem() is {} why)engine.Disable(why);
         }else if(!forced && (FlightOrderActive || Braking)){
             engine.toggleAction=BrakeFlight;
             engine.icon=VehicleTex.HaltVehicle;
             engine.defaultLabel="VF_StopVehicle".Translate();
-            engine.defaultDesc="Clear the route and brake to a hover. The engine stays on. Once you stop, choose Turn off to land."+
+            engine.defaultDesc="Clear the route and brake to a hover."+
                 (CableBusy?" The winch continues working.":"");
             if(Braking)engine.Disable("Braking to a hover.");
             else if(!CanAcceptMove)engine.Disable(SteeringProblem);
         }else{
             engine.toggleAction=LandHere;
             engine.defaultLabel="VF_UndraftVehicle".Translate();
-            engine.defaultDesc="Land here and switch off the engine. A diagonal heading turns to the nearest cardinal direction. Right-drag to face a different way."+
+            engine.defaultDesc="Land here facing the nearest cardinal direction and shut down the engine."+
                 (Spec.amphibious?" The floats permit shallow-water landings.":"");
             if(ShutdownProblem() is {} why)engine.Disable(why);
         }

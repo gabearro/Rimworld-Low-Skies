@@ -22,6 +22,21 @@ public sealed class HardpointUpgrade : Upgrade
             if(slot<0 || slot>1)yield return "Invalid hardpoint number.";
         }
     }
+    // VF 1.7 measures and draws node.description for both the hover and
+    // selected cards. UpgradeDescription is not displayed on these cards.
+    // The text is shared by every aircraft, just like the active ammo rules.
+    private string baseText,lastSupply,caption;
+    internal void RefreshDescription(UpgradeNode node)
+    {
+        if(weapon?.GetModExtension<AircraftWeapon>() is not {} spec)return;
+        var supply=Ballistics.Unavailable?null:Ballistics.Current.SupplyFor(spec);
+        if(node.description==caption && lastSupply==supply)return;
+        if(node.description!=caption)baseText=node.description;
+        lastSupply=supply;
+        // Leave the bottom line clear for VF's Upgrade/Remove button.
+        caption=(supply==null?baseText:baseText+"\n\nAmmo   "+supply)+"\n";
+        node.description=caption;
+    }
     public override void Unlock(VehiclePawn vehicle,bool unlockingPostLoad)
     {
         if(vehicle is Helicopter h && h.ValidRail(this))h.InstallRail(slot,weapon,unlockingPostLoad);
@@ -109,6 +124,7 @@ internal static class HardpointCaptions
             Text.Font=GameFont.Tiny;
             foreach(var n in h.CompUpgradeTree.Props.def.nodes){
                 if(n.hidden || n.upgrades==null || n.upgrades.Count==0 || n.upgrades[0] is not HardpointUpgrade rail)continue;
+                rail.RefreshDescription(n);
                 var cell=n.GridCoordinate;
                 GUI.color=h.CompUpgradeTree.NodeUnlocked(n)?SkyUI.Sea:h.CompUpgradeTree.PrerequisitesMet(n)?Color.white:SkyUI.Muted;
                 string name=rail.weapon.label;

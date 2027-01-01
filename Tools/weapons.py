@@ -8,10 +8,10 @@ magazines={
  'Salvo':(16,732,1,10,12,432),
 }
 specs=[
- ('Belt','Rill light belt gun','A light belt-fed gun that fits all five helicopters. The gunner fires six rounds per burst. Research the Lantern to unlock it. Without CE, one steel makes four shots.','762x51mmNATO','Bullet_LMG','Shot_AssaultRifle',6.5,31,6,6,34,73,4,80,5,0,0,34500,6,'LS_RotaryFlight'),
- ('Hammer','Rasp heavy gun','A heavy gun that fires three rounds per burst. Research the Gannet to unlock it. It fits every helicopter except the Lantern. Without CE, one steel makes two shots.','50BMG','Bullet_TurretSniper','Shot_Minigun',12,35,3,11,45,103,4,125,9,0,15,43000,7,'LS_Amphibious'),
- ('Lance','Borer 20 mm cannon','A 20 mm cannon that fires two rounds per burst. Research the Shrike to unlock it. Only the Shrike and Kestrel can carry it. Without CE, each shot uses one steel.','20x102mmNATO','Bullet_AutocannonTurret','Shot_Autocannon',27,39,2,14,55,142,7,195,10,2,35,54000,9,'LS_Assault'),
- ('Salvo','Thistle rocket pod','Research Aircraft rockets to fit this pod to a Shrike or Kestrel. Select the pod and pick a target for one unguided shot. Each ready pod can fire once with a paired order. The pilot turns to line up each shot. Keep friendlies clear. Without CE, each rocket uses 10 chemfuel or one high-explosive shell. With CE ammunition enabled, open the reload menu to choose a compatible rocket.','57mmRocket_direct','Bullet_Rocket','RocketswarmLauncher_Fire',30,42,1,1,75,290,13,165,8,2,30,50000,9,'LS_Ordnance')]
+ ('Belt','Rill light belt gun','A light belt-fed gun that fires six-round bursts. It fits every helicopter.','762x51mmNATO','Bullet_LMG','Shot_AssaultRifle',6.5,31,6,6,34,73,4,80,5,0,0,34500,6,'LS_RotaryFlight'),
+ ('Hammer','Rasp heavy gun','A heavy machine gun that fires three-round bursts. It fits every helicopter except the Lantern.','50BMG','Bullet_TurretSniper','Shot_Minigun',12,35,3,11,45,103,4,125,9,0,15,43000,7,'LS_Amphibious'),
+ ('Lance','Borer 20 mm cannon','A 20 mm cannon that fires two-round bursts. The Shrike and Kestrel can carry it.','20x102mmNATO','Bullet_AutocannonTurret','Shot_Autocannon',27,39,2,14,55,142,7,195,10,2,35,54000,9,'LS_Assault'),
+ ('Salvo','Thistle rocket pod','A pod of unguided rockets for the Shrike and Kestrel. The pilot lines up the nose for each shot.','57mmRocket_direct','Bullet_Rocket','RocketswarmLauncher_Fire',30,42,1,1,75,290,13,165,8,2,30,50000,9,'LS_Ordnance')]
 def hardpoints(f):
     """Offer one paid upgrade per weapon per compatible hardpoint."""
     legal=[entry for entry in specs if entry[6]<=f['massLimit']]
@@ -36,7 +36,7 @@ def legacy_bill(tree,key,name,inputs,work,skill):
     # references valid without advertising a recipe on any production bench.
     d=add(tree,'RecipeDef')
     fields(d,defName='Make_LS_'+key,label='finish '+name+' (old bill)',
-           description='An existing order from an older colony. Install new weapons directly in Customize on the parked aircraft.',
+           description='An unfinished aircraft weapon from an older production order.',
            jobString='Finishing '+name+'.',workAmount=work,workSpeedStat='GeneralLaborSpeed',
            workSkill='Crafting',effectWorking='Smith',soundWorking='Recipe_Smith')
     add(add(d,'skillRequirements'),'Crafting',skill)
@@ -53,7 +53,7 @@ def generate():
  legacy=ET.Element('Defs')
  for key,name,desc,caliber,bullet,sound,mass,radius,burst,gap,warm,cool,minimum,steel,components,advanced,plasteel,work,skill,tech in specs:
     d=add(tree,'ThingDef',ParentName='ResourceBase')
-    fields(d,defName='LS_'+key,label=name,description=desc+'\\n\\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.',
+    fields(d,defName='LS_'+key,label=name,description=desc,
            thingClass='ThingWithComps',stackLimit=1,techLevel='Industrial',soundInteract='Metal_Drop',soundDrop='Standard_Drop')
     fields(add(d,'graphicData'),texPath='LowSkies/Icons/'+key,graphicClass='Graphic_Single',drawSize='(1.15,1.15)')
     listing(d,'thingCategories',['Manufactured'])

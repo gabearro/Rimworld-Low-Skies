@@ -3,7 +3,7 @@
   <RecipeDef>
     <defName>Make_LS_Belt</defName>
     <label>finish Rill light belt gun (old bill)</label>
-    <description>An existing order from an older colony. Install new weapons directly in Customize on the parked aircraft.</description>
+    <description>An unfinished aircraft weapon from an older production order.</description>
     <jobString>Finishing Rill light belt gun.</jobString>
     <workAmount>34500</workAmount>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
@@ -44,7 +44,7 @@
   <RecipeDef>
     <defName>Make_LS_Hammer</defName>
     <label>finish Rasp heavy gun (old bill)</label>
-    <description>An existing order from an older colony. Install new weapons directly in Customize on the parked aircraft.</description>
+    <description>An unfinished aircraft weapon from an older production order.</description>
     <jobString>Finishing Rasp heavy gun.</jobString>
     <workAmount>43000</workAmount>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
@@ -94,7 +94,7 @@
   <RecipeDef>
     <defName>Make_LS_Lance</defName>
     <label>finish Borer 20 mm cannon (old bill)</label>
-    <description>An existing order from an older colony. Install new weapons directly in Customize on the parked aircraft.</description>
+    <description>An unfinished aircraft weapon from an older production order.</description>
     <jobString>Finishing Borer 20 mm cannon.</jobString>
     <workAmount>54000</workAmount>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
@@ -153,7 +153,7 @@
   <RecipeDef>
     <defName>Make_LS_Salvo</defName>
     <label>finish Thistle rocket pod (old bill)</label>
-    <description>An existing order from an older colony. Install new weapons directly in Customize on the parked aircraft.</description>
+    <description>An unfinished aircraft weapon from an older production order.</description>
     <jobString>Finishing Thistle rocket pod.</jobString>
     <workAmount>50000</workAmount>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>

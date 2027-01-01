@@ -1,0 +1,5 @@
+Low Skies 1.9.1 for RimWorld 1.7
+
+The Pawns tab now shows each crew member’s seat, weapon, loaded rounds and needs together. Exposed door seats are marked in amber. Drag a portrait to change seats. Select a needs bar for the full breakdown.
+
+The in-game mod page, aircraft descriptions and upgrade cards are shorter. Each aircraft weapon shows the ammunition used by your game. Weapons that need no supplies skip the ammo line.

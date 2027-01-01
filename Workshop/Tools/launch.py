@@ -14,9 +14,8 @@ def active_text():
 
 def launch_text():
     page, game = active_text()
-    for text in (page, game):
-        if text.count(repo) != 2 or text.count(repo + '/issues') != 1:
-            raise ValueError('Check the source and issue links before exporting the descriptions.')
+    if page.count(repo) != 2 or page.count(repo + '/issues') != 1:
+        raise ValueError('Check the source and issue links on the Workshop page.')
     return {'Description-with-source.bbcode': page + '\n',
             'In-game-with-source.txt': game + '\n'}
 

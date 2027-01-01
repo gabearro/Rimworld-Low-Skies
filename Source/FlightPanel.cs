@@ -12,7 +12,8 @@ namespace LowSkies;
 internal sealed class FlightPanel : Window
 {
     private readonly Helicopter ship;
-    public override Vector2 InitialSize=>new Vector2(746,210+ship.MountCount*80);
+    private static int Offset=>Ballistics.Unavailable?70:46;
+    public override Vector2 InitialSize=>new Vector2(746,140+Offset+ship.MountCount*80);
     public FlightPanel(Helicopter craft)
     {
         ship=craft;
@@ -78,14 +79,14 @@ internal sealed class FlightPanel : Window
         float width=row.width-x-174;
         string weapon=gun?.Integrated==true?gun.WeaponDef.LabelCap.ToString():item?.LabelCap.ToString()??"No weapon fitted";
         Label(new Rect(x,row.y+3,width,25),weapon,Color.white);
-        string supply="Fit a reusable ranged weapon from cargo.";
-        string state="Install aircraft weapons in Customize.";
+        string supply="Fits a reusable ranged weapon from cargo";
+        string state="or an aircraft weapon upgrade.";
         bool waiting=false;
         if(gun!=null){
             var feed=Ballistics.Current.Inspect(shot);
             supply=feed.Summary;
             waiting=feed.BlockReason!=null;
-            if(station.Cartridge!=null){
+            if(station.Cartridge!=null && feed.Reserve>=0){
                 supply=station.Cartridge.LabelCap+" · "+shot.Available(station.Cartridge)+" in cargo";
                 waiting=!(feed.CanFire || feed.CanLoad);
                 if(!feed.CanExchange)supply=feed.Summary;
@@ -94,7 +95,7 @@ internal sealed class FlightPanel : Window
             }
             state=$"{gun.Minimum:0}–{gun.Range:0.#} cells  ·  "+(gun.Rocket?"Manual rocket":gun.Burst+" per burst");
             if(feed.ManualOnly && !gun.Rocket)state+="  ·  Manual";
-            if(station.Cartridge!=null)TooltipHandler.TipRegion(new Rect(x,row.y,width,70),"Only "+station.Cartridge.LabelCap+" will fire. "+feed.Summary+
+            if(station.Cartridge!=null && feed.Reserve>=0)TooltipHandler.TipRegion(new Rect(x,row.y,width,70),"Only "+station.Cartridge.LabelCap+" will fire. "+feed.Summary+
                 (feed.Switching?" Unused rounds return to cargo when the gunner reloads.":""));
         }
         Label(new Rect(x,row.y+27,width,19),supply,waiting?SkyUI.Amber:SkyUI.Muted,GameFont.Tiny);
@@ -110,8 +111,7 @@ internal sealed class FlightPanel : Window
         if(ship.Airborne || !ship.OnLiveMap || ship.Destroyed || ship.Faction!=Faction.OfPlayer){Close();return;}
         float w=rect.width;
         Label(new Rect(0,0,w-262,36),ship.LabelShortCap+"   /   Fit weapons",Color.white,GameFont.Medium);
-        string backend=Ballistics.Unavailable?"CE adapter missing. Check the installed files and load order.":Ballistics.Current.Description;
-        Label(new Rect(0,36,w,23),backend,SkyUI.Amber);
+        if(Ballistics.Unavailable)Label(new Rect(0,36,w,23),"CE adapter missing. Check the installed files and load order.",SkyUI.Amber);
         float cargo=MassUtility.InventoryMass(ship);
         float cap=ship.GetStatValue(VehicleStatDefOf.CargoCapacity);
         var manifest=new Rect(w-235,5,205,27);
@@ -127,11 +127,11 @@ internal sealed class FlightPanel : Window
                 (ship.Pod is {} pod?$"\n\n{pod.CargoSummary}\nThe {pod.def.BaseMass:0} kg frame takes up no cargo space.":"");
             TooltipHandler.TipRegion(manifest,detail);
         }
-        for(int i=0;i<ship.MountCount;i++)Row(i,new Rect(0,70+80*i,w,73));
+        for(int i=0;i<ship.MountCount;i++)Row(i,new Rect(0,Offset+80*i,w,73));
         Widgets.DrawLineHorizontal(0,rect.height-104,w);
         bool supply=ship.UsesLooseAmmo();
-        string help="Use Load cargo to bring a colony gun aboard. Customize installs aircraft weapons.";
-        if(supply)help+=" Choose a round under Ammo and set reserves under Ammo targets.";
+        string help="Fitted weapons and loaded ammunition count toward the weight limit.";
+        if(supply)help+=" Ammo targets apply to spares in cargo.";
         Widgets.Label(new Rect(0,rect.height-98,w,52),help);
         if(Widgets.ButtonText(new Rect(w-126,rect.height-41,126,37),"Done"))Close();
         if(Widgets.ButtonText(new Rect(w-276,rect.height-41,140,37),"Customize"))Customize();

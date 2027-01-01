@@ -48,19 +48,25 @@ def check_text():
     owner_id = about / 'PublishedFileId.txt'
     if owner_id.exists() or '--kit' not in sys.argv:
         assert owner_id.read_text().strip() == '3867508148'
-    assert 'id=3867508148' in ingame
+    assert metadata.findtext('url') == repo
     deps = [r.text.rsplit('/',1)[1] for r in metadata.findall('modDependencies/li/steamWorkshopUrl')]
     assert deps == ['2009463077', '3014915404']
     assert re.findall(r'\[url=https://steamcommunity.com/sharedfiles/filedetails/\?id=(\d+)\]',listing) == deps
     assert re.findall(r'\[url=(https://github\.com/[^\]]+)\]', listing) == [repo, repo + '/issues']
-    assert [s for s in ingame.splitlines() if s.startswith('https://github.com/')] == [repo, repo + '/issues']
+    # The mod list is read before the player’s settings are available.
+    assert 0 < len(ingame.split()) <= 60 and 'Vehicle Framework' in ingame
+    assert not any(term in ingame for term in ('http', 'CE ', 'Combat Extended', 'Choose ', 'Click '))
+    for path in (root/'Mod/1.7/Defs').rglob('*.xml'):
+        for node in ET.parse(path).iter('description'):
+            text=(node.text or '').replace(r'\n',' ')
+            assert len(text.split()) <= 55, (path, text)
+            assert not re.search(r'\b(CE|Combat Extended|Customize|right-click|click)\b',text,re.I), (path, text)
     bbcode(listing)
     assert listing.count('[h1]') == 7 and len(listing.split('[h1]Source code and bug reports[/h1]')[0].split()) < 725
     assert listing.endswith('help me reproduce the problem.') and len(listing.split()) < 770
     assert listing.startswith('I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.')
     assert 'Combat Extended is optional.' in listing.split('[h1]',1)[0]
-    assert 'Compatible with Combat Extended (CE).' in ingame.splitlines()[0]
-    assert 'unused rounds' in ingame and 'high-explosive shell' in listing
+    assert 'high-explosive shell' in listing
     assert 'single-use' in listing.lower() and 'direct orders' in listing.lower()
     assert 'one at a time' in listing and 'drafted' in listing
     assert 'open doors' in listing and 'shoot back' in listing
@@ -73,26 +79,26 @@ def check_text():
         header = f"[b]{craft['code']} {craft['name']}[/b]"
         section = listing.split(header,1)[1].split('[h1]',1)[0].split('\n',1)[0]
         assert f"{craft['cargo']:,} kg" in section, header
-    for text in [listing, ingame]:
-        assert 'any reusable ranged weapon' in text.lower() and 'total payload' in text.lower()
-        assert 'limit per mount' not in text and 'Most repeating guns' not in text
-        assert 'crash site' in text and 'scavengers' in text and 'mountainside' in text
-        assert 'Ammo targets' in text and 'Top up while parked at home' in text
-        capacity=fleet['Trestle']['cargo']
-        assert f"{capacity} kg onboard" in text
-        assert f"{capacity+data['kits']['Trestle']['refits'][0]['amount']} kg" in text
-        assert '2,150 kg' not in text and '2,550 kg' not in text
-        assert 'I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.' in text
-        for craft in fleet.values():
-            assert craft['code']+' '+craft['name'] in text
-        assert '—' not in text and f"{data['pod']['capacity']:,} kg" in text
+    text = listing
+    assert 'any reusable ranged weapon' in text.lower() and 'total payload' in text.lower()
+    assert 'limit per mount' not in text and 'Most repeating guns' not in text
+    assert 'crash site' in text and 'scavengers' in text and 'mountainside' in text
+    assert 'Ammo targets' in text and 'Top up while parked at home' in text
+    capacity=fleet['Trestle']['cargo']
+    assert f"{capacity} kg onboard" in text
+    assert f"{capacity+data['kits']['Trestle']['refits'][0]['amount']} kg" in text
+    assert '2,150 kg' not in text and '2,550 kg' not in text
+    assert 'I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.' in text
+    for craft in fleet.values():
+        assert craft['code']+' '+craft['name'] in text
+    assert '—' not in text and f"{data['pod']['capacity']:,} kg" in text
     for name, content in launch_text().items():
         assert content == (workshop / 'Launch' / name).read_text()
-        assert repo in content and repo + '/issues' in content
         if name.endswith('.bbcode'):
+            assert repo in content and repo + '/issues' in content
             bbcode(content)
     # Detailed controls stay in the manual. The public listing only names core orders.
-    manual = (root/'README.md').read_text() + '\n' + ingame
+    manual = (root/'README.md').read_text()
     for title in ('Stay airborne', 'Orbit', 'Stop', 'Start Engine', 'Turn off', 'Launch', 'Door fire', 'Choose ammo type',
                   'Insert squad', 'Extract squad', 'Customize', 'Load cargo', 'Fit weapons',
                   'Ammo targets', 'Top up while parked at home', 'Cargo', 'Pawns'):
@@ -102,17 +108,16 @@ def check_text():
     # VF localizes its engine labels. Check the native keys in code and the English labels in the guides.
     for key,label in (('VehicleDef.draftLabel','Start Engine'),('VF_StopVehicle','Stop'),
                      ('VF_UndraftVehicle','Turn off'),('CompVehicleLauncher.CompGetGizmosExtra()', 'Launch')):
-        assert key in code and label in ingame and label in manual
+        assert key in code and label in manual
     for title in ('Fly to', 'Hover', 'Land', 'Leave map', 'Mount fire', 'Fire rocket', 'Auto mounts', 'Crew panel'):
         assert '[b]'+title+'[/b]' not in listing and '**'+title+'**' not in manual, title
     for key in ('Command_TargeterCooldownAction', 'SubGizmo_AutoTarget', 'SubGizmo_ReloadFromInventory',
-                'VehicleTabHelper_Passenger.DrawPassengersFor', 'ITab_Vehicle_Cargo', 'Dialog_Slider'):
+                'ITab_Vehicle_Passengers', 'VehicleTabHelper_Passenger', 'ITab_Vehicle_Cargo', 'Dialog_Slider'):
         assert key in code, key
     for label in ('Crew panel', 'Fire rocket', 'Mount fire', 'Auto mounts'):
         assert ('"'+label+'"') not in code and label not in listing and label not in ingame, label
-    for visible in (listing, ingame):
-        for phrase in ('10 chemfuel', 'steel', '30 in the gun', 'request', '60 more'):
-            assert phrase in visible, phrase
+    for phrase in ('10 chemfuel', 'steel', '30 in the gun', 'request', '60 more'):
+        assert phrase in listing, phrase
     for title in ('Stay airborne', 'Orbit',
                   'Door fire', 'Choose ammo type', 'Auto doors', 'Close doors',
                   'Insert squad', 'Extract squad', 'Stop squad', 'Customize', 'Load cargo', 'Fit weapons', 'Ammo', 'Ammo targets', 'Save and load', 'Top up while parked at home', 'Use available ammunition', 'Hoist pawn', 'Lower pawn',

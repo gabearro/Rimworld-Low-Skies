@@ -57,6 +57,13 @@ public sealed partial class CeAmmunition : IAmmunition,IFlightAim,IMagazineContr
         var set=DefDatabase<AmmoSetDef>.GetNamedSilentFail(rail.ammoSet);
         return (Controller.settings.GenericAmmo ? set?.similarTo : null) ?? set;
     }
+    public string SupplyFor(AircraftWeapon weapon)
+    {
+        // Match Inspect, including generic calibers and per-set exemptions.
+        var set=Set(weapon);
+        if(set?.ammoTypes is not {Count:>0})return "No compatible ammunition";
+        return AmmoUtility.IsAmmoSystemActive(set)?set.LabelCap.ToString():null;
+    }
     public static IEnumerable<ThingDef> AircraftAmmo()
     {
         var ammo=new List<ThingDef>();

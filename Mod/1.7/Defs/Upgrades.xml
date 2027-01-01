@@ -6,7 +6,7 @@
       <li>
         <key>LS_Lantern_Rails</key>
         <label>Litter racks</label>
-        <description>Raise total cargo capacity from 225 to 270 kg. The new supports also carry the optional refits.</description>
+        <description>Increases cargo capacity from 225 to 270 kg.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>10000</work>
         <gridCoordinate>(4, 11)</gridCoordinate>
@@ -34,7 +34,7 @@
       <li>
         <key>LS_Lantern_Reserve</key>
         <label>Reserve tank</label>
-        <description>Carry 30 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <description>Holds 30 extra chemfuel.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>10000</work>
         <gridCoordinate>(12, 6)</gridCoordinate>
@@ -66,7 +66,7 @@
       <li>
         <key>LS_Lantern_Line</key>
         <label>Long hoist</label>
-        <description>Increase pickup and delivery range from 6 to 8 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
+        <description>Extends the cable’s reach from 6 to 8 cells.</description>
         <icon>LowSkies/Refits/Drum</icon>
         <work>11800</work>
         <gridCoordinate>(12, 16)</gridCoordinate>
@@ -94,7 +94,7 @@
       <li>
         <key>LS_Lantern_Mount1_Belt</key>
         <label>Rill light belt gun</label>
-        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo.</description>
+        <description>A light machine gun that fires six-round bursts.</description>
         <icon>LowSkies/Icons/Belt</icon>
         <work>34500</work>
         <gridCoordinate>(31, 11)</gridCoordinate>
@@ -129,7 +129,7 @@
       <li>
         <key>LS_Gannet_Rails</key>
         <label>Hull braces</label>
-        <description>Raise total cargo capacity from 600 to 720 kg. The new supports also carry the optional refits.</description>
+        <description>Increases cargo capacity from 600 to 720 kg.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>13500</work>
         <gridCoordinate>(4, 11)</gridCoordinate>
@@ -157,7 +157,7 @@
       <li>
         <key>LS_Gannet_Reserve</key>
         <label>Reserve tank</label>
-        <description>Carry 45 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <description>Holds 45 extra chemfuel.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>13500</work>
         <gridCoordinate>(12, 6)</gridCoordinate>
@@ -189,7 +189,7 @@
       <li>
         <key>LS_Gannet_Line</key>
         <label>Long hoist</label>
-        <description>Increase pickup and delivery range from 9 to 11 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
+        <description>Extends the cable’s reach from 9 to 11 cells.</description>
         <icon>LowSkies/Refits/Drum</icon>
         <work>16300</work>
         <gridCoordinate>(12, 16)</gridCoordinate>
@@ -217,7 +217,7 @@
       <li>
         <key>LS_Gannet_Mount1_Belt</key>
         <label>Rill light belt gun</label>
-        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A light machine gun that fires six-round bursts.</description>
         <icon>LowSkies/Icons/Belt</icon>
         <work>34500</work>
         <gridCoordinate>(28, 11)</gridCoordinate>
@@ -251,7 +251,7 @@
       <li>
         <key>LS_Gannet_Mount1_Hammer</key>
         <label>Rasp heavy gun</label>
-        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A heavy machine gun that fires three-round bursts.</description>
         <icon>LowSkies/Icons/Hammer</icon>
         <work>43000</work>
         <gridCoordinate>(34, 11)</gridCoordinate>
@@ -290,7 +290,7 @@
       <li>
         <key>LS_Trestle_Rails</key>
         <label>Braced load frame</label>
-        <description>Increase onboard cargo space from 150 to 250 kg. The detachable pod still holds 2,000 kg separately. The new supports also carry the optional refits.</description>
+        <description>Increases onboard storage from 150 to 250 kg. Pod capacity stays at 2,000 kg.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>18500</work>
         <gridCoordinate>(4, 11)</gridCoordinate>
@@ -319,7 +319,7 @@
       <li>
         <key>LS_Trestle_Reserve</key>
         <label>Reserve tank</label>
-        <description>Carry 60 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <description>Holds 60 extra chemfuel.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>16500</work>
         <gridCoordinate>(12, 6)</gridCoordinate>
@@ -352,7 +352,7 @@
       <li>
         <key>LS_Trestle_Line</key>
         <label>Long sling</label>
-        <description>Increase pickup and delivery range from 7 to 9 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
+        <description>Extends the cable’s reach from 7 to 9 cells.</description>
         <icon>LowSkies/Refits/Crane</icon>
         <work>19300</work>
         <gridCoordinate>(12, 16)</gridCoordinate>
@@ -380,7 +380,7 @@
       <li>
         <key>LS_Trestle_Mount1_Belt</key>
         <label>Rill light belt gun</label>
-        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A light machine gun that fires six-round bursts.</description>
         <icon>LowSkies/Icons/Belt</icon>
         <work>34500</work>
         <gridCoordinate>(28, 11)</gridCoordinate>
@@ -414,7 +414,7 @@
       <li>
         <key>LS_Trestle_Mount1_Hammer</key>
         <label>Rasp heavy gun</label>
-        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A heavy machine gun that fires three-round bursts.</description>
         <icon>LowSkies/Icons/Hammer</icon>
         <work>43000</work>
         <gridCoordinate>(34, 11)</gridCoordinate>
@@ -454,7 +454,7 @@
       <li>
         <key>LS_Shrike_Rails</key>
         <label>Armored racks</label>
-        <description>Raise total cargo capacity from 450 to 540 kg. The new supports also carry the optional refits.</description>
+        <description>Increases cargo capacity from 450 to 540 kg.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>15000</work>
         <gridCoordinate>(4, 11)</gridCoordinate>
@@ -483,7 +483,7 @@
       <li>
         <key>LS_Shrike_Reserve</key>
         <label>Reserve tank</label>
-        <description>Carry 50 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <description>Holds 50 extra chemfuel.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>15000</work>
         <gridCoordinate>(12, 6)</gridCoordinate>
@@ -516,7 +516,7 @@
       <li>
         <key>LS_Shrike_Sight</key>
         <label>Stabilized sight</label>
-        <description>Cut aiming time by 20% for the fitted gun or rocket pod. Door shooters, reload time and rocket alignment are unchanged. Requires Helicopter refits research.</description>
+        <description>Reduces aiming time for the mounted weapon by 20%.</description>
         <icon>LowSkies/Refits/Sight</icon>
         <work>21500</work>
         <gridCoordinate>(12, 16)</gridCoordinate>
@@ -544,7 +544,7 @@
       <li>
         <key>LS_Shrike_Mount1_Belt</key>
         <label>Rill light belt gun</label>
-        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A light machine gun that fires six-round bursts.</description>
         <icon>LowSkies/Icons/Belt</icon>
         <work>34500</work>
         <gridCoordinate>(22, 11)</gridCoordinate>
@@ -580,7 +580,7 @@
       <li>
         <key>LS_Shrike_Mount1_Hammer</key>
         <label>Rasp heavy gun</label>
-        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A heavy machine gun that fires three-round bursts.</description>
         <icon>LowSkies/Icons/Hammer</icon>
         <work>43000</work>
         <gridCoordinate>(28, 11)</gridCoordinate>
@@ -617,7 +617,7 @@
       <li>
         <key>LS_Shrike_Mount1_Lance</key>
         <label>Borer 20 mm cannon</label>
-        <description>20 mm cannon. Fires two rounds per burst. Requires Shrike assault helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>An automatic cannon that fires two 20 mm rounds per burst.</description>
         <icon>LowSkies/Icons/Lance</icon>
         <work>54000</work>
         <gridCoordinate>(34, 11)</gridCoordinate>
@@ -654,7 +654,7 @@
       <li>
         <key>LS_Shrike_Mount1_Salvo</key>
         <label>Thistle rocket pod</label>
-        <description>Unguided rocket pod. Select the pod and pick a target. Without CE, bring chemfuel or high-explosive shells. With CE ammunition enabled, load compatible rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>Fires one unguided rocket at a time. The pilot turns the helicopter to aim.</description>
         <icon>LowSkies/Icons/Salvo</icon>
         <work>50000</work>
         <gridCoordinate>(40, 11)</gridCoordinate>
@@ -697,7 +697,7 @@
       <li>
         <key>LS_Kestrel_Rails</key>
         <label>Ammunition lockers</label>
-        <description>Raise total cargo capacity from 200 to 240 kg. The new supports also carry the optional refits.</description>
+        <description>Increases cargo capacity from 200 to 240 kg.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>13500</work>
         <gridCoordinate>(4, 11)</gridCoordinate>
@@ -726,7 +726,7 @@
       <li>
         <key>LS_Kestrel_Reserve</key>
         <label>Reserve tank</label>
-        <description>Carry 40 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
+        <description>Holds 40 extra chemfuel.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>15500</work>
         <gridCoordinate>(12, 6)</gridCoordinate>
@@ -759,7 +759,7 @@
       <li>
         <key>LS_Kestrel_Drive</key>
         <label>Coaxial gearbox</label>
-        <description>Increase flight speed by 1.4 on the world map. At full power, local flight speed rises by about 10%. Requires Helicopter refits research.</description>
+        <description>Increases flight speed by about 10% on local and world maps.</description>
         <icon>LowSkies/Refits/Drive</icon>
         <work>21500</work>
         <gridCoordinate>(12, 16)</gridCoordinate>
@@ -792,7 +792,7 @@
       <li>
         <key>LS_Kestrel_Mount1_Belt</key>
         <label>Rill light belt gun (left)</label>
-        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A light machine gun that fires six-round bursts.</description>
         <icon>LowSkies/Icons/Belt</icon>
         <work>34500</work>
         <gridCoordinate>(22, 6)</gridCoordinate>
@@ -828,7 +828,7 @@
       <li>
         <key>LS_Kestrel_Mount1_Hammer</key>
         <label>Rasp heavy gun (left)</label>
-        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A heavy machine gun that fires three-round bursts.</description>
         <icon>LowSkies/Icons/Hammer</icon>
         <work>43000</work>
         <gridCoordinate>(28, 6)</gridCoordinate>
@@ -865,7 +865,7 @@
       <li>
         <key>LS_Kestrel_Mount1_Lance</key>
         <label>Borer 20 mm cannon (left)</label>
-        <description>20 mm cannon. Fires two rounds per burst. Requires Shrike assault helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>An automatic cannon that fires two 20 mm rounds per burst.</description>
         <icon>LowSkies/Icons/Lance</icon>
         <work>54000</work>
         <gridCoordinate>(34, 6)</gridCoordinate>
@@ -903,7 +903,7 @@
       <li>
         <key>LS_Kestrel_Mount1_Salvo</key>
         <label>Thistle rocket pod (left)</label>
-        <description>Unguided rocket pod. Select the pod and pick a target. Without CE, bring chemfuel or high-explosive shells. With CE ammunition enabled, load compatible rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>Fires one unguided rocket at a time. The pilot turns the helicopter to aim.</description>
         <icon>LowSkies/Icons/Salvo</icon>
         <work>50000</work>
         <gridCoordinate>(40, 6)</gridCoordinate>
@@ -941,7 +941,7 @@
       <li>
         <key>LS_Kestrel_Mount2_Belt</key>
         <label>Rill light belt gun (right)</label>
-        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A light machine gun that fires six-round bursts.</description>
         <icon>LowSkies/Icons/Belt</icon>
         <work>34500</work>
         <gridCoordinate>(22, 16)</gridCoordinate>
@@ -977,7 +977,7 @@
       <li>
         <key>LS_Kestrel_Mount2_Hammer</key>
         <label>Rasp heavy gun (right)</label>
-        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>A heavy machine gun that fires three-round bursts.</description>
         <icon>LowSkies/Icons/Hammer</icon>
         <work>43000</work>
         <gridCoordinate>(28, 16)</gridCoordinate>
@@ -1014,7 +1014,7 @@
       <li>
         <key>LS_Kestrel_Mount2_Lance</key>
         <label>Borer 20 mm cannon (right)</label>
-        <description>20 mm cannon. Fires two rounds per burst. Requires Shrike assault helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>An automatic cannon that fires two 20 mm rounds per burst.</description>
         <icon>LowSkies/Icons/Lance</icon>
         <work>54000</work>
         <gridCoordinate>(34, 16)</gridCoordinate>
@@ -1052,7 +1052,7 @@
       <li>
         <key>LS_Kestrel_Mount2_Salvo</key>
         <label>Thistle rocket pod (right)</label>
-        <description>Unguided rocket pod. Select the pod and pick a target. Without CE, bring chemfuel or high-explosive shells. With CE ammunition enabled, load compatible rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <description>Fires one unguided rocket at a time. The pilot turns the helicopter to aim.</description>
         <icon>LowSkies/Icons/Salvo</icon>
         <work>50000</work>
         <gridCoordinate>(40, 16)</gridCoordinate>

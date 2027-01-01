@@ -69,7 +69,7 @@ public sealed partial class Bench : GameComponent
             if(active)Advance(now-start);
         }catch(Exception ex){End("FAIL  "+ex);}
     }
-    bool IsolatedRange=>run.StartsWith("aircover") || run.StartsWith("reach") || run.StartsWith("controls") || run.StartsWith("crash") || run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
+    bool IsolatedRange=>run.StartsWith("roster") || run.StartsWith("aircover") || run.StartsWith("reach") || run.StartsWith("controls") || run.StartsWith("crash") || run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
         run.StartsWith("commission") || run.StartsWith("hardware") || run.StartsWith("mechanic") || run.StartsWith("scientist");
     bool clearedRange;
     void HoldBystanders()
@@ -178,6 +178,7 @@ public sealed partial class Bench : GameComponent
         if(run.StartsWith("guardtrace")){SetupForensic();return;}
         if(run.StartsWith("mountpair")){SetupUnmeteredPair();return;}
         if(run.StartsWith("mountreserve")){SetupReserve();return;}
+        if(run.StartsWith("roster")){SetupRoster();return;}
         if(run.StartsWith("mountguide")){SetupMountGuide();return;}
         if(run.StartsWith("mountstockoneshell")){CheckOneShell();return;}
         if(run.StartsWith("mountstockdropsave")){CheckDroppedMount();return;}
@@ -206,6 +207,7 @@ public sealed partial class Bench : GameComponent
         if(run.StartsWith("guardtrace")){RunForensic(elapsed);return;}
         if(run.StartsWith("mountpair")){RunUnmeteredPair();return;}
         if(run.StartsWith("mountreserve")){RunReserve();return;}
+        if(run.StartsWith("roster")){RunRoster();return;}
         if(run.StartsWith("mountguide")){RunMountGuide();return;}
         if(run.StartsWith("mountstock")){RunSupply(elapsed);return;}
         if(run.StartsWith("mounthazard")){RunHazard();return;}

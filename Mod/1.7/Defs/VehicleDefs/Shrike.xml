@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Shrike</defName>
     <label>S-14 Shrike</label>
-    <description>From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.\n\n9 seats including 1 pilot, 1 mount gunner, 4 door shooters and 3 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. Use the reload menu to choose ammunition. In Cargo, open Ammo targets to set how much spare ammunition to keep on board. Loaded magazines count toward weight separately.</description>
+    <description>An armored assault helicopter with a troop winch. Four door shooters can cover a squad as it descends, but open doors leave them exposed to ground fire.\n\n9 seats including crew · 1 weapon mount · Chemfuel</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Shrike_Build</buildDef>
     <nameable>true</nameable>
@@ -473,7 +473,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Shrike_Build</defName>
     <label>S-14 Shrike</label>
-    <description>From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.\n\n9 seats including 1 pilot, 1 mount gunner, 4 door shooters and 3 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. Use the reload menu to choose ammunition. In Cargo, open Ammo targets to set how much spare ammunition to keep on board. Loaded magazines count toward weight separately.</description>
+    <description>An armored assault helicopter with a troop winch. Four door shooters can cover a squad as it descends, but open doors leave them exposed to ground fire.\n\n9 seats including crew · 1 weapon mount · Chemfuel</description>
     <thingToSpawn>LS_Shrike</thingToSpawn>
     <size>(3, 7)</size>
     <techLevel>Industrial</techLevel>
@@ -506,7 +506,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>LS_Shrike_Wreck</defName>
     <label>Shrike wreck</label>
-    <description>The twisted remains of a Shrike. Survivors can walk through the debris. Deconstruct the wreck to recover scrap steel.</description>
+    <description>The twisted remains of a Shrike. Some of the steel is salvageable.</description>
     <passability>PassThroughOnly</passability>
     <altitudeLayer>ItemImportant</altitudeLayer>
     <pathCost>28</pathCost>

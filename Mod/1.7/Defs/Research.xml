@@ -9,7 +9,7 @@
   <ResearchProjectDef>
     <defName>LS_RotaryFlight</defName>
     <label>Lantern rescue helicopter</label>
-    <description>Build the L-3 Lantern, deploy colonists by hoist and recover downed patients. Install the Rill light belt gun through Customize.</description>
+    <description>The Lantern carries two patients on litters and can lift troops by winch. A Rill light belt gun provides covering fire.</description>
     <tab>LS_Rotorcraft</tab>
     <baseCost>1800</baseCost>
     <techLevel>Industrial</techLevel>
@@ -25,7 +25,7 @@
   <ResearchProjectDef>
     <defName>LS_Amphibious</defName>
     <label>Gannet amphibious helicopter</label>
-    <description>Build the G-8 Gannet and unlock the Rasp heavy gun in Customize. Land on shallow water or insert and extract colonists with a nine-cell hoist.</description>
+    <description>The Gannet carries ten people and can land in shallow water. Its hull can support a Rasp heavy gun.</description>
     <tab>LS_Rotorcraft</tab>
     <baseCost>1400</baseCost>
     <techLevel>Industrial</techLevel>
@@ -39,7 +39,7 @@
   <ResearchProjectDef>
     <defName>LS_Turboshaft</defName>
     <label>Trestle heavy lift</label>
-    <description>Build the T-12 Trestle and detachable freight pods. A pod holds up to 2,000 kg and travels under the load frame.</description>
+    <description>The Trestle can carry a detachable pod with up to 2,000 kg of freight.</description>
     <tab>LS_Rotorcraft</tab>
     <baseCost>2800</baseCost>
     <techLevel>Industrial</techLevel>
@@ -57,7 +57,7 @@
   <ResearchProjectDef>
     <defName>LS_FieldRefits</defName>
     <label>Helicopter refits</label>
-    <description>Use Customize on a parked helicopter. Fit cargo supports first, then add a reserve tank or specialist equipment. Rescue crews and lifters gain longer cables, the Shrike gains a stabilized sight and the Kestrel gains a faster gearbox. Each aircraft needs its own materials and labor.</description>
+    <description>Reinforced airframes can carry reserve tanks and specialized equipment, including longer cables, a stabilized sight or a faster gearbox.</description>
     <tab>LS_Rotorcraft</tab>
     <baseCost>1600</baseCost>
     <techLevel>Industrial</techLevel>
@@ -75,7 +75,7 @@
   <ResearchProjectDef>
     <defName>LS_Assault</defName>
     <label>Shrike assault helicopter</label>
-    <description>Build the S-14 Shrike and unlock the Borer 20 mm cannon in Customize. Carry four door shooters and winch a squad in or out without landing.</description>
+    <description>The armored Shrike has a troop winch and room for four door gunners. It can mount a Borer 20 mm cannon.</description>
     <tab>LS_Rotorcraft</tab>
     <baseCost>3000</baseCost>
     <techLevel>Industrial</techLevel>
@@ -94,7 +94,7 @@
   <ResearchProjectDef>
     <defName>LS_Ordnance</defName>
     <label>Aircraft rockets</label>
-    <description>Install Thistle rocket pods through Customize on the Shrike and Kestrel. Order each shot manually.</description>
+    <description>Thistle rocket pods give the Shrike and Kestrel a manually aimed explosive weapon.</description>
     <tab>LS_Rotorcraft</tab>
     <baseCost>1600</baseCost>
     <techLevel>Industrial</techLevel>
@@ -112,7 +112,7 @@
   <ResearchProjectDef>
     <defName>LS_Coaxial</defName>
     <label>Kestrel attack helicopter</label>
-    <description>Build the K-22 Kestrel. Twin coaxial rotors and a compact attack cabin leave room for two independent weapon mounts.</description>
+    <description>The Kestrel is a fast attack helicopter with two independent weapon mounts.</description>
     <tab>LS_Rotorcraft</tab>
     <baseCost>2800</baseCost>
     <techLevel>Industrial</techLevel>

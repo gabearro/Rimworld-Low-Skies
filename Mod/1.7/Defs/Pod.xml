@@ -2,7 +2,7 @@
 <Defs>
   <ThingDef Name="LS_FreightPodBase" ParentName="BuildingBase" Abstract="True">
     <label>Trestle freight pod</label>
-    <description>Use Pack freight to fill this container with up to 2,000 kg of goods. Once your pawns finish loading, hover a Trestle within 7 cells and choose Hook pod. A long sling extends the reach to 9 cells. The 100 kg frame and its contents hang beneath the helicopter. They use no onboard cargo space.</description>
+    <description>A detachable container for the Trestle. It holds up to 2,000 kg of freight without using any of the helicopter’s onboard storage.</description>
     <thingClass>LowSkies.FreightPod</thingClass>
     <uiIconPath>LowSkies/Icons/FreightPod</uiIconPath>
     <graphicData>

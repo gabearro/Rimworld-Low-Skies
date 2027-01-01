@@ -35,25 +35,25 @@ projects=[
  # Preserve both original defNames for existing research and construction.
  ('LS_RotaryFlight','Lantern rescue helicopter',1800,0,1.5,
   ['Machining','MicroelectronicsBasics','BiofuelRefining'],
-  'Build the L-3 Lantern, deploy colonists by hoist and recover downed patients. Install the Rill light belt gun through Customize.'),
+  'The Lantern carries two patients on litters and can lift troops by winch. A Rill light belt gun provides covering fire.'),
  ('LS_Amphibious','Gannet amphibious helicopter',1400,1,0,
   ['LS_RotaryFlight'],
-  'Build the G-8 Gannet and unlock the Rasp heavy gun in Customize. Land on shallow water or insert and extract colonists with a nine-cell hoist.'),
+  'The Gannet carries ten people and can land in shallow water. Its hull can support a Rasp heavy gun.'),
  ('LS_Turboshaft','Trestle heavy lift',2800,1,1,
   ['LS_RotaryFlight','Fabrication'],
-  f'Build the T-12 Trestle and detachable freight pods. A pod holds up to {pod_capacity:,} kg and travels under the load frame.'),
+  f'The Trestle can carry a detachable pod with up to {pod_capacity:,} kg of freight.'),
  ('LS_FieldRefits','Helicopter refits',1600,1,2,
   ['LS_RotaryFlight','Fabrication'],
-  'Use Customize on a parked helicopter. Fit cargo supports first, then add a reserve tank or specialist equipment. Rescue crews and lifters gain longer cables, the Shrike gains a stabilized sight and the Kestrel gains a faster gearbox. Each aircraft needs its own materials and labor.'),
+  'Reinforced airframes can carry reserve tanks and specialized equipment, including longer cables, a stabilized sight or a faster gearbox.'),
  ('LS_Assault','Shrike assault helicopter',3000,1,3,
   ['LS_RotaryFlight','Fabrication','GasOperation'],
-  'Build the S-14 Shrike and unlock the Borer 20 mm cannon in Customize. Carry four door shooters and winch a squad in or out without landing.'),
+  'The armored Shrike has a troop winch and room for four door gunners. It can mount a Borer 20 mm cannon.'),
  ('LS_Ordnance','Aircraft rockets',1600,2,2.5,
   ['LS_Assault','Mortars'],
-  'Install Thistle rocket pods through Customize on the Shrike and Kestrel. Order each shot manually.'),
+  'Thistle rocket pods give the Shrike and Kestrel a manually aimed explosive weapon.'),
  ('LS_Coaxial','Kestrel attack helicopter',2800,2,3.5,
   ['LS_Assault','PrecisionRifling','AdvancedFabrication'],
-  'Build the K-22 Kestrel. Twin coaxial rotors and a compact attack cabin leave room for two independent weapon mounts.'),
+  'The Kestrel is a fast attack helicopter with two independent weapon mounts.'),
 ]
 
 # Cost order is steel, components, advanced components, plasteel.
@@ -72,25 +72,24 @@ def refits(f):
                     cost=cost,work=time,parts=subparts,effect=effect,amount=amount)
     yield kit('Rails',{'Kestrel':'Ammunition lockers','Trestle':'Braced load frame','Lantern':'Litter racks',
                        'Shrike':'Armored racks','Gannet':'Hull braces'}[n],
-              (f'Increase onboard cargo space from {f["cargo"]:,} to {f["cargo"]+kg:,} kg. The detachable pod still holds {pod_capacity:,} kg separately.'
-               if n=='Trestle' else f'Raise total cargo capacity from {f["cargo"]:,} to {f["cargo"]+kg:,} kg.')+
-              ' The new supports also carry the optional refits.',
+              (f'Increases onboard storage from {f["cargo"]:,} to {f["cargo"]+kg:,} kg. Pod capacity stays at {pod_capacity:,} kg.'
+               if n=='Trestle' else f'Increases cargo capacity from {f["cargo"]:,} to {f["cargo"]+kg:,} kg.'),
               'Rack',base,work,dict(CarSuspension=racks),'CargoCapacity',kg)
     count=1 if n=='Lantern' else 2
-    yield kit('Reserve','Reserve tank',f'Carry {fuel} more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged.',
+    yield kit('Reserve','Reserve tank',f'Holds {fuel} extra chemfuel.',
               'Tank',[45+fuel,2+count,int(n in ('Shrike','Kestrel','Trestle')),5*count],work-1000,
               dict(CarFuelTank=count,CarAlternator=1),'FuelCapacity',fuel)
     if n=='Shrike':
-        yield kit('Sight','Stabilized sight','Cut aiming time by 20% for the fitted gun or rocket pod. Door shooters, reload time and rocket alignment are unchanged.',
+        yield kit('Sight','Stabilized sight','Reduces aiming time for the mounted weapon by 20%.',
                   'Sight',[100,5,3,35],12500,dict(CarWiring=3,CarAlternator=2),'aimReduction',20)
     elif n=='Kestrel':
-        yield kit('Drive','Coaxial gearbox','Increase flight speed by 1.4 on the world map. At full power, local flight speed rises by about 10%.',
+        yield kit('Drive','Coaxial gearbox','Increases flight speed by about 10% on local and world maps.',
                   'Drive',[115,6,3,20],11500,dict(CarTransmission=2,CarWiring=2),'FlightSpeed',1.4)
     else:
         crane=n=='Trestle'
         reach=7 if crane else f['winch']
         yield kit('Line','Long sling' if crane else 'Long hoist',
-                  f'Increase pickup and delivery range from {reach} to {reach+2} cells. The cable path must still be clear.',
+                  f'Extends the cable’s reach from {reach} to {reach+2} cells.',
                   'Crane' if crane else 'Drum',[90 if not crane else 145,4 if not crane else 7,1 if not crane else 2,15 if not crane else 30],
                   work+1800,dict(CarWiring=1,CarAlternator=count),'reach',2)
 
@@ -136,8 +135,7 @@ def write_progression(fleet):
         for idx,d in enumerate(refits(f)):
             node=add(nodes,'li')
             cost,work=budget(d)
-            extra=' Requires Helicopter refits research.' if idx else ''
-            fields(node,key=d['key'],label=d['label'],description=d['description']+extra,icon='LowSkies/Refits/'+d['icon'],
+            fields(node,key=d['key'],label=d['label'],description=d['description'],icon='LowSkies/Refits/'+d['icon'],
                    work=work,gridCoordinate=point(*[(4,11),(12,6),(12,16)][idx]),drawSize='(80, 80)')
             listing(node,'researchPrerequisites',[f['project']]+(['LS_FieldRefits'] if idx else []))
             if idx:listing(node,'prerequisiteNodes',[name+'_Rails'])
@@ -156,15 +154,11 @@ def write_progression(fleet):
             node=add(nodes,'li')
             cost,work=budget(mount)
             info={
-                'Belt':'Light belt gun. Fires six rounds per burst.',
-                'Hammer':'Heavy gun. Fires three rounds per burst.',
-                'Lance':'20 mm cannon. Fires two rounds per burst.',
-                'Salvo':'Unguided rocket pod. Select the pod and pick a target. Without CE, bring chemfuel or high-explosive shells. With CE ammunition enabled, load compatible rockets.'
+                'Belt':'A light machine gun that fires six-round bursts.',
+                'Hammer':'A heavy machine gun that fires three-round bursts.',
+                'Lance':'An automatic cannon that fires two 20 mm rounds per burst.',
+                'Salvo':'Fires one unguided rocket at a time. The pilot turns the helicopter to aim.'
             }[mount['profile']]
-            tech=next(title for key,title,*_ in projects if key==mount['research'][-1])
-            info+=' Requires '+tech+'.'
-            info+=' A mechanic installs it here. Any loose gun stays in cargo.'
-            if mount['replaces']:info+=' Replaces this mount’s current upgrade on completion.'
             fields(node,key=mount['key'],label=mount['label'],description=info,
                    icon='LowSkies/Icons/'+mount['profile'],work=work,gridCoordinate=point(*mount['pos']),drawSize='(80, 80)')
             listing(node,'researchPrerequisites',mount['research'])

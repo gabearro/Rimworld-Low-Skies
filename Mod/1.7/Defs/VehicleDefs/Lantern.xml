@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Lantern</defName>
     <label>L-3 Lantern</label>
-    <description>A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.\n\n7 seats including 1 pilot, 1 mount gunner, 1 door shooter, 2 cabin passengers and 2 rescue litters.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. Use the reload menu to choose ammunition. In Cargo, open Ammo targets to set how much spare ammunition to keep on board. Loaded magazines count toward weight separately.</description>
+    <description>A light rescue helicopter with two litters. Its hoist lets the crew lift casualties or lower troops into clearings too small for a landing.\n\n7 seats including crew · 1 weapon mount · Chemfuel</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Lantern_Build</buildDef>
     <nameable>true</nameable>
@@ -473,7 +473,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Lantern_Build</defName>
     <label>L-3 Lantern</label>
-    <description>A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.\n\n7 seats including 1 pilot, 1 mount gunner, 1 door shooter, 2 cabin passengers and 2 rescue litters.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. Use the reload menu to choose ammunition. In Cargo, open Ammo targets to set how much spare ammunition to keep on board. Loaded magazines count toward weight separately.</description>
+    <description>A light rescue helicopter with two litters. Its hoist lets the crew lift casualties or lower troops into clearings too small for a landing.\n\n7 seats including crew · 1 weapon mount · Chemfuel</description>
     <thingToSpawn>LS_Lantern</thingToSpawn>
     <size>(3, 5)</size>
     <techLevel>Industrial</techLevel>
@@ -505,7 +505,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>LS_Lantern_Wreck</defName>
     <label>Lantern wreck</label>
-    <description>The twisted remains of a Lantern. Survivors can walk through the debris. Deconstruct the wreck to recover scrap steel.</description>
+    <description>The twisted remains of a Lantern. Some of the steel is salvageable.</description>
     <passability>PassThroughOnly</passability>
     <altitudeLayer>ItemImportant</altitudeLayer>
     <pathCost>28</pathCost>

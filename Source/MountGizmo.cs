@@ -214,12 +214,13 @@ internal sealed class MountGizmo : Command_TargeterCooldownAction
             cachedGizmoWidth=-1f;
         canReload=Mount.Feed.Capacity>0;
         var state=ship.GunAt(Mount.Slot);
+        string supply=Mount.Feed.Summary;
         defaultDesc=ship.HardpointName(Mount.Slot)+"  ·  "+shot.Gun.WeaponDef.LabelCap+"\n"+
-            Mount.Feed.Summary+"\n"+(state.reloading?$"Reloading   {state.Remaining/60f:0.0} s":
-            !ship.Airborne?"Take off to fire.":!ship.CanShoot(Mount.Slot)?"Needs a mount gunner.":
-            shot.Gun.Rocket?"Click to aim this pod. The pilot turns to line up one shot. Keep friendlies clear.":
-            "Click to track a hostile or fire one burst at a cell.");
-        if(Mount.Paired)defaultDesc+="\nUse the reload menu to target with both weapons.";
+            (supply.NullOrEmpty()?"":supply+"\n")+(state.reloading?$"Reloading   {state.Remaining/60f:0.0} s":
+            !ship.Airborne?"Fires in flight.":!ship.CanShoot(Mount.Slot)?"Needs a mount gunner.":
+            shot.Gun.Rocket?"The pilot turns toward the target and fires one rocket.":
+            "Tracks a target or fires one burst at a location.");
+        if(Mount.Paired)defaultDesc+="\nPaired fire is available from the reload menu.";
         Disabled=false;disabledReason=null;
         if(ship.Refitting)Disable("VF_DisabledByVehicleUpgrading".Translate(ship.LabelCap));
     }

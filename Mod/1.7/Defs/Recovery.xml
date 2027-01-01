@@ -3,7 +3,7 @@
   <WorldObjectDef>
     <defName>LS_RecoverySite</defName>
     <label>helicopter crash site</label>
-    <description>A helicopter went down here. Bring medicine, repair materials and chemfuel or send another aircraft to pick up the survivors.</description>
+    <description>The site of a helicopter crash. Survivors and scattered cargo may still be here.</description>
     <worldObjectClass>LowSkies.RecoverySite</worldObjectClass>
     <texture>World/WorldObjects/Ambush</texture>
     <expandingIcon>true</expandingIcon>

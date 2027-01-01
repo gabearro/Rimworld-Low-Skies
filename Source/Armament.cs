@@ -101,6 +101,8 @@ public sealed class GunSpec
 public interface IAmmunition
 {
     string Description {get;}
+    // A null value means that the weapon reloads without drawing supplies.
+    string SupplyFor(AircraftWeapon weapon);
     bool Supports(Thing equipment,VerbProperties props);
     IEnumerable<ThingDef> Choices(GunSpec gun);
     Feed Inspect(FiringContext shot);
@@ -161,8 +163,8 @@ public readonly struct Feed
             if(Switching && !CanExchange)return "Use the remaining "+Loaded?.label+" first";
             string mag=Capacity>0?$"{Left}/{Capacity} · ":"";
             if(Switching)return $"{Left} × {Loaded?.label} loaded · {Reserve} × {Cartridge.label} in cargo";
-            string rounds=Reserve<0?"no loose ammo required":$"{Reserve} × {Cartridge?.label ?? "rounds"}";
-            return mag+rounds;
+            if(Reserve<0)return Capacity>0?$"{Left}/{Capacity} loaded":"";
+            return mag+$"{Reserve} × {Cartridge?.label ?? "rounds"}";
         }
     }
 }
@@ -220,6 +222,9 @@ public sealed class StandardAmmunition : IAmmunition
 {
     public static readonly StandardAmmunition Instance=new();
     public string Description => "Aircraft guns use steel · rockets use chemfuel or high-explosive shells";
+    public string SupplyFor(AircraftWeapon weapon)=>weapon.rocket?
+        $"{weapon.itemsPerShot} chemfuel or 1 HE shell per rocket":
+        weapon.shotsPerItem==1?"1 steel per shot":$"1 steel per {weapon.shotsPerItem} shots";
     public bool Supports(Thing equipment,VerbProperties props) =>
         typeof(Verb_LaunchProjectile).IsAssignableFrom(props.verbClass) && typeof(Projectile).IsAssignableFrom(props.defaultProjectile?.thingClass);
     // A real projectile needs the weapon definition for kill credit and rocket

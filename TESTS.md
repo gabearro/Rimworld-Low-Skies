@@ -1,6 +1,10 @@
-# Low Skies 1.9.0 game checks
+# Low Skies 1.9.1 game checks
 
 The game tests used a disposable RimWorld 1.7.5041 rev1065 installation and separate save data on macOS. Harmony 3.0.5.0 and Vehicle Framework 1.7.2537 rev31438 were present throughout. The test driver was a separate mod. The gameplay ZIP contains no driver, test profile, game binaries or Workshop dependencies.
+
+## Crew and equipment cards
+
+Run `rosterguideinput` in an isolated graphical quicktest with and without CE. Also use `rosterguideinputnoammo` with CE ammunition disabled and `rosterguideinputgeneric` with generic ammunition. The driver captures each aircraft’s Pawns tab, the needs panel and the Kestrel rocket upgrade. It exercises seat transfers in flight, checks that the gunner actually changes and checks the ammunition on all four VF upgrade cards. The test sends events to the tab without moving the system cursor.
 
 ## Local flight and combat
 

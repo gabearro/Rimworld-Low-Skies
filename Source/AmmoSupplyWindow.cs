@@ -83,7 +83,7 @@ internal sealed class AmmoSupplyWindow : Window
         var slider=new Rect(sliderX,y+9,w-sliderX-213f,36);
         int value=Mathf.RoundToInt(Widgets.HorizontalSlider(slider,row.Target,0,row.Scale,true,roundTo:1f));
         if(value!=row.Target)Set(row,value);
-        TooltipHandler.TipRegion(slider,$"Keep up to {row.Scale:N0} of this item in cargo. Type a precise target in the box.");
+        TooltipHandler.TipRegion(slider,$"Spare ammunition to keep in cargo. Maximum {row.Scale:N0}.");
         float x=w-202;
         if(Widgets.ButtonText(new Rect(x,y+13,26,28),"−"))Set(row,row.Target-1);
         Widgets.TextFieldNumeric(new Rect(x+29,y+12,68,31),ref row.Target,ref row.Buffer,0,AmmoSupply.MaxTarget);
@@ -104,7 +104,7 @@ internal sealed class AmmoSupplyWindow : Window
         float w=rect.width,inside=w-18,left=NameWidth(inside),bottom=rect.height;
         bool busy=!ship.cargoToLoad.NullOrEmpty();
         Label(new Rect(0,0,w-36,36),ship.LabelShortCap+"   /   Ammo targets",Color.white,GameFont.Medium);
-        Label(new Rect(0,38,w,25),"Set how much spare ammo to keep in cargo. Loaded magazines are separate.",SkyUI.Muted);
+        Label(new Rect(0,38,w,25),"Targets count spare ammunition in cargo.",SkyUI.Muted);
         void Header(float x,float width,string title,bool middle=true)=>
             Label(new Rect(x,74,width,22),title,SkyUI.Muted,GameFont.Tiny,middle);
         Header(8,left-10,"AMMUNITION",false);
@@ -130,7 +130,7 @@ internal sealed class AmmoSupplyWindow : Window
         Label(new Rect(0,bottom-115,w,27),summary,plan.Short>0 && !ship.Airborne?SkyUI.Amber:SkyUI.Muted);
         var toggle=new Rect(0,bottom-82,288,28);
         Widgets.CheckboxLabeled(toggle,"Top up while parked at home",ref automatic);
-        TooltipHandler.TipRegion(toggle,"Haulers bring missing ammo as it becomes available at home. Lowering a target leaves cargo aboard. Cancelling a delivery pauses top-ups until you save the targets again or land at home.");
+        TooltipHandler.TipRegion(toggle,"Haulers replace missing ammo while parked. Canceling a delivery pauses top-ups until the next home landing or target update.");
         if(ship.SupplyPaused && automatic)
             Label(new Rect(310,bottom-82,w-310,28),"Paused. Save to resume automatic loading.",SkyUI.Amber);
         var clear=new Rect(0,bottom-39,132,37);

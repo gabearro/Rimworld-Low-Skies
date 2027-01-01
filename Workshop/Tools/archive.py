@@ -52,7 +52,7 @@ def package(dest):
 This is the editable presentation kit. Use **Low-Skies.zip** to play. Keep this archive outside the game's Mods folder.
 
 * Start with **Workshop/README.md** and **Workshop/Gallery.json**. View the current Steam and in-game wording in **Workshop/Description.bbcode** and **Workshop/In-game.txt**.
-* **Workshop/Launch** contains the current Workshop and in-game text with links to the source and bug reports.
+* **Workshop/Launch** contains both descriptions. The Workshop page also links to the source and bug reports.
 * **Mod/About/Preview.png** is the Steam cover. **Art/Print** contains the larger cover, editable SVGs for the cover and guides, and SVG title strips for the recordings. The recorded GIFs are in **Workshop/Gallery**.
 * For a fresh build, extract **Low-Skies-Source.zip** and this archive to the same parent directory. Both use the same LowSkies-Source root. Matching files in the two kits have identical content. Use the instructions in **Workshop/README.md**. The publishing ID and private recording masters are excluded.
 """.encode()
