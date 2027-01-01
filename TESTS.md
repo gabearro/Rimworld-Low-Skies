@@ -1,4 +1,4 @@
-# Low Skies 1.8.1 game checks
+# Low Skies 1.8.2 game checks
 
 The game tests used a disposable RimWorld 1.7.5041 rev1065 installation and separate save data on macOS. Harmony 3.0.5.0 and Vehicle Framework 1.7.2537 rev31438 were present throughout. The test driver was a separate mod. The gameplay ZIP contains no driver, test profile, game binaries or Workshop dependencies.
 

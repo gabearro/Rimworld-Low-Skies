@@ -1,6 +1,6 @@
 # Low Skies on the Steam Workshop
 
-[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.8.1.txt) · [GitHub release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.1) · [Publication checks](Launch/README.md)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.8.2.txt) · [GitHub release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.2) · [Publication checks](Launch/README.md)
 
 I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
 
@@ -63,7 +63,7 @@ Open [Ammo targets](Screens/Ammo-targets.png) to set how many rounds of each typ
 
 [![Ammo already aboard, target and number of rounds the haulers bring](Gallery/19-Ammo-targets.png)](Gallery/19-Ammo-targets.png)
 
-Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the onboard limits before upgrades, after cargo supports and with your chosen equipment. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Workshop.html) includes all the media and the current and future text for review.
+Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the onboard limits before upgrades, after cargo supports and with your chosen equipment. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.2/Workshop.html) includes all the media and the current and future text for review.
 
 ## Updating the same item
 
