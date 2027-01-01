@@ -11,6 +11,19 @@ namespace SkyTest;
 // a mid-project reload. Only the outside prerequisites use FinishProject.
 public sealed partial class Bench
 {
+    void CoverWorkbenches()
+    {
+        // Rain can short out powered equipment on an open test map. A
+        // supported workshop roof keeps this test about the actual bills.
+        foreach(int x in new[]{-8,0,8})foreach(int z in new[]{-7,-1,6}){
+            var support=ThingMaker.MakeThing(ThingDefOf.Wall,ThingDefOf.Steel);
+            support.SetFactionDirect(Faction.OfPlayer);
+            GenSpawn.Spawn(support,Relative(x,z),map);
+        }
+        foreach(var c in CellRect.CenteredOn(origin,19,15))
+            map.roofGrid.SetRoof(c,RoofDefOf.RoofConstructed);
+    }
+
     Building_ResearchBench scienceDesk;
     Thing analyzer;
     WorkGiver_Researcher scientistJobs;

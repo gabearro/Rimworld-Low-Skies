@@ -85,8 +85,9 @@ public sealed partial class Helicopter
         if(stations==null)return;
         for(int i=0;i<MountCount && i<stations.Count;i++){
             var s=stations[i];
-            if(s.fitted==null || s.fitted.Destroyed || inventory==null || !inventory.innerContainer.Contains(s.fitted))continue;
-            var spec=s.fitted.def.GetModExtension<AircraftWeapon>();
+            var hardware=InstalledGun(i);
+            if(hardware==null && (s.fitted==null || s.fitted.Destroyed || inventory==null || !inventory.innerContainer.Contains(s.fitted)))continue;
+            var spec=(hardware??s.fitted.def).GetModExtension<AircraftWeapon>();
             var pose=OnMount(i,s,spec,center,view,turn,flying,false);
             DrawPart("Equipment/"+(spec?.sprite??"Swivel"),pose.Point,new Vector2(pose.Scale,pose.Scale),pose.Angle-90f);
             DrawPart("Equipment/Socket",pose.Point+Vector3.up*.005f,new Vector2(1.48f,1.48f),view.AsAngle+turn-90f);

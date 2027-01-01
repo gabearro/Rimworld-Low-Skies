@@ -18,12 +18,13 @@ public sealed partial class Bench
     int fetches,lastJob=-200;
     UpgradeNode task;
     int paidJobs;
+    bool PaidGun=>run.StartsWith("mechanicgun");
     bool WholeKit=>run.StartsWith("mechanicset");
     void ClearMechanicRange()
     {
         // Opening a ruin or disturbing a hive can spawn more defenders on
         // an initially empty map. The long trial measures uninterrupted work.
-        if(!WholeKit || !Safe || reloaded || run.Contains("wild"))return;
+        if((!WholeKit && !PaidGun) || !Safe || reloaded || run.Contains("wild"))return;
         var intruders=map.mapPawns.AllPawnsSpawned.Where(p=>p.Faction!=Faction.OfPlayer &&
             p is not VehiclePawn && (p.HostileTo(Faction.OfPlayer) || p.RaceProps.IsMechanoid)).ToList();
         foreach(var p in intruders)if(p.Spawned){
@@ -35,9 +36,10 @@ public sealed partial class Bench
     {
         Flat(origin,42,42);
         ClearMechanicRange();
-        string model=WholeKit?kits.Single(s=>run.Contains(s)):"Lantern";
+        string model=WholeKit || PaidGun?kits.Single(s=>run.Contains(s)):"Lantern";
         FinishTech(projects[Array.IndexOf(kits,model)]);
         if(WholeKit)FinishTech("FieldRefits");
+        if(PaidGun){FinishTech("Ordnance");FinishTech("Amphibious");}
         h=Make(model,origin);
         RefitStats(h,false);
         foreach(var p in map.mapPawns.FreeColonistsSpawned.ToList())
@@ -59,7 +61,7 @@ public sealed partial class Bench
     void StartPaidWork()
     {
         fetches=0;
-        task=h.CompUpgradeTree.Props.def.nodes[paidJobs];
+        task=PaidGun?GunNode(h,run.Contains("Right")?1:0,stores.Single(s=>run.Contains(s))):h.CompUpgradeTree.Props.def.nodes[paidJobs];
         int spot=0;
         foreach(var input in task.ingredients){
             foreach(var stack in Supplies(input))
@@ -86,9 +88,12 @@ public sealed partial class Bench
                 Check(task.ingredients.All(cost=>!map.listerThings.ThingsOfDef(cost.thingDef).Any(t=>t.Position.InHorDistOf(origin,12f))),"exact bill consumed");
                 paidJobs++;
                 if(WholeKit && paidJobs<3){StartPaidWork();continue;}
-                if(WholeKit){
+                if(PaidGun){
+                    var gun=(HardpointUpgrade)task.upgrades[0];
+                    Check(h.InstalledGun(gun.slot)==gun.weapon && h.Context(gun.slot).Gun.Integrated && !h.inventory.innerContainer.Any(t=>t.def==gun.weapon),"assembled directly on hardpoint");
+                }else if(WholeKit){
                     RefitStats(h,true);
-                    Check(tree.Props.def.nodes.All(tree.NodeUnlocked),"three fully paid upgrades on "+h.def.defName);
+                    Check(tree.Props.def.nodes.Take(3).All(tree.NodeUnlocked),"three fully paid upgrades on "+h.def.defName);
                 }else Check(h.GetStatValue(VehicleStatDefOf.CargoCapacity)==270f,"installed litter rack capacity");
                 End("COMPLETE");return;
             }

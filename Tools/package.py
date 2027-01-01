@@ -64,7 +64,7 @@ def check_cabins():
     for family in ['Single','Double']:
         for layer in ['Bay','Slide','Sill']:
             assert (textures/'Cabin'/(family+layer+'.png')).is_file(), (family,layer)
-    for path in ['Cabin/RescueBay.png','UI/Open.png','UI/Seal.png','UI/Hoist.png','UI/Lower.png','UI/Winch.png',
+    for path in ['Cabin/RescueBay.png','UI/Open.png','UI/Seal.png','UI/Hoist.png','UI/Lower.png','UI/Insert.png','UI/Extract.png','UI/Winch.png',
                  'Equipment/Flash.png','Equipment/Socket.png','Equipment/Salvo.png','Equipment/Exhaust.png']:
         assert (textures/path).is_file(), path
 

@@ -5,6 +5,8 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <Deterministic>true</Deterministic>
+    <!-- Keep a checkout and its exported source archive byte-identical. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DebugType>none</DebugType>
     <Optimize>true</Optimize>
     <NuGetAudit>false</NuGetAudit>

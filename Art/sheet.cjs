@@ -20,8 +20,7 @@ function sheet(){
  const rowHeights=[275,356,447,372,335], unit=38;
  let height=rowHeights.reduce((n,r)=>n+r,0)+244;
  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="1728" height="'+Math.round(height*1.2)+'" viewBox="0 0 1440 '+height+'" font-family="Avenir Next, Arial"><rect width="1440" height="'+height+'" fill="#24333b"/>';
- svg+='<path d="M66 103L101 38H121L86 103ZM98 103L133 38H153L118 103Z" fill="#efb868"/>';
- svg+=t(178,108,93,'LOW SKIES','f2ebd8',800,'font-family="DIN Condensed, Arial Narrow" letter-spacing="2"');
+ svg+=t(65,108,93,'LOW SKIES','f2ebd8',800,'font-family="DIN Condensed, Arial Narrow" letter-spacing="2"');
  svg+=t(1370,66,23,'ROTORCRAFT   /   01–05','e6b570',650,'text-anchor="end" letter-spacing="3"');
  svg+=t(1370,101,21,'RimWorld    ·    Vehicle Framework','b6c4be',500,'text-anchor="end"');
  let start=145;

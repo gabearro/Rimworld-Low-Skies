@@ -26,7 +26,7 @@ public sealed class Airframe : DefModExtension
         return new Vector3(a.x,0f,a.y);
     }
     public bool amphibious, freightHook;
-    public float maxGunMass, mapSpeed, fuelPerSecond;
+    public float maxGunMass, mapSpeed, fuelPerSecond, hoistOffset=.52f;
 }
 
 // VF creates this via ThingMaker, preserving VehiclePawn handling, components,

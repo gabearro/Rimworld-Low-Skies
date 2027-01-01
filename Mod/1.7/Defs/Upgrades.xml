@@ -9,7 +9,7 @@
         <description>Raise total cargo capacity from 225 to 270 kg. The new supports also carry the optional refits.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>10000</work>
-        <gridCoordinate>(8, 11)</gridCoordinate>
+        <gridCoordinate>(4, 11)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_RotaryFlight</li>
@@ -37,7 +37,7 @@
         <description>Carry 30 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>10000</work>
-        <gridCoordinate>(20, 6)</gridCoordinate>
+        <gridCoordinate>(12, 6)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_RotaryFlight</li>
@@ -69,7 +69,7 @@
         <description>Increase pickup and delivery range from 6 to 8 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Drum</icon>
         <work>11800</work>
-        <gridCoordinate>(20, 16)</gridCoordinate>
+        <gridCoordinate>(12, 16)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_RotaryFlight</li>
@@ -91,6 +91,36 @@
           </li>
         </upgrades>
       </li>
+      <li>
+        <key>LS_Lantern_Mount1_Belt</key>
+        <label>Rill light belt gun</label>
+        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo.</description>
+        <icon>LowSkies/Icons/Belt</icon>
+        <work>34500</work>
+        <gridCoordinate>(31, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_RotaryFlight</li>
+        </researchPrerequisites>
+        <ingredients>
+          <Steel>80</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Belt</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-6.5</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
     </nodes>
   </Vehicles.UpgradeTreeDef>
   <Vehicles.UpgradeTreeDef>
@@ -99,10 +129,10 @@
       <li>
         <key>LS_Gannet_Rails</key>
         <label>Hull braces</label>
-        <description>Raise total cargo capacity from 420 to 500 kg. The new supports also carry the optional refits.</description>
+        <description>Raise total cargo capacity from 600 to 720 kg. The new supports also carry the optional refits.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>13500</work>
-        <gridCoordinate>(8, 11)</gridCoordinate>
+        <gridCoordinate>(4, 11)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Amphibious</li>
@@ -118,7 +148,7 @@
             <vehicleStats>
               <li>
                 <def>CargoCapacity</def>
-                <value>80</value>
+                <value>120</value>
               </li>
             </vehicleStats>
           </li>
@@ -130,7 +160,7 @@
         <description>Carry 45 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>13500</work>
-        <gridCoordinate>(20, 6)</gridCoordinate>
+        <gridCoordinate>(12, 6)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Amphibious</li>
@@ -162,7 +192,7 @@
         <description>Increase pickup and delivery range from 9 to 11 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Drum</icon>
         <work>16300</work>
-        <gridCoordinate>(20, 16)</gridCoordinate>
+        <gridCoordinate>(12, 16)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Amphibious</li>
@@ -184,6 +214,74 @@
           </li>
         </upgrades>
       </li>
+      <li>
+        <key>LS_Gannet_Mount1_Belt</key>
+        <label>Rill light belt gun</label>
+        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Belt</icon>
+        <work>34500</work>
+        <gridCoordinate>(28, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Amphibious</li>
+          <li>LS_RotaryFlight</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Gannet_Mount1_Hammer</li>
+        </replaces>
+        <ingredients>
+          <Steel>80</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Belt</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-6.5</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Gannet_Mount1_Hammer</key>
+        <label>Rasp heavy gun</label>
+        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Hammer</icon>
+        <work>43000</work>
+        <gridCoordinate>(34, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Amphibious</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Gannet_Mount1_Belt</li>
+        </replaces>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>9</ComponentIndustrial>
+          <Plasteel>15</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Hammer</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-12</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
     </nodes>
   </Vehicles.UpgradeTreeDef>
   <Vehicles.UpgradeTreeDef>
@@ -192,10 +290,10 @@
       <li>
         <key>LS_Trestle_Rails</key>
         <label>Braced load frame</label>
-        <description>Raise total cargo capacity from 1,650 to 1,950 kg. The pod itself still holds 1,500 kg. The new supports also carry the optional refits.</description>
+        <description>Raise total cargo capacity from 2,150 to 2,550 kg. The pod itself still holds 2,000 kg. The new supports also carry the optional refits.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>18500</work>
-        <gridCoordinate>(8, 11)</gridCoordinate>
+        <gridCoordinate>(4, 11)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Turboshaft</li>
@@ -212,7 +310,7 @@
             <vehicleStats>
               <li>
                 <def>CargoCapacity</def>
-                <value>300</value>
+                <value>400</value>
               </li>
             </vehicleStats>
           </li>
@@ -224,7 +322,7 @@
         <description>Carry 60 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>16500</work>
-        <gridCoordinate>(20, 6)</gridCoordinate>
+        <gridCoordinate>(12, 6)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Turboshaft</li>
@@ -257,7 +355,7 @@
         <description>Increase pickup and delivery range from 7 to 9 cells. The cable path must still be clear. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Crane</icon>
         <work>19300</work>
-        <gridCoordinate>(20, 16)</gridCoordinate>
+        <gridCoordinate>(12, 16)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Turboshaft</li>
@@ -279,6 +377,75 @@
           </li>
         </upgrades>
       </li>
+      <li>
+        <key>LS_Trestle_Mount1_Belt</key>
+        <label>Rill light belt gun</label>
+        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Belt</icon>
+        <work>34500</work>
+        <gridCoordinate>(28, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Turboshaft</li>
+          <li>LS_RotaryFlight</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Trestle_Mount1_Hammer</li>
+        </replaces>
+        <ingredients>
+          <Steel>80</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Belt</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-6.5</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Trestle_Mount1_Hammer</key>
+        <label>Rasp heavy gun</label>
+        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Hammer</icon>
+        <work>43000</work>
+        <gridCoordinate>(34, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Turboshaft</li>
+          <li>LS_Amphibious</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Trestle_Mount1_Belt</li>
+        </replaces>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>9</ComponentIndustrial>
+          <Plasteel>15</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Hammer</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-12</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
     </nodes>
   </Vehicles.UpgradeTreeDef>
   <Vehicles.UpgradeTreeDef>
@@ -287,10 +454,10 @@
       <li>
         <key>LS_Shrike_Rails</key>
         <label>Armored racks</label>
-        <description>Raise total cargo capacity from 350 to 420 kg. The new supports also carry the optional refits.</description>
+        <description>Raise total cargo capacity from 450 to 540 kg. The new supports also carry the optional refits.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>15000</work>
-        <gridCoordinate>(8, 11)</gridCoordinate>
+        <gridCoordinate>(4, 11)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Assault</li>
@@ -307,7 +474,7 @@
             <vehicleStats>
               <li>
                 <def>CargoCapacity</def>
-                <value>70</value>
+                <value>90</value>
               </li>
             </vehicleStats>
           </li>
@@ -319,7 +486,7 @@
         <description>Carry 50 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>15000</work>
-        <gridCoordinate>(20, 6)</gridCoordinate>
+        <gridCoordinate>(12, 6)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Assault</li>
@@ -352,7 +519,7 @@
         <description>Cut aiming time by 20% for the fitted gun or rocket pod. Door shooters, reload time and rocket alignment are unchanged. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Sight</icon>
         <work>21500</work>
-        <gridCoordinate>(20, 16)</gridCoordinate>
+        <gridCoordinate>(12, 16)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Assault</li>
@@ -374,6 +541,154 @@
           </li>
         </upgrades>
       </li>
+      <li>
+        <key>LS_Shrike_Mount1_Belt</key>
+        <label>Rill light belt gun</label>
+        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Belt</icon>
+        <work>34500</work>
+        <gridCoordinate>(22, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Assault</li>
+          <li>LS_RotaryFlight</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Shrike_Mount1_Hammer</li>
+          <li>LS_Shrike_Mount1_Lance</li>
+          <li>LS_Shrike_Mount1_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>80</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Belt</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-6.5</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Shrike_Mount1_Hammer</key>
+        <label>Rasp heavy gun</label>
+        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Hammer</icon>
+        <work>43000</work>
+        <gridCoordinate>(28, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Assault</li>
+          <li>LS_Amphibious</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Shrike_Mount1_Belt</li>
+          <li>LS_Shrike_Mount1_Lance</li>
+          <li>LS_Shrike_Mount1_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>9</ComponentIndustrial>
+          <Plasteel>15</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Hammer</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-12</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Shrike_Mount1_Lance</key>
+        <label>Borer 20 mm cannon</label>
+        <description>20 mm cannon. Fires two rounds per burst. Requires Shrike assault helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Lance</icon>
+        <work>54000</work>
+        <gridCoordinate>(34, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Assault</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Shrike_Mount1_Belt</li>
+          <li>LS_Shrike_Mount1_Hammer</li>
+          <li>LS_Shrike_Mount1_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>195</Steel>
+          <ComponentIndustrial>10</ComponentIndustrial>
+          <ComponentSpacer>2</ComponentSpacer>
+          <Plasteel>35</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Lance</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-27</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Shrike_Mount1_Salvo</key>
+        <label>Thistle rocket pod</label>
+        <description>Unguided rocket pod. Use Fire rocket to order a shot. Bring HE shells or the matching CE rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Salvo</icon>
+        <work>50000</work>
+        <gridCoordinate>(40, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Assault</li>
+          <li>LS_Ordnance</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Shrike_Mount1_Belt</li>
+          <li>LS_Shrike_Mount1_Hammer</li>
+          <li>LS_Shrike_Mount1_Lance</li>
+        </replaces>
+        <ingredients>
+          <Steel>165</Steel>
+          <ComponentIndustrial>8</ComponentIndustrial>
+          <ComponentSpacer>2</ComponentSpacer>
+          <Plasteel>30</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Salvo</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-30</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
     </nodes>
   </Vehicles.UpgradeTreeDef>
   <Vehicles.UpgradeTreeDef>
@@ -385,7 +700,7 @@
         <description>Raise total cargo capacity from 200 to 240 kg. The new supports also carry the optional refits.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>13500</work>
-        <gridCoordinate>(8, 11)</gridCoordinate>
+        <gridCoordinate>(4, 11)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Coaxial</li>
@@ -414,7 +729,7 @@
         <description>Carry 40 more chemfuel. Fill the new tank before takeoff. Fuel consumption is unchanged. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Tank</icon>
         <work>15500</work>
-        <gridCoordinate>(20, 6)</gridCoordinate>
+        <gridCoordinate>(12, 6)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Coaxial</li>
@@ -447,7 +762,7 @@
         <description>Increase flight speed by 1.4 on the world map. At full power, local flight speed rises by about 10%. Requires Helicopter refits research.</description>
         <icon>LowSkies/Refits/Drive</icon>
         <work>21500</work>
-        <gridCoordinate>(20, 16)</gridCoordinate>
+        <gridCoordinate>(12, 16)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <researchPrerequisites>
           <li>LS_Coaxial</li>
@@ -469,6 +784,304 @@
               <li>
                 <def>FlightSpeed</def>
                 <value>1.4</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Mount1_Belt</key>
+        <label>Rill light belt gun (left)</label>
+        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Belt</icon>
+        <work>34500</work>
+        <gridCoordinate>(22, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_RotaryFlight</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Kestrel_Mount1_Hammer</li>
+          <li>LS_Kestrel_Mount1_Lance</li>
+          <li>LS_Kestrel_Mount1_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>80</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Belt</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-6.5</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Mount1_Hammer</key>
+        <label>Rasp heavy gun (left)</label>
+        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Hammer</icon>
+        <work>43000</work>
+        <gridCoordinate>(28, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_Amphibious</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Kestrel_Mount1_Belt</li>
+          <li>LS_Kestrel_Mount1_Lance</li>
+          <li>LS_Kestrel_Mount1_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>9</ComponentIndustrial>
+          <Plasteel>15</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Hammer</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-12</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Mount1_Lance</key>
+        <label>Borer 20 mm cannon (left)</label>
+        <description>20 mm cannon. Fires two rounds per burst. Requires Shrike assault helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Lance</icon>
+        <work>54000</work>
+        <gridCoordinate>(34, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_Assault</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Kestrel_Mount1_Belt</li>
+          <li>LS_Kestrel_Mount1_Hammer</li>
+          <li>LS_Kestrel_Mount1_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>195</Steel>
+          <ComponentIndustrial>10</ComponentIndustrial>
+          <ComponentSpacer>2</ComponentSpacer>
+          <Plasteel>35</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Lance</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-27</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Mount1_Salvo</key>
+        <label>Thistle rocket pod (left)</label>
+        <description>Unguided rocket pod. Use Fire rocket to order a shot. Bring HE shells or the matching CE rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Salvo</icon>
+        <work>50000</work>
+        <gridCoordinate>(40, 6)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_Ordnance</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Kestrel_Mount1_Belt</li>
+          <li>LS_Kestrel_Mount1_Hammer</li>
+          <li>LS_Kestrel_Mount1_Lance</li>
+        </replaces>
+        <ingredients>
+          <Steel>165</Steel>
+          <ComponentIndustrial>8</ComponentIndustrial>
+          <ComponentSpacer>2</ComponentSpacer>
+          <Plasteel>30</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>0</slot>
+            <weapon>LS_Salvo</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-30</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Mount2_Belt</key>
+        <label>Rill light belt gun (right)</label>
+        <description>Light belt gun. Fires six rounds per burst. Requires Lantern rescue helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Belt</icon>
+        <work>34500</work>
+        <gridCoordinate>(22, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_RotaryFlight</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Kestrel_Mount2_Hammer</li>
+          <li>LS_Kestrel_Mount2_Lance</li>
+          <li>LS_Kestrel_Mount2_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>80</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>1</slot>
+            <weapon>LS_Belt</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-6.5</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Mount2_Hammer</key>
+        <label>Rasp heavy gun (right)</label>
+        <description>Heavy gun. Fires three rounds per burst. Requires Gannet amphibious helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Hammer</icon>
+        <work>43000</work>
+        <gridCoordinate>(28, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_Amphibious</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Kestrel_Mount2_Belt</li>
+          <li>LS_Kestrel_Mount2_Lance</li>
+          <li>LS_Kestrel_Mount2_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>9</ComponentIndustrial>
+          <Plasteel>15</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>1</slot>
+            <weapon>LS_Hammer</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-12</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Mount2_Lance</key>
+        <label>Borer 20 mm cannon (right)</label>
+        <description>20 mm cannon. Fires two rounds per burst. Requires Shrike assault helicopter. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Lance</icon>
+        <work>54000</work>
+        <gridCoordinate>(34, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_Assault</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Kestrel_Mount2_Belt</li>
+          <li>LS_Kestrel_Mount2_Hammer</li>
+          <li>LS_Kestrel_Mount2_Salvo</li>
+        </replaces>
+        <ingredients>
+          <Steel>195</Steel>
+          <ComponentIndustrial>10</ComponentIndustrial>
+          <ComponentSpacer>2</ComponentSpacer>
+          <Plasteel>35</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>1</slot>
+            <weapon>LS_Lance</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-27</value>
+              </li>
+            </vehicleStats>
+          </li>
+        </upgrades>
+      </li>
+      <li>
+        <key>LS_Kestrel_Mount2_Salvo</key>
+        <label>Thistle rocket pod (right)</label>
+        <description>Unguided rocket pod. Use Fire rocket to order a shot. Bring HE shells or the matching CE rockets. Requires Aircraft rockets. A mechanic installs it here. Any loose gun stays in cargo. Replaces this mount’s current upgrade on completion.</description>
+        <icon>LowSkies/Icons/Salvo</icon>
+        <work>50000</work>
+        <gridCoordinate>(40, 16)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <researchPrerequisites>
+          <li>LS_Coaxial</li>
+          <li>LS_Ordnance</li>
+        </researchPrerequisites>
+        <replaces>
+          <li>LS_Kestrel_Mount2_Belt</li>
+          <li>LS_Kestrel_Mount2_Hammer</li>
+          <li>LS_Kestrel_Mount2_Lance</li>
+        </replaces>
+        <ingredients>
+          <Steel>165</Steel>
+          <ComponentIndustrial>8</ComponentIndustrial>
+          <ComponentSpacer>2</ComponentSpacer>
+          <Plasteel>30</Plasteel>
+        </ingredients>
+        <upgrades>
+          <li Class="LowSkies.HardpointUpgrade">
+            <slot>1</slot>
+            <weapon>LS_Salvo</weapon>
+          </li>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li>
+                <def>CargoCapacity</def>
+                <value>-30</value>
               </li>
             </vehicleStats>
           </li>

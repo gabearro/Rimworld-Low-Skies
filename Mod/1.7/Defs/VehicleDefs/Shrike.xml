@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Shrike</defName>
     <label>S-14 Shrike</label>
-    <description>This assault ship was built around the troop compartment. A pair of armored engine shoulders keeps the cabin narrow enough to fight through both doors. Four rifle stations give a small squad time to clear a landing zone before anyone sets foot outside.\n\n9 seats including 1 pilot, 1 gunner and 4 door shooters.\n1 mount up to 32 kg each. Uses chemfuel.</description>
+    <description>From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.\n\n9 seats including 1 pilot, 1 mount gunner, 4 door shooters and 3 cabin passengers.\n1 mount for up to 32 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Shrike_Build</buildDef>
     <nameable>true</nameable>
@@ -34,7 +34,7 @@
     </statBases>
     <vehicleStats>
       <Mass>1490</Mass>
-      <CargoCapacity>350</CargoCapacity>
+      <CargoCapacity>450</CargoCapacity>
       <RepairRate>1</RepairRate>
       <FlightSpeed>11.2</FlightSpeed>
       <MoveSpeed LockSetting="True">0</MoveSpeed>
@@ -424,7 +424,7 @@
       <li Class="LowSkies.Airframe">
         <rotorSound>LS_RotorMedium</rotorSound>
         <mounts>1</mounts>
-        <rescueRadius>0</rescueRadius>
+        <rescueRadius>6</rescueRadius>
         <amphibious>false</amphibious>
         <freightHook>false</freightHook>
         <maxGunMass>32</maxGunMass>
@@ -435,6 +435,7 @@
         <mastAhead>0.3598</mastAhead>
         <dryMass>1490</dryMass>
         <swirl>0.18</swirl>
+        <hoistOffset>2.13</hoistOffset>
         <doorSpan>2.48</doorSpan>
         <mount>
           <li>(0, 3.9172)</li>
@@ -448,6 +449,12 @@
           <li>(-1.8667, -1.819)</li>
           <li>(-1.237, 1.2949)</li>
         </podRail>
+        <hook>
+          <li>(1.1246, 1.1748)</li>
+          <li>(1.1471, -1.0967)</li>
+          <li>(-1.1246, -1.1295)</li>
+          <li>(-1.1471, 1.1523)</li>
+        </hook>
         <doorRight>
           <li>(1.0122, -0.1898)</li>
           <li>(-0.0225, -1.1795)</li>
@@ -466,7 +473,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Shrike_Build</defName>
     <label>S-14 Shrike</label>
-    <description>This assault ship was built around the troop compartment. A pair of armored engine shoulders keeps the cabin narrow enough to fight through both doors. Four rifle stations give a small squad time to clear a landing zone before anyone sets foot outside.\n\n9 seats including 1 pilot, 1 gunner and 4 door shooters.\n1 mount up to 32 kg each. Uses chemfuel.</description>
+    <description>From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.\n\n9 seats including 1 pilot, 1 mount gunner, 4 door shooters and 3 cabin passengers.\n1 mount for up to 32 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
     <thingToSpawn>LS_Shrike</thingToSpawn>
     <size>(3, 7)</size>
     <techLevel>Industrial</techLevel>

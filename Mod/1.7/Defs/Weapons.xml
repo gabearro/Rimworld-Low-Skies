@@ -3,7 +3,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>LS_Belt</defName>
     <label>Rill light belt gun</label>
-    <description>A compact pintle gun for every airframe. The gunner can keep short bursts on a target during a turn.\n\nLoad this weapon into the helicopter as cargo. While parked, use Fit weapons to secure it. A mount gunner operates the weapon in local flight.</description>
+    <description>A light belt-fed gun that fits all five helicopters. The gunner fires six rounds per burst. Research the Lantern to unlock it.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>1</stackLimit>
     <techLevel>Industrial</techLevel>
@@ -28,19 +28,6 @@
       <Steel>80</Steel>
       <ComponentIndustrial>5</ComponentIndustrial>
     </costList>
-    <recipeMaker>
-      <researchPrerequisite>LS_RotaryFlight</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <effectWorking>Smith</effectWorking>
-      <soundWorking>Recipe_Smith</soundWorking>
-      <skillRequirements>
-        <Crafting>6</Crafting>
-      </skillRequirements>
-      <recipeUsers>
-        <li>TableMachining</li>
-      </recipeUsers>
-    </recipeMaker>
     <modExtensions>
       <li Class="LowSkies.AircraftWeapon">
         <sprite>Belt</sprite>
@@ -60,7 +47,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>LS_Hammer</defName>
     <label>Rasp heavy gun</label>
-    <description>A long-recoil heavy gun for the Gannet and larger mounts. Useful against turrets and light armor.\n\nLoad this weapon into the helicopter as cargo. While parked, use Fit weapons to secure it. A mount gunner operates the weapon in local flight.</description>
+    <description>A heavy gun that fires three rounds per burst. Research the Gannet to unlock it. It fits every helicopter except the Lantern.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>1</stackLimit>
     <techLevel>Industrial</techLevel>
@@ -86,19 +73,6 @@
       <ComponentIndustrial>9</ComponentIndustrial>
       <Plasteel>15</Plasteel>
     </costList>
-    <recipeMaker>
-      <researchPrerequisite>LS_Amphibious</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <effectWorking>Smith</effectWorking>
-      <soundWorking>Recipe_Smith</soundWorking>
-      <skillRequirements>
-        <Crafting>7</Crafting>
-      </skillRequirements>
-      <recipeUsers>
-        <li>TableMachining</li>
-      </recipeUsers>
-    </recipeMaker>
     <modExtensions>
       <li Class="LowSkies.AircraftWeapon">
         <sprite>Hammer</sprite>
@@ -118,7 +92,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>LS_Lance</defName>
     <label>Borer 20 mm cannon</label>
-    <description>A short aircraft cannon with a two-round burst. Only Shrike and Kestrel cradles can take the recoil.\n\nLoad this weapon into the helicopter as cargo. While parked, use Fit weapons to secure it. A mount gunner operates the weapon in local flight.</description>
+    <description>A 20 mm cannon that fires two rounds per burst. Research the Shrike to unlock it. Only the Shrike and Kestrel can carry it.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>1</stackLimit>
     <techLevel>Industrial</techLevel>
@@ -145,19 +119,6 @@
       <ComponentSpacer>2</ComponentSpacer>
       <Plasteel>35</Plasteel>
     </costList>
-    <recipeMaker>
-      <researchPrerequisite>LS_Assault</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <effectWorking>Smith</effectWorking>
-      <soundWorking>Recipe_Smith</soundWorking>
-      <skillRequirements>
-        <Crafting>9</Crafting>
-      </skillRequirements>
-      <recipeUsers>
-        <li>FabricationBench</li>
-      </recipeUsers>
-    </recipeMaker>
     <modExtensions>
       <li Class="LowSkies.AircraftWeapon">
         <sprite>Lance</sprite>
@@ -177,7 +138,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>LS_Salvo</defName>
     <label>Thistle rocket pod</label>
-    <description>Fit under the wing of a Shrike or Kestrel. On a manual order the pilot turns to line up the tube and fires one unguided rocket. Load high-explosive shells as warheads in standard play, or direct-fire 57 mm rockets with Combat Extended ammunition. Keep friendly units clear.\n\nLoad this weapon into the helicopter as cargo. While parked, use Fit weapons to secure it. A mount gunner operates the weapon in local flight.</description>
+    <description>Research Aircraft rockets to fit this pod to a Shrike or Kestrel. Fire rocket orders one unguided shot per ready pod. The pilot turns to line up each shot. Keep friendlies clear. Without CE, each shot uses one high-explosive shell. With CE ammunition enabled, check the Crew panel for compatible rockets.\n\nInstall directly in Customize while parked. A mount gunner operates the weapon. Existing loose weapons can still be fitted from cargo.</description>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>1</stackLimit>
     <techLevel>Industrial</techLevel>
@@ -204,19 +165,6 @@
       <ComponentSpacer>2</ComponentSpacer>
       <Plasteel>30</Plasteel>
     </costList>
-    <recipeMaker>
-      <researchPrerequisite>LS_Ordnance</researchPrerequisite>
-      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
-      <workSkill>Crafting</workSkill>
-      <effectWorking>Smith</effectWorking>
-      <soundWorking>Recipe_Smith</soundWorking>
-      <skillRequirements>
-        <Crafting>9</Crafting>
-      </skillRequirements>
-      <recipeUsers>
-        <li>FabricationBench</li>
-      </recipeUsers>
-    </recipeMaker>
     <modExtensions>
       <li Class="LowSkies.AircraftWeapon">
         <sprite>Salvo</sprite>

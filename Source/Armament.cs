@@ -1,4 +1,5 @@
 using System;
+using HarmonyLib;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
@@ -7,8 +8,8 @@ using Verse;
 
 namespace LowSkies;
 
-// A mounted item remains in the VF inventory. No hidden copies are generated.
-// Only these four custom items have special weapon profiles.
+// VF-installed weapons reference this profile without making a physical item.
+// Pre-1.5 stock and ordinary guns keep their original cargo ownership.
 public sealed class AircraftWeapon : DefModExtension
 {
     public string ammoSet, vanillaProjectile, sprite;
@@ -21,6 +22,8 @@ public sealed class AircraftWeapon : DefModExtension
 public sealed class GunSpec
 {
     public readonly Thing Weapon;
+    public readonly ThingDef WeaponDef;
+    public bool Integrated=>Weapon==null;
     public readonly AircraftWeapon BuiltIn;
     public readonly VerbProperties Verb;
     public readonly SoundDef Sound;
@@ -28,9 +31,9 @@ public sealed class GunSpec
     public readonly int Burst, Spacing, Warmup, Cooldown;
     public bool Rocket => BuiltIn?.rocket==true;
     public string Sprite => BuiltIn?.sprite ?? "Swivel";
-    private GunSpec(Thing item, AircraftWeapon type, VerbProperties verb)
+    private GunSpec(Thing item, AircraftWeapon type, VerbProperties verb,ThingDef hardware=null)
     {
-        Weapon=item; BuiltIn=type; Verb=verb;
+        Weapon=item; WeaponDef=hardware??item.def; BuiltIn=type; Verb=verb;
         Sound=type?.sound ?? verb?.soundCast;
         Range=type?.range ?? verb.range;
         Minimum=Mathf.Max(3,type?.minRange ?? verb.minRange);
@@ -38,6 +41,11 @@ public sealed class GunSpec
         Spacing=Math.Max(1,type?.interval ?? verb.ticksBetweenBurstShots);
         Warmup=Math.Max(10,type?.warmup ?? Mathf.RoundToInt(verb.warmupTime*60));
         Cooldown=Math.Max(10,type?.cooldown ?? Mathf.RoundToInt(item.GetStatValue(StatDefOf.RangedWeapon_Cooldown)*60));
+    }
+    internal static GunSpec IntegratedWeapon(ThingDef weapon)
+    {
+        var type=weapon?.GetModExtension<AircraftWeapon>();
+        return type==null || Ballistics.Unavailable?null:new GunSpec(null,type,null,weapon);
     }
     public static GunSpec For(Thing gun)
     {
@@ -145,6 +153,10 @@ internal sealed class StandardAmmunition : IAmmunition
     public string Description => "Standard gunfire · rockets consume high-explosive shells";
     public bool Supports(Thing equipment,VerbProperties props) =>
         props.verbClass==typeof(Verb_Shoot) && typeof(Projectile).IsAssignableFrom(props.defaultProjectile.thingClass);
+    // A real projectile needs the weapon definition for kill credit and rocket
+    // exhaust, but the refit has no physical Thing to scribe as equipment.
+    private static readonly AccessTools.FieldRef<Projectile,ThingDef> SourceWeapon=
+        AccessTools.FieldRefAccess<Projectile,ThingDef>("equipmentDef");
     private static ThingDef Warhead => ThingDef.Named("Shell_HighExplosive");
     public IEnumerable<ThingDef> Choices(GunSpec gun){if(gun.Rocket)yield return Warhead;}
     public Feed Inspect(FiringContext shot)
@@ -170,6 +182,7 @@ internal sealed class StandardAmmunition : IAmmunition
         var round=(Projectile)GenSpawn.Spawn(feed.Projectile,muzzle.Yto0().ToIntVec3(),h.Map);
         var flags=ProjectileHitFlags.IntendedTarget|ProjectileHitFlags.NonTargetPawns|ProjectileHitFlags.NonTargetWorld;
         round.Launch(h,muzzle,used,target,flags,preventFriendlyFire:true,equipment:shot.Gun.Weapon);
+        if(shot.Gun.Integrated)SourceWeapon(round)=shot.Gun.WeaponDef;
         return true;
     }
 }

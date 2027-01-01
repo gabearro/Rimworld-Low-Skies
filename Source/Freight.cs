@@ -14,6 +14,8 @@ public sealed class FreightPod : Building
 {
     public FreightHold Hold => GetComp<FreightHold>();
     public float LoadedMass => def.BaseMass + Hold.MassUsage;
+    // Use the actual transporter capacity, including the frame at both ends.
+    internal float LoadFraction => Mathf.Clamp01(LoadedMass / Mathf.Max(1f,def.BaseMass + Hold.MassCapacity));
     public override string GetInspectString()
     {
         string main=base.GetInspectString();
@@ -113,14 +115,24 @@ public sealed partial class Helicopter : IThingHolder
     {
         Scribe_Deep.Look(ref sling,"lsSling",this);
     }
-    public bool CanHook(FreightPod pod)
+    public bool CanHook(FreightPod pod)=>HookProblem(pod)==null;
+    internal string HookProblem(FreightPod pod)
     {
-        if(!Spec.freightHook || Pod!=null || pod==null || !pod.Spawned || pod.Map!=Map ||
-            pod.Faction!=Faction || !CableClear(pod.Position,SlingReach,pod) || pod.IsBurning() ||
-            pod.Hold.AnythingLeftToLoad || pod.Hold.OverMassCapacity || pod.Hold.innerContainer.Any(t=>t is Pawn) ||
-            MassUtility.InventoryMass(this)+pod.LoadedMass>GetStatValue(VehicleStatDefOf.CargoCapacity)+.001f)return false;
-        foreach(var c in pod.OccupiedRect())if(c.Roofed(Map) || c.Fogged(Map))return false;
-        return true;
+        if(!Spec.freightHook || Pod!=null)return "Choose a Trestle with a free hook.";
+        if(pod==null || !pod.Spawned || pod.Map!=Map || pod.Faction!=Faction)
+            return "Choose one of your freight pods on the ground.";
+        if(!CableClear(pod.Position,SlingReach,pod))return $"Hover within {SlingReach} cells with a clear cable path.";
+        if(pod.IsBurning())return "Put out the fire on the pod first.";
+        foreach(var c in pod.OccupiedRect())if(c.Roofed(Map) || c.Fogged(Map))return "The whole pod needs open sky.";
+        if(pod.Hold.AnythingLeftToLoad)return "Wait for the haulers to finish packing the pod.";
+        if(pod.Hold.innerContainer.Any(t=>t is Pawn))return "Remove the passengers from the freight pod.";
+        float goods=pod.Hold.MassUsage;
+        if(goods>pod.Hold.MassCapacity)return $"The pod holds {pod.Hold.MassCapacity:0.#} kg of goods. Remove at least {Mathf.Ceil((goods-pod.Hold.MassCapacity)*10f)/10f:0.#} kg.";
+        float total=goods+pod.def.BaseMass;
+        float free=GetStatValue(VehicleStatDefOf.CargoCapacity)-MassUtility.InventoryMass(this);
+        if(total>free+.001f)
+            return $"The pod weighs {total:0.#} kg including its frame. Free up at least {Mathf.Ceil((total-free)*10f)/10f:0.#} kg on the aircraft or in the pod.";
+        return null;
     }
     private bool Hook(FreightPod pod)
     {

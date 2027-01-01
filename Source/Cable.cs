@@ -33,6 +33,7 @@ public sealed partial class Helicopter
         Scribe_Values.Look(ref lineCell,"lsHoistCell",IntVec3.Invalid);
         Scribe_Values.Look(ref podFacing,"lsPodFacing",Rot4.North);
         Scribe_Deep.Look(ref trip,"lsWinchTrip");
+        Scribe_Deep.Look(ref squad,"lsSquad");
     }
     private bool CableClear(IntVec3 c,int reach,FreightPod target=null)
     {
@@ -41,14 +42,6 @@ public sealed partial class Helicopter
         if(Position==c)return true;
         if(target!=null)return GenSight.LineOfSight(Position,c,Map,CellRect.SingleCell(Position),target.OccupiedRect(),x=>!x.Roofed(Map));
         return GenSight.LineOfSight(Position,c,Map,true,x=>!x.Roofed(Map));
-    }
-    private VehicleRoleHandler SeatFor(Pawn p)
-    {
-        if(p==null)return null;
-        var bed=GetHandler("rescue");var seat=GetHandler("passenger");
-        if(!p.Downed && seat?.AreSlotsAvailable==true)return seat;
-        if(bed?.AreSlotsAvailable==true)return bed;
-        return seat?.AreSlotsAvailable==true?seat:null;
     }
     public bool CanHoist(Pawn p) =>
         p!=null && p.Spawned && p.Map==Map && p.Faction==Faction && p.RaceProps.Humanlike &&
@@ -85,7 +78,7 @@ public sealed partial class Helicopter
     }
     public bool Hoist(Pawn who)
     {
-        if(!HoverReady || !CanHoist(who))return false;
+        if(!HoverReady || !CanHoist(who) || BookedElsewhere(who))return false;
         rider=who;lineCell=who.Position;return StartTrip(LiftJob.Rescue);
     }
     public bool Lower(Pawn who,IntVec3 c)
@@ -106,7 +99,7 @@ public sealed partial class Helicopter
     private bool LiftRider()
     {
         if(!CanHoist(rider) || rider.Position!=lineCell)return false;
-        var seat=SeatFor(rider);
+        var seat=SeatFor(rider,null,squad?.waiting?.Any(NeedsCabin)==true);
         var previous=rider.Position;
         try{
             return TryAddPawn(rider,seat) && seat.thingOwner.Contains(rider);
@@ -119,12 +112,14 @@ public sealed partial class Helicopter
     private bool DeliverRider()
     {
         if(!CanLower(rider,lineCell))return false;
+        bool draft=squad!=null || rider.Drafted || rider.equipment?.Primary!=null || !Map.IsPlayerHome;
         var original=handlers.FirstOrDefault(x=>x.thingOwner.Contains(rider));
         if(original==null || !TryRemovePawn(rider,original))return false;
         try{
             GenSpawn.Spawn(rider,lineCell,Map);
             if(!rider.Spawned)return false;
             EventRegistry[VehicleEventDefOf.PawnExited].ExecuteEvents();
+            DraftAfterInsertion(rider,draft);
             return true;
         }
         finally{

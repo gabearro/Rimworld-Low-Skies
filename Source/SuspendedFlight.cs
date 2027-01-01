@@ -56,6 +56,9 @@ public sealed partial class Helicopter
     private bool SteerWithLoad(FlightMode next,IntVec3 goal,float distance=14f,bool turnRight=true)
     {
         if(!CanMoveOnLine)return false;
+        // A divert supersedes the rest of the roster, never the rider's
+        // physical handoff. A pickup still reels in, a delivery reverses.
+        squad=null;
         // A delivery is only committed at the ground handoff. If the
         // pilot diverts earlier, haul the passenger or pod back up.
         if(!trip.picking && !trip.reverse)AbortHoist();
@@ -81,7 +84,7 @@ public sealed partial class Helicopter
     // Accelerations in cells/tick². Keep the nose steady while translating
     // so the right-hand rail and the four freight locks stay over the load.
     private float LoadAcceleration=>!trip.pod?.00145f:Mathf.Lerp(.00102f,.00072f,
-        Mathf.Clamp01((Pod?.LoadedMass??0f)/1600f));
+        Pod?.LoadFraction??0f);
 
     private void BrakeWithLoad()
     {

@@ -70,9 +70,13 @@ def generate(f,patch):
     tree=ET.Element('Defs')
     n=f['name'];key='LS_'+n
     count=f['cabin']+2+f['doors']+f['litter']
-    desc=f["flavor"]+'\\n\\n'+str(count)+' seats including 1 pilot, 1 gunner and '+str(f['doors'])+(' door shooter' if f['doors']==1 else ' door shooters')+'.'
-    if f['litter']:desc+=' Includes '+str(f['litter'])+(' rescue litter.' if f['litter']==1 else ' rescue litters.')
-    desc+='\\n'+str(f['mounts'])+(' mount' if f['mounts']==1 else ' mounts')+' up to '+str(f['massLimit'])+' kg each. Uses chemfuel.'
+    crew=['1 pilot','1 mount gunner']
+    for kind,slots in [('door shooter',f['doors']),('cabin passenger',f['cabin']),('rescue litter',f['litter'])]:
+        if slots:crew.append(str(slots)+' '+kind+('s' if slots>1 else ''))
+    desc=f['flavor']+'\\n\\n'+str(count)+' seats including '+', '.join(crew[:-1])+' and '+crew[-1]+'.'
+    mount='1 mount for up to ' if f['mounts']==1 else str(f['mounts'])+' mounts for up to '
+    desc+='\\n'+mount+str(f['massLimit'])+(' kg.' if f['mounts']==1 else ' kg each.')+' Uses chemfuel.'
+    desc+='\\n\\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.'
     v=add(tree,'Vehicles.VehicleDef',ParentName='BaseVehiclePawn')
     fields(v,defName=key,label=f['code']+' '+n,description=desc,thingClass='LowSkies.Helicopter',buildDef=key+'_Build',
         nameable='true',seeThroughFog='true',hasCustomRectForSelector='true',size=point(*f['foot']),techLevel='Industrial',type='Air',
@@ -119,6 +123,7 @@ def generate(f,patch):
             podSpan=point(*(round(d*unit,6) for d in pod['span'])))
     fields(extension,shadow=n,discRadius=f['rotor']/2,mastAhead=views['east']['rotor'][0],dryMass=f['mass'],
         swirl=0 if n=='Kestrel' else .18)
+    if f['winch']:add(extension,'hoistOffset',{'Shrike':2.13,'Gannet':1.18,'Lantern':.52}[n])
     fields(extension,doorSpan={'Lantern':1.26,'Gannet':2.61,'Trestle':1.17,'Shrike':2.48,'Kestrel':1.17}[n])
     for name in ['mount','mount2','podRail','hook','podCenter','doorRight','doorLeft']:
         if name in views['north']:

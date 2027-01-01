@@ -112,7 +112,7 @@ public sealed partial class Helicopter
         var view=FlightView;
         float turn=Mathf.DeltaAngle(view.AsAngle,Heading);
         var center=DrawPos;
-        if(!IsDoor(slot))return OnMount(slot,station,station.fitted?.def.GetModExtension<AircraftWeapon>(),center,view,turn,true,release);
+        if(!IsDoor(slot))return OnMount(slot,station,(InstalledGun(slot)??station.fitted?.def)?.GetModExtension<AircraftWeapon>(),center,view,turn,true,release);
         int seat=slot-MountCount;
         var outward=Quaternion.AngleAxis(Heading,Vector3.up)*Vector3.right*DoorSide(seat);
         var root=RiderAt(seat,center,view,Quaternion.AngleAxis(turn,Vector3.up),outward);

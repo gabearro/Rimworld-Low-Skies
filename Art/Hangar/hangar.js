@@ -1,6 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const {fleet,geometry,sprites,icons,thumbs,hardware}=kit;
+const bench=kit.workshop,plans=Object.fromEntries(fleet.map(f=>[f.name,new Set()]));
+const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+const trestle=fleet.find(f=>f.name==='Trestle'),podSpec=bench.pod;
+const bracedCapacity=trestle.cargo+bench.kits.Trestle.refits[0].amount;
 const loadouts={Lantern:['Belt'],Gannet:['Hammer'],Trestle:['Hammer'],Shrike:['Lance'],Kestrel:['Lance','Salvo']};
 let station=0;
 const cardinals=['N','NE','E','SE','S','SW','W','NW'];
@@ -49,7 +53,10 @@ $('gear').onclick=e=>{
   const b=e.target.closest('button');
   if(!b)return;
   const fitted=loadouts[aircraft.name],id=b.dataset.weapon;
+  const plan=plans[aircraft.name];
+  plan.delete('gun'+station+fitted[station]);
   fitted[station]=fitted[station]===id?null:id;
+  if(fitted[station])plan.add('gun'+station+id);
   updateGear();draw(false);
 };
 function showSpecs(){
@@ -63,8 +70,8 @@ function showSpecs(){
    ['Weapon mounts',f.mounts+' × '+f.massLimit+' kg'],
    ['Landing site',f.foot[0]+' × '+f.foot[1]+' cells']
   ];
-  if(f.winch)facts.push(['Hoist',f.winch+' cells · '+f.litter+(f.litter===1?' litter':' litters')]);
-  else if(f.name==='Trestle')facts.push(['Freight pod','3 × 4 cells · 1,500 kg']);
+  if(f.winch)facts.push(['Squad winch',f.winch+' cells'+(f.litter?' · '+f.litter+(f.litter===1?' litter':' litters'):'')]);
+  else if(f.name==='Trestle')facts.push(['Freight pod','3 × 4 cells · '+number(podSpec.capacity)+' kg']);
   else facts.push(['Rotor span',f.rotor.toFixed(2)+' cells']);
   $('specs').innerHTML=facts.map(([term,value])=>'<div><dt>'+term+'</dt><dd>'+value+'</dd></div>').join('');
   station=0;
@@ -215,21 +222,23 @@ const rows=[
   ['Cease','Cease fire','Close the doors, cancel targets and reloads, and switch off automatic fire.']
  ]],
  ['Crew and doors','Riders in open doors are exposed to ground fire.',[
-  ['Fit','Fit weapons','Use Load cargo first. Select a mount, then a gun. Removing the gun from cargo frees the mount.'],
+  ['Fit','Fit weapons','Use Load cargo for a colony gun. Choose a free mount, then the gun. For aircraft weapons, park and open Customize.'],
   ['Panel','Crew panel','Check assigned crew, which side they occupy, exposure, ammunition and shots fired.'],
   ['Open','Open doors','Reveal the cabin without a fire order. Ground fire from that side can hit the actual rider. Their worn armor still applies.'],
   ['Seal','Close doors','Pull riders inside and cancel door orders. Mounted weapons retain their targets.']
  ]],
- ['Rescue hoist','Hover with the cable clear. Use a Lantern or a Gannet.',[
-  ['Hoist','Hoist pawn','Choose a colonist within six cells of a Lantern or nine of a Gannet. Downed pawns travel in a litter. Others wear a harness.'],
+ ['Squad winch','Hover within six cells in a Shrike or Lantern, or nine in a Gannet.',[
+  ['Insert','Insert squad','Choose who leaves the cabin, then mark the drop zone. Each soldier arrives drafted on a separate cell. The pilot stays aboard.'],
+  ['Extract','Extract squad','Choose nearby colonists. Hold each pickup cell until the harness arrives. The winch brings them back one at a time.'],
+  ['Hoist','Hoist pawn','Pick up one colonist. Downed pawns travel on a litter and need a litter space or cabin seat. Other pawns wear a harness.'],
   ['Lower','Lower pawn','Choose a passenger and a dry, unroofed site. The pilot lines up the winch, then returns to the original hover.'],
   ['Winch','Hold winch','Hold a harness, litter or freight pod above the ground. Fly to or orbit with the load suspended. Hover to let it settle. Switch off to reel in.'],
-  ['Abort','Stop lift','Retract before pickup to leave the load on the ground. During delivery, reel it back aboard.']
+  ['Abort','Stop lift / Stop squad','Clear the queue and reel in. A completed handoff stands. Anyone already picked up comes aboard safely.']
  ]],
  ['Freight','The Trestle can carry a packed or empty container.',[
-  ['Freight','Pack freight','Select the pod on the ground, choose goods and let haulers finish packing. The empty frame weighs 100 kg.'],
+  ['Freight','Pack freight','Select the pod on the ground, choose goods and let haulers finish packing. The empty frame weighs '+number(podSpec.frameMass)+' kg.'],
   ['CancelPack','Cancel packing','Cancel the hauling order and unload any items already packed.'],
-  ['Hook','Hook pod','Hover within seven cells, or nine with a long sling. The standard Trestle can carry 1,650 kg including the pod. Bracing raises this to 1,950 kg.'],
+  ['Hook','Hook pod','Hover within seven cells, or nine with a long sling. The standard Trestle can carry '+number(trestle.cargo)+' kg including the pod. Bracing raises this to '+number(bracedCapacity)+' kg.'],
   ['Release','Lower pod','Choose a 3 × 4 or 4 × 3 pad within reach. Green means clear. An amber square marks the first blocked cell. Click to see why.'],
   ['Unpack','Unload freight','Select a grounded pod to place its contents beside it. Reuse the empty pod.']
  ]],
@@ -238,7 +247,7 @@ const rows=[
   ['Hammer','Rasp','Heavy gun · 12 kg · .50 BMG · All except Lantern.'],
   ['Lance','Borer','Aircraft cannon · 27 kg · 20 × 102 mm NATO · Shrike and Kestrel.'],
   ['Salvo','Thistle','Rocket pod · 30 kg · Direct-fire 57 mm rockets with CE ammunition, high-explosive shells without CE. Shrike and Kestrel only.'],
-  ['FreightPod','Freight pod','Build the reusable pod in Vehicles after Trestle heavy lift. Payload is 1,500 kg.']
+  ['FreightPod','Freight pod','Build the reusable pod in Vehicles after Trestle heavy lift. Payload is '+number(podSpec.capacity)+' kg.']
  ]]
 ];
 for(const [title,sub,items] of rows){
@@ -260,8 +269,7 @@ for(const [title,sub,items] of rows){
 $('iconSize').onchange=e=>$('key').style.setProperty('--size',e.target.value+'px');
 // The bill is generated from the same material lists as the XML. A refit
 // or gun counts once per selected item. Research counts once per project.
-const bench=kit.workshop,plans=Object.fromEntries(fleet.map(f=>[f.name,new Set()]));
-const number=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+$('chooseGear').onclick=()=>{openPage('hangar');$('gear').querySelector('button').focus()};
 const stockNames={
  Steel:'Steel',ComponentIndustrial:'Components',ComponentSpacer:'Advanced components',Plasteel:'Plasteel',
  Silver:'Silver',Gold:'Gold',Chemfuel:'Chemfuel',VVE_EngineBlock:'Engine blocks',
@@ -282,14 +290,14 @@ for(const f of fleet){
  };
  $('benchFleet').append(b);
 }
-function jobRows(){
- const f=aircraft;
+function jobRows(f=aircraft){
  const rows=bench.kits[f.name].refits.map((d,i)=>({...d,id:'kit'+i,project:i?'LS_FieldRefits':f.project}));
- if(f.name==='Trestle')rows.push({...bench.pod,icon:'FreightPod',id:'pod',name:'Freight pod',desc:'Build one reusable container. Its 100 kg frame can hold 1,500 kg of freight.'});
+ if(f.name==='Trestle')rows.push({...bench.pod,icon:'FreightPod',id:'pod',name:'Freight pod',desc:'Build one reusable container. Its '+number(podSpec.frameMass)+' kg frame can hold '+number(podSpec.capacity)+' kg of freight.'});
  loadouts[f.name].forEach((gun,index)=>{
    if(!gun)return;
    const d=bench.guns[gun];
-   rows.push({...d,icon:gun,id:'gun'+index+gun,desc:(f.mounts===2?'Mount '+(index+1)+' · ':'')+d.bench+' · Crafting '+d.crafting});
+   const position=f.mounts===2?(index===0?'Left hardpoint':'Right hardpoint'):'Hardpoint';
+   rows.push({...d,icon:gun,id:'gun'+index+gun,desc:position+' · '+d.mass+' kg · '+capFirst(bench.research[d.project].name)});
  });
  return rows;
 }
@@ -297,8 +305,8 @@ function showWorkshop(){
  const f=aircraft, rows=jobRows(),selected=plans[f.name];
  for(let b of $('benchFleet').children)b.setAttribute('aria-pressed',String(b.dataset.plan===f.name));
  $('planTitle').innerHTML='<div class="role">'+f.code+' · Construction '+f.construction+'</div><h2>'+f.name+' equipment</h2>'+
-   '<p>Build the airframe in Vehicles. Fit upgrades on the ground using <b>Customize</b>.</p>';
- $('options').innerHTML=rows.map((d,i)=>(i===3?'<h3>Additional items</h3>':'')+
+   '<p>Build the airframe in Vehicles. Open <b>Customize</b> while parked. Board the crew again after a refit.</p>';
+ $('options').innerHTML=rows.map((d,i)=>(i===3?'<h3>Equipment</h3>':'')+
    '<label><input type="checkbox" value="'+d.id+'"><img alt="" src="'+icons[d.icon]+'"><span><b>'+d.name+'</b><small>'+d.desc+'</small></span></label>').join('');
  $('options').onchange=e=>{
    const {value:id,checked}=e.target;
@@ -339,9 +347,52 @@ function updateBill(){
     ' Flight fuel and ammunition are separate.</p>'+
     section('Work',number(Math.round(work/60)))+
     (vve?'<dl>'+line('Assembly and equipment',Math.round(assembly/60))+line('Vehicle parts',Math.round(work/60)-Math.round(assembly/60))+'</dl>':'');
+ const {payload,podMass}=freeCargo(f,extras);
+ $('bill').innerHTML+=section('Cargo left',number(payload)+' kg')+
+    '<p class="fine">After the selected upgrades'+(podMass?' and a full '+number(podMass)+' kg pod':'')+'. Allow room for ammunition and any guns loaded from the colony.</p>';
  const projectList=Array.from(projects);
  $('path').innerHTML=section('Low Skies research',number(total)+' RP')+
     '<dl>'+projectList.map(id=>line(capFirst(bench.research[id].name),bench.research[id].rp)).join('')+'</dl>'+
     '<p class="fine">Base costs at industrial tech. Other prerequisites include '+Array.from(requires).join(', ')+'.</p>';
 }
 $('costView').onchange=updateBill;
+
+function freeCargo(f,extras){
+ const support=extras.find(d=>d.id==='kit0')?.amount||0;
+ const gunMass=extras.reduce((n,d)=>n+(d.mass||0),0);
+ const podMass=extras.some(d=>d.id==='pod')?podSpec.capacity+podSpec.frameMass:0;
+ return {payload:f.cargo+support-gunMass-podMass,podMass};
+}
+const cargoChart=$('cargoChart');
+let cargoMode='stock';
+function compareHolds(mode){
+ cargoMode=mode;
+ const refs=bench.transports;
+ const scale=Math.max(...refs.map(f=>f.cargo),...fleet.map(f=>f.cargo+bench.kits[f.name].refits[0].amount));
+ const entries=refs.map(f=>({...f,ref:true,value:f.cargo}));
+ for(const f of fleet){
+   const parts=jobRows(f).filter(d=>plans[f.name].has(d.id));
+   const value=mode==='stock'?f.cargo:mode==='rack'?f.cargo+bench.kits[f.name].refits[0].amount:freeCargo(f,parts).payload;
+   entries.push({name:f.name,seats:2+f.doors+f.cabin+f.litter,cargo:f.cargo,value});
+ }
+ for(const b of cargoChart.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',String(b.dataset.case===mode));
+ $('cargoMetric').textContent=mode==='plan'?'Cargo left':'Capacity';
+ $('cargoNotes').textContent={
+   stock:'Empty holds before installing weapons or cargo supports.',
+   rack:'Cargo supports installed on each Low Skies helicopter. The Trestle pod still holds '+number(podSpec.capacity)+' kg.',
+   plan:'Space left after your Workshop selections. A selected pod counts as full, including its '+number(podSpec.frameMass)+' kg frame. Allow room for ammunition and loose weapons.'
+ }[mode];
+ $('cargoRows').innerHTML=entries.sort((a,b)=>a.cargo-b.cargo).map(f=>
+   '<tr data-model="'+f.name+'" class="'+(f.ref?'reference':f.name===aircraft.name?'chosen':'')+'">'+
+   '<th scope="row">'+f.name+(f.ref?'<span class="refSource">VVE</span>':'')+'</th><td>'+f.seats+'</td>'+
+   '<td><div><span class="scale" aria-hidden="true"><i style="width:'+100*f.value/scale+'%"></i></span>'+
+   '<strong>'+number(f.value)+' kg</strong></div></td></tr>').join('');
+}
+$('compareCargo').onclick=()=>{compareHolds(cargoMode);cargoChart.showModal();cargoChart.scrollTop=0};
+$('closeChart').onclick=()=>cargoChart.close();
+for(const button of cargoChart.querySelectorAll('[data-case]'))button.onclick=()=>compareHolds(button.dataset.case);
+cargoChart.addEventListener('click',e=>{
+ if(e.target!==cargoChart)return;
+ const b=cargoChart.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)cargoChart.close();
+});

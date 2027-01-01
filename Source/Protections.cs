@@ -13,7 +13,9 @@ internal static class Startup
 {
     static Startup()
     {
-        new Harmony("gabriel.lowskies").PatchAll(typeof(Startup).Assembly);
+        var harmony=new Harmony("gabriel.lowskies");
+        harmony.PatchAll(typeof(Startup).Assembly);
+        StandUnderAircraft.PatchWarmUp(harmony);
         Log.Message("[Low Skies] Local rotor flight enabled.");
     }
 }
@@ -77,4 +79,51 @@ public sealed partial class Helicopter
         base.Kill(dinfo,destroyMode,spawnWreckage);
     }
     partial void ReleaseCargoOnLoss();
+}
+// RimWorld moves a drafted pawn away from a non-standable tile, including the
+// footprint of a vehicle on the thing grid. In a hover the aircraft is overhead.
+// Preserve the original decision for terrain, buildings and grounded pawns.
+[HarmonyPatch(typeof(Verse.AI.JobGiver_MoveToStandable),"TryGiveJob")]
+internal static class StandUnderAircraft
+{
+    static bool Prefix(Pawn pawn)
+    {
+        if(!pawn.Spawned || !pawn.Drafted || pawn.pather.Moving || pawn is VehiclePawn)return true;
+        return !ClearBelowHover(pawn.Position,pawn.Map,pawn);
+    }
+    private static bool ClearBelowHover(IntVec3 cell,Map map,Pawn pawn)
+    {
+        var things=cell.GetThingList(map);
+        bool aircraft=false;
+        for(int i=0;i<things.Count;i++){
+            Thing thing=things[i];
+            if(thing==pawn)continue;
+            if(thing is Helicopter {Airborne:true}){aircraft=true;continue;}
+            if(thing.def.passability!=Traversability.Standable ||
+               pawn!=null && thing is Pawn p && p.Faction==pawn.Faction && p.Drafted && !p.pather.MovingNow)return false;
+        }
+        return aircraft && cell.Walkable(map);
+    }
+
+    // Missile Girl validates saved pawn positions after map warm-up. Its
+    // normal Standable check sees VF's overhead footprint and calls StopAll
+    // on a waiting volunteer. Replace only this call in that optional mod.
+    // Preserve its distance check, real obstacles and the user's own orders.
+    internal static void PatchWarmUp(Harmony harmony)
+    {
+        if(!ModsConfig.IsActive("vr.missilegirl"))return;
+        var component=AccessTools.TypeByName("MissileGirl.WarmUpMapComponent");
+        var restore=component?.GetMethod("PopPawnsPosition",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public,
+            null,Type.EmptyTypes,null);
+        if(restore==null || restore.ReturnType!=typeof(void))return;
+        harmony.Patch(restore,transpiler:new HarmonyMethod(typeof(StandUnderAircraft),nameof(WarmUpCells)));
+    }
+    private static IEnumerable<CodeInstruction> WarmUpCells(IEnumerable<CodeInstruction> instructions)
+    {
+        return instructions.MethodReplacer(
+            AccessTools.Method(typeof(GenGrid),nameof(GenGrid.Standable),new[]{typeof(IntVec3),typeof(Map)}),
+            AccessTools.Method(typeof(StandUnderAircraft),nameof(ClearAtWarmUp)));
+    }
+    private static bool ClearAtWarmUp(IntVec3 cell,Map map)=>
+        cell.Standable(map) || ClearBelowHover(cell,map,null);
 }

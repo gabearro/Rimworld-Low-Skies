@@ -61,7 +61,7 @@ public sealed partial class Helicopter
                    CompFueledTravel.Fuel>CompFueledTravel.FuelCapacity-change.value+.001f)
                     return "Use or drain the reserve fuel before removing the tank.";
             if(stat.vehicleStats!=null)foreach(var change in stat.vehicleStats)
-                if(change.def==VehicleStatDefOf.CargoCapacity &&
+                if(change.def==VehicleStatDefOf.CargoCapacity && change.value>0f &&
                    MassUtility.InventoryMass(this)>GetStatValue(change.def)-change.value+.001f)
                     return "Unload the excess cargo before removing the supports.";
         }
@@ -94,7 +94,17 @@ internal static class GroundRefits
             Messages.Message(problem,h,MessageTypeDefOf.RejectInput,false);
             return false;
         }
-        return !__instance.NodeUnlocked(node) && __instance.PrerequisitesMet(node);
+        if(__instance.NodeUnlocked(node) || __instance.Disabled(node) || !__instance.PrerequisitesMet(node))return false;
+        if(node.upgrades?.FirstOrDefault() is HardpointUpgrade rail){
+            if(__originalMethod.Name==nameof(CompUpgradeTree.FinishUnlock) &&
+                __instance.Upgrading && __instance.NodeUnlocking!=node)return false;
+            string reason=h.RailProblem(rail);
+            if(reason!=null){
+                Messages.Message(reason,h,MessageTypeDefOf.RejectInput,false);
+                return false;
+            }
+        }
+        return true;
     }
     static void Postfix(CompUpgradeTree __instance)
     {

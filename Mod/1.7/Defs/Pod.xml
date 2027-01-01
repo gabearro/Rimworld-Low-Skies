@@ -2,7 +2,7 @@
 <Defs>
   <ThingDef Name="LS_FreightPodBase" ParentName="BuildingBase" Abstract="True">
     <label>Trestle freight pod</label>
-    <description>A detachable freight container with four lifting eyes. Pack it on the ground, then bring a Trestle to a hover within seven cells, or nine with a long sling. The empty frame weighs 100 kg. Its 1,500 kg payload shares the aircraft's cargo limit with loose gear. Keep the entire footprint clear of roofs.</description>
+    <description>Use Pack freight to fill this container with up to 2,000 kg of goods. Once your pawns finish loading, hover a Trestle within 7 cells and choose Hook pod. A long sling extends the reach to 9 cells. The empty pod weighs 100 kg. Both the pod and its contents count towards the helicopter’s cargo limit.</description>
     <thingClass>LowSkies.FreightPod</thingClass>
     <uiIconPath>LowSkies/Icons/FreightPod</uiIconPath>
     <graphicData>
@@ -20,7 +20,7 @@
     <researchPrerequisites><li>LS_Turboshaft</li></researchPrerequisites>
     <comps>
       <li Class="LowSkies.FreightProperties">
-        <massCapacity>1500</massCapacity><max1PerGroup>true</max1PerGroup>
+        <massCapacity>2000</massCapacity><max1PerGroup>true</max1PerGroup>
         <canChangeAssignedThingsAfterStarting>true</canChangeAssignedThingsAfterStarting>
         <showOverallStats>false</showOverallStats><showMassInInspectString>true</showMassInInspectString>
       </li>

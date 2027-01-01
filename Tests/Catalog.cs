@@ -30,17 +30,17 @@ public sealed partial class Bench
         foreach(string item in stores){
             int index=item switch {"Belt"=>0,"Hammer"=>1,"Lance"=>3,_=>5};
             var recipe=AircraftRecipe(item);
-            bool correct=Tech(projects[index]).IsFinished;
-            Check(recipe.AvailableNow==correct && recipe.researchPrerequisite==Tech(projects[index]) &&
-                recipe.AllRecipeUsers.Any(t=>t.defName==(index<2?"TableMachining":"FabricationBench")) &&
-                recipe.skillRequirements.Single().minLevel==new[]{6,7,9,9}[Array.IndexOf(stores,item)],item+(correct?" bill available":" bill locked"));
+            var choices=DefDatabase<UpgradeTreeDef>.AllDefs.Where(d=>d.defName.StartsWith("LS_")).SelectMany(d=>d.nodes)
+                .Where(n=>n.upgrades[0] is HardpointUpgrade rail && rail.weapon==recipe.ProducedThingDef).ToList();
+            Check(!recipe.AllRecipeUsers.Any() && choices.Count==new[]{6,5,3,3}[Array.IndexOf(stores,item)] &&
+                choices.All(n=>n.researchPrerequisites.Contains(Tech(projects[index]))),item+" has compatible hardpoints and no workbench bill");
         }
     }
     void AuditBill(string label,List<ThingDefCountClass> materials,float work)
     {
         bool containsParts=materials.Any(m=>m.thingDef.defName.StartsWith("VVE_"));
         Check(materials.Count>=2 && materials.Select(m=>m.thingDef).Distinct().Count()==materials.Count &&
-            materials.All(m=>m.count>0) && work>=2000 && containsParts==Garage,"materials and assembly "+label);
+            materials.All(m=>m.count>0) && work>=2000 && containsParts==(Garage && !label.Contains("_Mount")),"materials and assembly "+label);
         Write("BILL "+label+" "+work+" "+string.Join(" ",materials.Select(m=>m.thingDef.defName+"="+m.count)));
         foreach(var m in materials)if(m.thingDef.defName.StartsWith("VVE_"))
             Check(DefDatabase<RecipeDef>.AllDefs.Any(d=>d.ProducedThingDef==m.thingDef && d.AvailableNow),"available part "+m.thingDef.defName);
@@ -137,12 +137,12 @@ public sealed partial class Bench
                 CompareShip("LS_"+name,-10+12*(i%3),i<3?0:-14);
                 var craft=compare.OfType<Helicopter>().Single(c=>c.def.defName=="LS_"+name);
                 var tree=craft.CompUpgradeTree;
-                Check(tree!=null && tree.Props.def.nodes.Count==3 && craft.GetInspectTabs().OfType<ITab_Vehicle_Upgrades>().Count()==1,"upgrade tab "+name);
+                Check(tree!=null && tree.Props.def.nodes.Count==3+new[]{1,2,2,4,8}[i] && craft.GetInspectTabs().OfType<ITab_Vehicle_Upgrades>().Count()==1,"upgrade tab "+name);
                 foreach(var node in tree.Props.def.nodes){
                     Check(node.UpgradeImage!=BaseContent.BadTex && node.researchPrerequisites.Contains(Tech(projects[i])),"icon and project "+node.key);
                     AuditBill(node.key,node.ingredients,node.work);
                 }
-                Check(tree.PrerequisitesMet(tree.Props.def.nodes[0]) && tree.Props.def.nodes.Skip(1).All(n=>!tree.PrerequisitesMet(n)),"entry node only "+name);
+                Check(tree.PrerequisitesMet(tree.Props.def.nodes[0]) && tree.Props.def.nodes.Skip(1).Take(2).All(n=>!tree.PrerequisitesMet(n)) && tree.Props.def.nodes.Skip(3).All(tree.PrerequisitesMet),"weapons independent of supports "+name);
             }
             h=compare.OfType<Helicopter>().First();
             CameraAt(h.Position+IntVec3.West*4,11);ShowActions(h);

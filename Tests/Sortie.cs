@@ -51,9 +51,9 @@ public sealed partial class Bench
         return best;
     }
     string RaidRecord=>Path.Combine(folder,run+"-sortie.txt");
-    string CrewAndGear()=>string.Join(" ",new[]{h.ThingID,h.GetHandler("pilot").thingOwner[0].ThingID,
+    string CrewAndGear()=>TeamRaid?TeamManifest():string.Join(" ",new[]{h.ThingID,h.GetHandler("pilot").thingOwner[0].ThingID,
         h.GetHandler("gunner").thingOwner[0].ThingID,h.GetHandler("doors").thingOwner[0].ThingID,
-        h.GunAt(0).Weapon.ThingID,h.GunAt(1).Weapon.ThingID,h.Context(2).Gun.Weapon.ThingID});
+        HardwareID(h,0),HardwareID(h,1),h.Context(2).Gun.Weapon.ThingID});
     bool RaidSave=>run.Contains("save");
     bool UseMenu=>run.Contains("menu");
     FloatMenu arrivals;
@@ -121,7 +121,7 @@ public sealed partial class Bench
     {
         if(!run.Contains("refit"))return;
         var tree=h.CompUpgradeTree;
-        Check(tree.Props.def.nodes.All(tree.NodeUnlocked) && !tree.Upgrading,"all paid Kestrel upgrades remain installed");
+        Check(tree.Props.def.nodes.Take(3).All(tree.NodeUnlocked) && !tree.Upgrading,"all paid Kestrel upgrades remain installed");
         RefitStats(h,true);
         Check(Tech("FieldRefits").IsFinished && Tech("Coaxial").IsFinished &&
             !Tech("Turboshaft").IsFinished && !Tech("Amphibious").IsFinished,"only chosen research branches unlocked");
@@ -132,6 +132,10 @@ public sealed partial class Bench
         if(reloaded){
             var record=File.ReadAllText(RaidStage).Split(' ');
             raidTarget=Find.WorldObjects.AllWorldObjects.OfType<MapParent>().Single(s=>s.GetUniqueLoadID()==record[0]);
+            if(record[1] is "insertion" or "extraction"){
+                ReloadRaidTeam(record[1]=="extraction");
+                return;
+            }
             if(record[1]=="takeoff"){
                 var leaving=homeMap.listerThings.AllThings.OfType<VehicleSkyfaller_Leaving>().Single();
                 Check(leaving.arrivalAction is FlightArrival,"overflight order saved during VF takeoff");
@@ -159,10 +163,10 @@ public sealed partial class Bench
         // generated mountain colony can be fogged or roofed on all sides.
         // Enemy settlements still use their original, untouched edges.
         Flat(new IntVec3(map.Center.x,0,9),9,7);
-        h=Make("Kestrel",origin,Rot4.East);
+        h=Make(TeamRaid?"Shrike":"Kestrel",origin,Rot4.East);
         if(run.Contains("refit")){
             FinishTech("Coaxial");FinishTech("Ordnance");FinishTech("FieldRefits");
-            foreach(var node in h.CompUpgradeTree.Props.def.nodes)Install(h,node);
+            foreach(var node in h.CompUpgradeTree.Props.def.nodes.Take(3))Install(h,node);
             h.CompFueledTravel.Refuel(36f);
             Check(h.CompFueledTravel.Fuel>235f,"departure with extra fuel");
             CheckRaidRefits();
@@ -173,14 +177,18 @@ public sealed partial class Bench
             start=last=Find.TickManager.TicksGame;
             Paint(h,"Tiger",new Color(.44f,.56f,.62f),new Color(.18f,.24f,.27f),new Color(.71f,.79f,.76f));
         }
-        Crew(h,"pilot");Crew(h,"gunner",true);
-        rifleman=Crew(h,"doors",true);
-        rifleman.equipment.DestroyAllEquipment();
-        rifleman.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
-        Check(h.Fit(0,Add(h,ThingDef.Named("LS_Belt"))) && h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"load Kestrel before launch");
-        Supply(h,0,LiveRaid?120:50);Supply(h,1,1);Supply(h,2,70);
-        if(MeasureStores)File.WriteAllLines(SuppliesFile,new[]{
-            h.CompFueledTravel.Fuel.ToString("R",System.Globalization.CultureInfo.InvariantCulture),ShotsAndStores()});
+        if(TeamRaid)LoadRaidTeam();
+        else{
+            if(run.Contains("integrated")){FinishTech("Coaxial");FinishTech("Ordnance");InstallGun(h,0,"Belt");InstallGun(h,1,"Salvo");}
+            Crew(h,"pilot");Crew(h,"gunner",true);
+            rifleman=Crew(h,"doors",true);
+            rifleman.equipment.DestroyAllEquipment();
+            rifleman.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
+            if(!run.Contains("integrated"))Check(h.Fit(0,Add(h,ThingDef.Named("LS_Belt"))) && h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"load Kestrel before launch");
+            Supply(h,0,LiveRaid?120:50);Supply(h,1,1);Supply(h,2,70);
+            if(MeasureStores)File.WriteAllLines(SuppliesFile,new[]{
+                h.CompFueledTravel.Fuel.ToString("R",System.Globalization.CultureInfo.InvariantCulture),ShotsAndStores()});
+        }
         File.WriteAllText(RaidRecord,CrewAndGear());
         if(run.Contains("last")){
             foreach(var p in homeMap.mapPawns.FreeColonistsSpawned.ToList()){
@@ -260,8 +268,8 @@ public sealed partial class Bench
         Check(!Find.WorldObjects.AllWorldObjects.OfType<AerialVehicleInFlight>().Any(a=>a.Vehicle==h),"no residual VF world object");
         Check(h.holdingOwner==destination.spawnedThings && destination.spawnedThings.Contains(h),
               "local map owns the returned aircraft");
-        Check(h.AllPawnsAboard.Count==3 && h.AllPawnsAboard.All(p=>!p.Spawned && !p.IsWorldPawn()) &&
-            File.ReadAllText(RaidRecord)==CrewAndGear(),"pilot, gunner, door shooter and all three weapons remain aboard");
+        Check(h.AllPawnsAboard.Count==(TeamRaid?6:3) && h.AllPawnsAboard.All(p=>!p.Spawned && !p.IsWorldPawn()) &&
+            File.ReadAllText(RaidRecord)==CrewAndGear(),"all crew and gear remain aboard");
         Write($"ENTRY  {h.Position} height={h.VisualLift:F3} ground={h.GroundCenter:F3} edge={h.Position.DistanceToEdge(destination)} map={destination.Size}");
         Check(h.Position==h.GroundCenter.ToIntVec3() && h.CustomRectForSelector.Value.Contains(h.DrawPos.ToIntVec3()),"arrival coordinates and raised selector agree");
         Check(h.Position.DistanceToEdge(destination)>=h.Border && h.Position.DistanceToEdge(destination)<h.Border+22,"entry near a map edge");
@@ -269,7 +277,8 @@ public sealed partial class Bench
         Find.GameEnder.CheckOrUpdateGameOver();
         Check(!Find.GameEnder.gameEnding,"airborne crew keeps colony alive");
         var commands=h.GetGizmos().OfType<Command>().ToList();
-        foreach(var title in new[]{"Fly to","Orbit","Hover","Land","Leave map","Mount fire","Door fire","Fire rocket"}){
+        foreach(var title in new[]{"Fly to","Orbit","Hover","Land","Leave map","Mount fire","Door fire"}
+            .Concat(TeamRaid?new[]{"Insert squad","Extract squad"}:new[]{"Fire rocket"})){
             var command=commands.FirstOrDefault(c=>c.defaultLabel==title);
             Check(command!=null && !command.Disabled,"enabled on arrival "+title);
         }
@@ -347,6 +356,7 @@ public sealed partial class Bench
             if(UseMenu)CameraAt(h.Position+h.Rotation.FacingCell*3+IntVec3.North*2,13f);
             phase=5;moment=elapsed;
         }
+        if(TeamRaid && (phase==5 || phase is >=61 and <=66)){RunTeamRaid(elapsed);return;}
         if(LiveRaid && phase is 5 or 31 or 32){
             MeetDefenders(elapsed);return;
         }
@@ -466,7 +476,7 @@ public sealed partial class Bench
                 End("COMPLETE");return;
             }
             RaidEntryChecks(map);
-            Check((LostSite?h.GunAt(0).Shots==0:h.GunAt(0).Shots>0) && h.GunAt(1).Shots==0,"fitted weapons retain firing history");
+            Check((LostSite || TeamRaid?h.GunAt(0).Shots==0:h.GunAt(0).Shots>0) && h.GunAt(1).Shots==0,"fitted weapons retain firing history");
             if(LiveRaid)Check(!h.Automatic(FireGroup.Mounts) && !h.Automatic(FireGroup.Doors) &&
                 !h.GunAt(0).Target.IsValid && !h.GunAt(2).Target.IsValid,"leave combat orders at the enemy settlement");
             if(RecordRaid)CameraAt(h.Position+h.Rotation.FacingCell*2+IntVec3.North*2,12.5f);
@@ -481,7 +491,7 @@ public sealed partial class Bench
         if(phase==11 && !h.Airborne){
             CheckRaidRefits();
             Check(h.Spawned && h.Map==homeMap && h.Rotation==Rot4.West && Claims.ClaimedBy(h.Position)==h,"ground claims return after landing");
-            Check(h.AllPawnsAboard.Count==3 && CrewAndGear()==File.ReadAllText(RaidRecord),"same crew and gear through both flights");
+            Check(h.AllPawnsAboard.Count==(TeamRaid?6:3) && CrewAndGear()==File.ReadAllText(RaidRecord),"same crew and gear through both flights");
             CheckSupplies("on landing");
             h.DisembarkAll();
             Check(h.AllPawnsAboard.Count==0,"unload crew on the home pad");

@@ -307,6 +307,8 @@ function Shrike(m){
  m.rod('laser','rim',[388,0,29],[391,0,29],5,4);
  m.loft('transmission','deck','x',[[130,0,69,15,13],[191,0,82,30,22],[240,0,82,23,23],[265,0,80,10,10]],.92);
  engines(m,{x1:149,x2:256,y:24,z:89,r:16,h:17});
+ // Retracted troop winch on the right-hand door rail, ahead of the stub wing.
+ winch(m,243,48,77);
  head(m,216,124,15);
  m.point('mount',380,0,2);
 }

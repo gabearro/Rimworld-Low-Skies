@@ -11,7 +11,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 42 32" width="44" height="32" aria-hidden="true"><path fill="currentColor" d="M0 32L17 0H26L9 32ZM15 32L32 0H41L24 32Z"/></svg><strong>LOW SKIES</strong></div>
+  <div class="brand"><strong>LOW SKIES</strong></div>
   <nav aria-label="Manual">
     <button data-page="hangar" aria-current="page">Hangar</button>
     <button data-page="workshop">Workshop</button>
@@ -26,7 +26,6 @@
     <svg id="pad" aria-hidden="true" width="100%" height="100%">
       <defs>
         <pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M0 56V0H56" fill="none" stroke="#455c5b" stroke-width="1" opacity=".27"/></pattern>
-        <pattern id="chevron" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><path d="M0 0H15V32H0Z" fill="#eee7c3" opacity=".41"/></pattern>
         <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
       </defs>
       <rect width="100%" height="100%" fill="url(#grid)"/>
@@ -38,8 +37,6 @@
           <path stroke-width="18" opacity=".56" d="M-60 -99V99M60 -99V99M-60 0H60"/>
         </g>
       </svg>
-      <rect x="0" y="9%" width="9" height="82%" fill="url(#chevron)"/>
-      <rect x="99%" y="9%" width="1%" height="82%" fill="url(#chevron)"/>
     </svg>
     <div id="view" tabindex="0" role="slider" aria-label="Aircraft heading" aria-valuemin="0" aria-valuemax="359" aria-describedby="hint">
       <svg id="model" xmlns="http://www.w3.org/2000/svg" viewBox="36 25 468 458" width="100%" height="100%" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"></svg>
@@ -63,21 +60,40 @@
     <section class="paints"><h2>Preview paint <output id="paintName"></output></h2>
       <div id="paints"></div>
     </section>
-    <section class="gear"><h2>Fit weapons <span id="stations" role="group" aria-label="Choose a wing" hidden><button type="button" aria-pressed="true">Left</button><button type="button" aria-pressed="false">Right</button></span></h2><div id="gear" role="group" aria-label="Fit or remove a weapon"></div></section>
+    <section class="gear"><h2>Hardpoints <span id="stations" role="group" aria-label="Choose a wing" hidden><button type="button" aria-pressed="true">Left</button><button type="button" aria-pressed="false">Right</button></span></h2><div id="gear" role="group" aria-label="Fit or remove a weapon"></div></section>
     <div class="fittings"><label><input id="rotor" type="checkbox" checked>Show blades</label><label id="podlabel" hidden><input id="pod" type="checkbox" checked>Attach pod</label></div>
   </aside>
   <div id="fleet" role="group" aria-label="Choose an aircraft"></div>
 </section>
 <section id="workshop" class="page" hidden>
   <div class="page-title"><h1>Workshop</h1>
-    <label class="sizelabel">Show<select id="costView"><option value="garage">VVE parts</option><option value="raw">Total materials</option></select></label>
+    <div class="benchTools">
+      <button id="compareCargo" aria-haspopup="dialog" aria-controls="cargoChart">Compare cargo</button>
+      <label class="sizelabel">Show<select id="costView" aria-label="Materials"><option value="garage">VVE parts</option><option value="raw">Total materials</option></select></label>
+    </div>
   </div>
+  <dialog id="cargoChart" aria-labelledby="chartTitle">
+    <div class="chartHead"><h2 id="chartTitle">Cargo by aircraft</h2>
+      <button id="closeChart" aria-label="Close cargo comparison" autofocus>×</button>
+    </div>
+    <div class="modes" role="group" aria-label="Compare loads">
+      <button data-case="stock" aria-pressed="true">Stock</button>
+      <button data-case="rack" aria-pressed="false">Supports</button>
+      <button data-case="plan" aria-pressed="false">My plans</button>
+    </div>
+    <table aria-label="Cargo and seats">
+      <thead><tr><th>Aircraft</th><th>Seats</th><th id="cargoMetric">Capacity</th></tr></thead>
+      <tbody id="cargoRows"></tbody>
+    </table>
+    <p id="cargoNotes" aria-live="polite"></p>
+    <p>Seats include pilots, gunners and litters. The blue rows show stock helicopters from Vanilla Vehicles Expanded and Tier 3 for RimWorld 1.7.</p>
+  </dialog>
   <div id="benchFleet" aria-label="Choose an aircraft"></div>
   <div class="desk">
     <div>
       <div id="planTitle"></div>
       <div id="options"></div>
-      <p class="fine">Choose the guns in the Hangar. Tick a weapon here to include its manufacturing cost. Leave it off if you already own one.</p>
+      <p class="fine"><button class="gear-link" id="chooseGear">Choose hardpoints in the Hangar</button> Tick each installation to include its parts, work and weight. Leave it clear if you plan to use a colony gun.</p>
     </div>
     <div class="paper" aria-live="polite" aria-atomic="true">
       <div id="bill"></div>
@@ -102,7 +118,7 @@
       <li>Use <b>Lift off</b> for the current map. Use Vehicle Framework’s <b>Launch</b> from the ground to travel across the world map.</li>
     </ol>
     <h2>Refit an aircraft</h2>
-    <p>Select a parked helicopter and open <b>Customize</b>. Fit the cargo supports for that airframe. Research <b>Helicopter refits</b> to add a reserve tank, specialist equipment or both. Workers bring the parts to the helicopter. Wait for them to finish before boarding.</p>
+    <p>Select a parked helicopter and open <b>Customize</b>. Choose a hardpoint to install an aircraft weapon. For more carrying capacity, fit the cargo supports. Research <b>Helicopter refits</b> to add a reserve tank, specialist equipment or both. Workers bring the parts to the helicopter. Wait for them to finish before boarding.</p>
     <h2>Raid without landing</h2>
     <p>On the world map, choose an enemy settlement and select <b>Attack …: Stay airborne</b>. Starting an attack can turn a faction hostile. For an open map or a supported site, choose <b>Stay airborne over …</b>. Your helicopter arrives near an edge with everyone aboard, ready for orders.</p>
     <p>Choose <b>Orbit</b> and give the gunners a target. To head home without touching down, use <b>Leave map</b> and choose a destination. Anyone still on the ground stays behind. The normal landing choices remain available.</p>
@@ -116,7 +132,9 @@
    </div>
    <div>
     <h2>Arm the crew</h2>
-    <p><b>Load cargo</b> with a suitable repeating direct-fire gun or aircraft weapon. Wait for hauling to finish. Choose <b>Fit weapons</b> and a mount while parked. The gun stays in cargo and counts toward payload. One mount gunner operates the fitted guns. Door shooters use their own equipped firearms.</p>
+    <p><b>Aircraft weapons.</b> Park and open <b>Customize</b>. Research Lantern for the Rill, Gannet for the Rasp, Shrike for the Borer and Aircraft rockets for the Thistle. Choose the weapon on a compatible hardpoint. A mechanic brings the parts and installs it. The Kestrel’s two wings are independent.</p>
+    <p><b>Colony guns.</b> Use <b>Load cargo</b> for a compatible repeating direct-fire gun. Wait for hauling to finish. Choose <b>Fit weapons</b> and a free hardpoint while parked. The gun stays in cargo. Remove an installed upgrade through Customize to free that hardpoint.</p>
+    <p>Both kinds count toward payload. One mount gunner operates the fitted guns. Door shooters use their own equipped firearms.</p>
     <p>Click a fire command for a manual target. A hostile can be tracked. A ground cell gets one burst. The two automatic switches are independent. <b>Cease fire</b> clears orders and switches both off.</p>
     <p><b>Fire rocket</b> turns the aircraft to line up the selected target without changing its flight path. The short yellow line points along the pod and turns red when lined up. A Thistle fires straight out of its center tube. A Kestrel carrying two pods lines them up in sequence. Check the blast area before each order.</p>
     <h2>Door shooters</h2>
@@ -125,11 +143,14 @@
     <h2>Ammunition</h2>
     <p>Without CE, each Thistle shot consumes one high-explosive shell from cargo. The other guns need no loose ammunition. With CE ammunition active, check the panel for matching rounds. Door shooters use their magazines and personal supply before shared cargo. Fitted guns reload from cargo.</p>
     <p>If CE’s ammunition system is disabled, the crew still needs time to reload. You can leave loose cartridges and rockets at home.</p>
-    <p>Craft <b>Rill</b> and <b>Rasp</b> at a machining table. Make <b>Borer</b> and <b>Thistle</b> at a fabrication bench.</p>
-    <h2>Winch and freight</h2>
-    <p>Hover the Lantern within six cells or the Gannet within nine. A long hoist adds two cells. Leave a seat or litter free. The pilot positions the winch over the colonist. Downed pawns ride in a litter and still need medical care. Others use a harness.</p>
+    <h2>Insert and extract a squad</h2>
+    <p>Hover within six cells in a Shrike or Lantern, or nine in a Gannet. The Lantern and Gannet can extend their reach by two cells with a long hoist.</p>
+    <p>Choose <b>Insert squad</b>, select the troops and mark dry, open ground. The pilot stays aboard. The gunner stays by default. Each pawn arrives drafted on a separate cell. Winching pauses fire from the aircraft.</p>
+    <p>Use <b>Extract squad</b> to pick up the team. Keep each pawn on their pickup cell until the harness arrives. The pilot skips anyone who moves away. <b>Stop squad</b> cancels the remaining trips and reels in the cable.</p>
+    <p>For one pawn, use <b>Lower pawn</b> or <b>Hoist pawn</b>. A downed colonist travels on a litter and needs a free litter space or cabin seat. You still need to tend injuries.</p>
     <p>Landing orders are blocked while the winch is out. A brief pilot or control check holds the load still. If the tank empties, the pilot is lost or the aircraft loses flight control, an alert explains the emergency descent. The load stays on the ground or aboard according to the last completed handoff.</p>
-    <p>Pack a Trestle pod, let haulers finish and hover within seven cells, or nine with a long sling. The pilot turns to match the four lifting eyes. The pod holds 1,500 kg and weighs 100 kg empty. Its bare metal finish stays the same when you paint the helicopter.</p>
+    <h2>Freight</h2>
+    <p>Pack a Trestle pod, let haulers finish and hover within seven cells, or nine with a long sling. The pilot turns to match the four lifting eyes. The pod holds 2,000 kg and weighs 100 kg empty. Its bare metal finish stays the same when you paint the helicopter.</p>
     <p>Use <b>Lower pod</b> to choose a 3 × 4 or 4 × 3 pad. Look for a green border. If the border is red, an amber square marks the first blocked cell. Click to see the reason. Existing pods in older saves keep their 2 × 3 footprint.</p>
     <p>Switch on <b>Hold winch</b> during pickup to keep the line out. Choose <b>Fly to</b> or <b>Orbit</b>. The pilot waits for ground clearance. The load trails under acceleration and swings ahead as you brake. Choose <b>Hover</b> to let it settle. Turn off <b>Hold winch</b> to reel in.</p>
     <p>The pilot can fly sideways or backwards with the nose steady. Select the aircraft to see the direction of motion beside its shadow. The crew reels in near obstacles. With no new flight order the pilot returns to the original hover.</p>

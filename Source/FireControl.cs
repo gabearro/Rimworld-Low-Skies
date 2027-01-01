@@ -25,6 +25,7 @@ public sealed class Station : IExposable
     internal Pawn operatorPawn;
     internal GunSpec gun;
     internal Thing lastWeapon;
+    internal ThingDef lastHardpoint;
     internal bool checkedWeapon;
 
     public int Shots => shots;
@@ -57,17 +58,18 @@ public sealed class Station : IExposable
         if(target!=aim){Forget();target=aim;}
         manual=directed;
     }
-    internal void ChangeGear(Thing item,Pawn who)
+    internal void ChangeGear(Thing item,Pawn who,ThingDef hardpoint)
     {
-        if(checkedWeapon && lastWeapon==item && who==operatorPawn)return;
+        if(checkedWeapon && lastWeapon==item && lastHardpoint==hardpoint && who==operatorPawn)return;
         if(checkedWeapon){
             Forget();
             reloading=false;
-            if(lastWeapon!=item)cartridge=null;
+            if(lastWeapon!=item || lastHardpoint!=hardpoint)cartridge=null;
         }
         lastWeapon=item;
         operatorPawn=who;
-        gun=GunSpec.For(item);
+        lastHardpoint=hardpoint;
+        gun=hardpoint!=null?GunSpec.IntegratedWeapon(hardpoint):GunSpec.For(item);
         checkedWeapon=true;
     }
     public void ExposeData()
@@ -106,10 +108,11 @@ public sealed partial class Helicopter
         var seats=GetHandler(door?"doors":"gunner");
         int number=door?i-MountCount:0;
         var who=seats!=null && number<seats.thingOwner.Count?seats.thingOwner[number]:null;
-        if(!door && s.fitted!=null && (s.fitted.Destroyed || inventory==null || !inventory.innerContainer.Contains(s.fitted))){
+        var rail=door?null:InstalledGun(i);
+        if(!door && s.fitted!=null && (rail!=null || s.fitted.Destroyed || inventory==null || !inventory.innerContainer.Contains(s.fitted))){
             s.fitted=null;s.cartridge=null;s.Forget();s.reloading=false;
         }
-        s.ChangeGear(door?who?.equipment?.Primary:s.fitted,who);
+        s.ChangeGear(door?who?.equipment?.Primary:s.fitted,who,rail);
     }
     public FiringContext Context(int i)
     {
@@ -140,6 +143,8 @@ public sealed partial class Helicopter
     {
         if(slot<0 || slot>=MountCount)return "No such mount.";
         if(Airborne || !Spawned || CompVehicleLauncher.inFlight)return "Land before changing the loadout.";
+        if(Refitting)return RefitLock;
+        if(InstalledGun(slot)!=null)return "Remove or replace the installed weapon in Customize.";
         if(item==null)return null;
         if(!inventory.innerContainer.Contains(item))return "Load the weapon into cargo first.";
         if(Ballistics.Unavailable)return "CE adapter missing. Check the load order.";

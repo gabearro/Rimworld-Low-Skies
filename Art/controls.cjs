@@ -8,16 +8,15 @@ const rows=[
   'Mount:Mount fire','AutoMount:Auto mounts','Doors:Door fire','AutoDoors:Auto doors','Rocket:Fire rocket','Cease:Cease fire'],
  ['03   /   CABIN','Crew and doors',['Ground fire can hit exposed riders.','Mounts work with the doors shut.'],
   'Fit:Fit weapons','Panel:Crew panel','Open:Open doors','Seal:Close doors'],
- ['04   /   RESCUE','Rescue hoist',['Use Hold winch to fly with a load.','Switch it off to reel the load in.'],
-  'Hoist:Hoist pawn','Lower:Lower pawn','Winch:Hold winch','Abort:Stop lift'],
+ ['04   /   WINCH','Squad winch',['Shrike and Lantern reach 6 cells.','The Gannet reaches 9 cells.'],
+  'Insert:Insert squad','Extract:Extract squad','Hoist:Hoist pawn','Lower:Lower pawn','Winch:Hold winch','Abort:Stop lift'],
  ['05   /   FREIGHT','Cargo handling',['Pack on the ground. Hover the','Trestle within seven cells to lift.'],
   'Freight:Pack freight','CancelPack:Cancel packing','Hook:Hook pod','Release:Lower pod','Unpack:Unload freight'],
  ['06   /   KIT','Equipment',['Rill fits all five aircraft. Shrike and','Kestrel also take cannon and rockets.'],
   'Belt:Rill','Hammer:Rasp','Lance:Borer','Salvo:Thistle','FreightPod:Freight pod']
 ];
 let s='<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2016" viewBox="0 0 1440 1344" font-family="Avenir Next, Arial"><rect width="100%" height="100%" fill="#24333b"/>';
-s+='<path d="M66 103L101 38H121L86 103ZM98 103L133 38H153L118 103Z" fill="#efb868"/>';
-s+=t(178,108,93,'LOW SKIES','f2ebd8',800,'font-family="DIN Condensed, Arial Narrow" letter-spacing="2"');
+s+=t(65,108,93,'LOW SKIES','f2ebd8',800,'font-family="DIN Condensed, Arial Narrow" letter-spacing="2"');
 s+=t(1370,66,23,'FLIGHT CONTROLS','e6b570',650,'text-anchor="end" letter-spacing="3"');
 s+=t(1370,101,21,'RimWorld    ·    Vehicle Framework','b6c4be',500,'text-anchor="end"');
 for(const [i,[num,title,details,...icons]] of rows.entries()){

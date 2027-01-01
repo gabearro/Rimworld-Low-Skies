@@ -21,6 +21,7 @@ function camera(f,v,fit={}){
   w=h=fit.span||480;side=Math.abs(c)>=Math.abs(s);
  }
  const point=a=>{
+  if(fit.project)return fit.project(a); // Artwork for a poster can supply its own camera.
   let [x,y]=project(a);
   let s=fit.scale||1;return [x*s+w/2,h/2+s*(y+(zero-a[2])*q)+(fit.dy?.[v]||0),a[2]];
  };

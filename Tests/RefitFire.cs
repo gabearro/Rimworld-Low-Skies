@@ -25,6 +25,7 @@ public sealed partial class Bench
                 var nodes=craft.CompUpgradeTree.Props.def.nodes;
                 Install(craft,nodes[0]);Install(craft,nodes[2]);
             }
+            if(i<2 && run.Contains("integrated"))InstallGun(craft,0,"Lance");
             Crew(craft,"pilot");
             if(i<2){
                 Crew(craft,"gunner",true).skills.GetSkill(SkillDefOf.Shooting).Level=12;
@@ -32,7 +33,7 @@ public sealed partial class Bench
                 rider.skills.GetSkill(SkillDefOf.Shooting).Level=12;
                 rider.equipment.DestroyAllEquipment();
                 rider.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
-                Check(craft.Fit(0,Add(craft,ThingDef.Named("LS_Lance"))),"fit cannon "+i);
+                if(!run.Contains("integrated"))Check(craft.Fit(0,Add(craft,ThingDef.Named("LS_Lance"))),"fit cannon "+i);
                 Supply(craft,0,20);Supply(craft,1,45);
             }
             Check(craft.Lift(),"departure "+i);

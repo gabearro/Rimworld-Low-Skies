@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Lantern</defName>
     <label>L-3 Lantern</label>
-    <description>A clinic on the far side of the hills is no use to someone bleeding out in a clearing. The Lantern's enclosed tail fan and short skids let its crew set down beside a field hospital. A powered hoist brings casualties into the cabin while the pilot holds a hover.\n\n7 seats including 1 pilot, 1 gunner and 1 door shooter. Includes 2 rescue litters.\n1 mount up to 8 kg each. Uses chemfuel.</description>
+    <description>A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.\n\n7 seats including 1 pilot, 1 mount gunner, 1 door shooter, 2 cabin passengers and 2 rescue litters.\n1 mount for up to 8 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Lantern_Build</buildDef>
     <nameable>true</nameable>
@@ -441,6 +441,7 @@
         <mastAhead>0.6357</mastAhead>
         <dryMass>610</dryMass>
         <swirl>0.18</swirl>
+        <hoistOffset>0.52</hoistOffset>
         <doorSpan>1.26</doorSpan>
         <mount>
           <li>(0, 2.4936)</li>
@@ -472,7 +473,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Lantern_Build</defName>
     <label>L-3 Lantern</label>
-    <description>A clinic on the far side of the hills is no use to someone bleeding out in a clearing. The Lantern's enclosed tail fan and short skids let its crew set down beside a field hospital. A powered hoist brings casualties into the cabin while the pilot holds a hover.\n\n7 seats including 1 pilot, 1 gunner and 1 door shooter. Includes 2 rescue litters.\n1 mount up to 8 kg each. Uses chemfuel.</description>
+    <description>A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.\n\n7 seats including 1 pilot, 1 mount gunner, 1 door shooter, 2 cabin passengers and 2 rescue litters.\n1 mount for up to 8 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
     <thingToSpawn>LS_Lantern</thingToSpawn>
     <size>(3, 5)</size>
     <techLevel>Industrial</techLevel>

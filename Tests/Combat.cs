@@ -31,13 +31,13 @@ public sealed partial class Bench
         var s=craft.Context(slot);
         if(s.Gun==null)throw new Exception("No gun for "+craft.def+" #"+slot);
         var feed=Ballistics.Current.Inspect(s);
-        Write("FEED  "+s.Gun.Weapon+" => "+feed.Projectile+" "+feed.Summary);
+        Write("FEED  "+s.Gun.WeaponDef+" => "+feed.Projectile+" "+feed.Summary);
         if(Ammo || (!CE && s.Gun.Rocket)){
-            Check(feed.Cartridge!=null,"ammunition required on "+s.Gun.Weapon.def+" ("+feed.Cartridge+")");
+            Check(feed.Cartridge!=null,"ammunition required on "+s.Gun.WeaponDef+" ("+feed.Cartridge+")");
             if(s.Door){doorAmmo=feed.Cartridge;initialMag=feed.Left;initialReserve=feed.Reserve+count;}
             Add(s.Door?s.Shooter:craft,feed.Cartridge,count);
         }
-        else Check(feed.Reserve==-1,"unlimited feed on "+s.Gun.Weapon.def);
+        else Check(feed.Reserve==-1,"unlimited feed on "+s.Gun.WeaponDef);
     }
     Building Wall(int x,int z)
     {

@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Kestrel</defName>
     <label>K-22 Kestrel</label>
-    <description>Without a tail rotor the Kestrel can swing its short, forked boom over a treeline. A gunner controls a pair of linked hardpoints while a spotter covers the flanks. Every spare kilogram went into the drive and fire controls. There is little room left for cargo.\n\n3 seats including 1 pilot, 1 gunner and 1 door shooter.\n2 mounts up to 32 kg each. Uses chemfuel.</description>
+    <description>A gunner in the nose operates both mounts. Use Customize to install a cannon on one side and a rocket pod on the other, or double up. Fire rocket launches one round from each ready pod as the pilot lines up the shot. Leave room for fuel and ammunition.\n\n3 seats including 1 pilot, 1 mount gunner and 1 door shooter.\n2 mounts for up to 32 kg each. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Kestrel_Build</buildDef>
     <nameable>true</nameable>
@@ -467,7 +467,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Kestrel_Build</defName>
     <label>K-22 Kestrel</label>
-    <description>Without a tail rotor the Kestrel can swing its short, forked boom over a treeline. A gunner controls a pair of linked hardpoints while a spotter covers the flanks. Every spare kilogram went into the drive and fire controls. There is little room left for cargo.\n\n3 seats including 1 pilot, 1 gunner and 1 door shooter.\n2 mounts up to 32 kg each. Uses chemfuel.</description>
+    <description>A gunner in the nose operates both mounts. Use Customize to install a cannon on one side and a rocket pod on the other, or double up. Fire rocket launches one round from each ready pod as the pilot lines up the shot. Leave room for fuel and ammunition.\n\n3 seats including 1 pilot, 1 mount gunner and 1 door shooter.\n2 mounts for up to 32 kg each. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
     <thingToSpawn>LS_Kestrel</thingToSpawn>
     <size>(3, 7)</size>
     <techLevel>Industrial</techLevel>

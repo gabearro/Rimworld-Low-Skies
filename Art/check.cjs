@@ -85,7 +85,7 @@ for(const f of fleet) {
  }
  console.log(f.name+' • '+length.toFixed(2)+' cells across, four views and masks');
 }
-for(const [dir,count] of [['UI',25],['Icons',5],['Refits',6]]){
+for(const [dir,count] of [['UI',27],['Icons',5],['Refits',6]]){
  const entries=paths(dir);
  assert.equal(entries.length,count,'Unexpected number of '+dir+' icons');
  for(const id of entries){
@@ -195,4 +195,4 @@ for(const kind of ['Single','Double'])for(const name of ['Bay','Sill','Slide']){
 assert(image('Equipment/Flash').pad>0,'Check muzzle flash edge');
 assert(image('Equipment/Exhaust').extent>140,'Check rocket motor plume');
 assert(image('Cabin/RescueBay').hue===0,'Rescue doorway should stay neutral');
-console.log('Verified 20 hulls, 20 Vehicle Framework masks, 5 rotors, 8 cargo views, 8 winch layers, 36 icons, 7 cabin layers, 17 shadow masks and 3 downwash textures.');
+console.log('Verified 20 hulls, 20 Vehicle Framework masks, 5 rotors, 8 cargo views, 8 winch layers, 38 icons, 7 cabin layers, 17 shadow masks and 3 downwash textures.');

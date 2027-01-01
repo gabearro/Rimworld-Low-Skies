@@ -21,8 +21,9 @@ public sealed partial class Bench
             origin=new IntVec3(59,0,64);
             Flat(Relative(12,0),62,49);
             h=Make("Kestrel",origin,Rot4.West);
+            if(run.Contains("integrated")){FinishTech("Coaxial");FinishTech("Ordnance");InstallGun(h,1,"Salvo");}
+            else Check(h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"fit right pod");
             Crew(h,"pilot");Crew(h,"gunner",true);
-            Check(h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"fit right pod");
             CameraAt(Relative(1,3),10f);
             Supply(h,1,1);
             Check(h.Lift(),"lift before rail save");
@@ -32,7 +33,7 @@ public sealed partial class Bench
         origin=new IntVec3(59,0,64);
         Check(h.HoverReady && h.Position==origin,"hover survives load");
         string[] fields=File.ReadAllText(RailSaveFile).Split(' ');
-        Check(h.GunAt(1).Weapon.ThingID==fields[0],"fitted pod identity survives reload");
+        Check(HardwareID(h,1)==fields[0],"fitted pod identity survives reload");
         if(fields[1]=="turn"){
             Check(h.GunAt(1).Manual && h.GunAt(1).Target.Cell==DistantMark && h.GunAt(1).Shots==0,
                 "manual order saved before launch");
@@ -66,7 +67,7 @@ public sealed partial class Bench
         if(phase==2 && elapsed-moment==17)Capture("turn");
         if(phase==2 && elapsed-moment>=22){
             Check(Mathf.Abs(Mathf.DeltaAngle(h.Heading,270f))>10f && h.GunAt(1).Shots==0,"turn started before save");
-            File.WriteAllText(RailSaveFile,h.GunAt(1).Weapon.ThingID+" turn "+h.Heading);
+            File.WriteAllText(RailSaveFile,HardwareID(h,1)+" turn "+h.Heading);
             Reload();return;
         }
         if(phase==3 && h.GunAt(1).Shots==1){
@@ -74,7 +75,7 @@ public sealed partial class Bench
                 var p=FlyingRocket();
                 Check(p!=null,"live round before second save");
                 Write($"BEFORE SAVE  {p.DrawPos:F3}");
-                File.WriteAllText(RailSaveFile,h.GunAt(1).Weapon.ThingID+" "+p.ThingID);
+                File.WriteAllText(RailSaveFile,HardwareID(h,1)+" "+p.ThingID);
                 Reload();return;
             }
         }

@@ -97,7 +97,7 @@ public sealed partial class Helicopter
         lineTicks<trip.Haul?(trip.picking?"Securing load":"Unhooking"):
         lineTicks<trip.Top?(trip.picking?"Hoisting":"Reeling in"):
         lineTicks<trip.Return || trip.free?"Stowing gear":"Returning to hover";
-    private float ReachPastDoor(Rot4 view)=>(Spec.amphibious?1.18f:.52f)+(view.IsHorizontal?0f:.34f);
+    private float ReachPastDoor(Rot4 view)=>Spec.hoistOffset+(view.IsHorizontal?0f:.34f);
     private float Outboard=>ReachPastDoor(FlightView);
     private Vector3 Starboard(Rot4 view,float heading)=>
         Quaternion.AngleAxis(Mathf.DeltaAngle(view.AsAngle,heading),Vector3.up)*Airframe.Offset(Spec.doorRight,view);
@@ -145,7 +145,7 @@ public sealed partial class Helicopter
         float dist=(station-GroundCenter).MagnitudeHorizontal();
         float speed=Mathf.Max(.5f,LocalSpeed);
         int move=Mathf.CeilToInt(Mathf.Max(80f*dist/speed,Mathf.Abs(Mathf.DeltaAngle(yaw,heading))*.56f));
-        int loaded=pod?118+Mathf.RoundToInt(Mathf.Clamp01(load.LoadedMass/1600f)*42f):rider.Downed?112:98;
+        int loaded=pod?118+Mathf.RoundToInt(load.LoadFraction*42f):rider.Downed?112:98;
         bool picking=job is LiftJob.Hook or LiftJob.Rescue;
         int empty=pod?79:64;
         trip=new WinchTrip{origin=GroundCenter,station=station,foot=foot,startYaw=yaw,finalYaw=heading,
@@ -182,9 +182,14 @@ public sealed partial class Helicopter
     {
         ReleaseWait();
         if(CableBusy && (trip is not {free:true} || mode==FlightMode.Hover))vx=vz=0f;
-        trip=null;line=LiftJob.Idle;lineTicks=0;pickup=null;rider=null;lineCell=IntVec3.Invalid;
+        squad=null;trip=null;line=LiftJob.Idle;lineTicks=0;pickup=null;rider=null;lineCell=IntVec3.Invalid;
     }
     public void AbortHoist()
+    {
+        squad=null;
+        RewindLift();
+    }
+    private void RewindLift()
     {
         if(!CanRewind)return;
         if(lineTicks==0){CancelCable();return;}
@@ -245,7 +250,7 @@ public sealed partial class Helicopter
              (lineTicks>trip.FirstLine && lineTicks%12==0))){
             if(!HookupValid() || (lineTicks==trip.Transfer && !HandOver())){
                 string problem=line==LiftJob.Release?DeliveryProblem(lineCell,podFacing,false):null;
-                AbortHoist();
+                RewindLift();
                 Reject(problem!=null?"Reeling in. "+problem:"Lift stopped. The load, landing site or cable path changed.");
             }else if(lineTicks==trip.Transfer){
                 trip.attached=true;
@@ -256,7 +261,7 @@ public sealed partial class Helicopter
         if(trip.free){
             // A new flight order replaces the automatic return leg. Keep
             // enough time for the rail and door to retract at either end.
-            if(trip.reverse?lineTicks<=trip.approach-17:lineTicks>=trip.Return+17)CancelCable();
-        }else if(lineTicks>=trip.Duration || (trip.reverse && lineTicks<=0))CancelCable();
+            if(trip.reverse?lineTicks<=trip.approach-17:lineTicks>=trip.Return+17)FinishLift();
+        }else if(lineTicks>=trip.Duration || (trip.reverse && lineTicks<=0))FinishLift();
     }
 }

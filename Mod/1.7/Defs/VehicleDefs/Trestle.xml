@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Trestle</defName>
     <label>T-12 Trestle</label>
-    <description>The crew sits in a small cab high above the load. A deep truss carries the weight of an entire mining camp between two widely spaced landing legs. Its slow approach gives raiders plenty of time to take aim. Bring an escort.\n\n5 seats including 1 pilot, 1 gunner and 1 door shooter.\n1 mount up to 13 kg each. Uses chemfuel.</description>
+    <description>Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\n1 mount for up to 13 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Trestle_Build</buildDef>
     <nameable>true</nameable>
@@ -34,7 +34,7 @@
     </statBases>
     <vehicleStats>
       <Mass>2200</Mass>
-      <CargoCapacity>1650</CargoCapacity>
+      <CargoCapacity>2150</CargoCapacity>
       <RepairRate>1</RepairRate>
       <FlightSpeed>8.4</FlightSpeed>
       <MoveSpeed LockSetting="True">0</MoveSpeed>
@@ -483,7 +483,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Trestle_Build</defName>
     <label>T-12 Trestle</label>
-    <description>The crew sits in a small cab high above the load. A deep truss carries the weight of an entire mining camp between two widely spaced landing legs. Its slow approach gives raiders plenty of time to take aim. Bring an escort.\n\n5 seats including 1 pilot, 1 gunner and 1 door shooter.\n1 mount up to 13 kg each. Uses chemfuel.</description>
+    <description>Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\n1 mount for up to 13 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
     <thingToSpawn>LS_Trestle</thingToSpawn>
     <size>(3, 9)</size>
     <techLevel>Industrial</techLevel>

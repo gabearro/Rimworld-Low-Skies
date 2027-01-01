@@ -63,15 +63,21 @@ public sealed partial class Bench : GameComponent
             }
             int now=Find.TickManager.TicksGame;
             if(now-last>300){last=now;Write("tick "+(now-start)+" phase "+phase+" "+h?.Mode+" "+h?.Position);}
-            int limit=run.StartsWith("mechanicset")?90000:run.StartsWith("raid")?48000:
-                run.StartsWith("mechanic") || run.StartsWith("machine") || run.StartsWith("scientist")?36000:8000;
+            int limit=run.StartsWith("mechanic")?120000:run.StartsWith("rigfleet") || run.StartsWith("sling")?18000:run.StartsWith("raid")?48000:
+                run.StartsWith("squad") || run.StartsWith("hardware") || run.StartsWith("scientist")?36000:8000;
             if(now-start>limit)throw new TimeoutException($"Test did not finish in {limit} ticks.");
             if(active)Advance(now-start);
         }catch(Exception ex){End("FAIL  "+ex);}
     }
-    bool IsolatedRange=>run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
-        run.StartsWith("commission") || run.StartsWith("machine") || run.StartsWith("mechanic") || run.StartsWith("scientist");
+    bool IsolatedRange=>run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
+        run.StartsWith("commission") || run.StartsWith("hardware") || run.StartsWith("mechanic") || run.StartsWith("scientist");
     bool clearedRange;
+    void HoldBystanders()
+    {
+        foreach(var p in map.mapPawns.FreeColonistsSpawned.ToList())
+            if(!p.Downed && p is not VehiclePawn)p.jobs.StartJob(JobMaker.MakeJob(RimWorld.JobDefOf.Wait,14000),
+                Verse.AI.JobCondition.InterruptForced);
+    }
     void Flat(IntVec3 center,int width=20,int length=20)
     {
         // Only a new disposable map is permitted. Make a deterministic landing zone.
@@ -86,7 +92,16 @@ public sealed partial class Bench : GameComponent
                 p is not VehiclePawn && (p.RaceProps.Animal || p.RaceProps.IsMechanoid || p.HostileTo(Faction.OfPlayer))).ToList();
             // Use the normal exit so a hive or ancient defender group drops
             // the pawn from its roster before the next simulation tick.
+            var wakes=map.listerThings.AllThings.OfType<SignalAction_DormancyWakeUp>()
+                .Where(x=>x.lord?.ownedPawns?.Any(occupants.Contains)==true).ToList();
             foreach(var p in occupants)if(p.Spawned)p.ExitMap(false,Rot4.North);
+            // An untriggered ancient-room alarm can still point to a departed
+            // group. Clean up only alarms orphaned by this fixture.
+            foreach(var wake in wakes)if(wake.Spawned && wake.ShouldRemoveNow &&
+                (wake.lord==null || wake.lord.ownedPawns.NullOrEmpty() || !map.lordManager.lords.Contains(wake.lord))){
+                Write("TEST RANGE  removing the untriggered wake signal for a departed group");
+                wake.Destroy();
+            }
             Write("TEST RANGE  moved "+occupants.Count+" non-player pawns off the generated map");
         }
         var clearing=CellRect.CenteredOn(center,width,length);

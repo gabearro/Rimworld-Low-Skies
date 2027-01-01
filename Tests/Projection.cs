@@ -32,7 +32,7 @@ public sealed partial class Bench
         if(!__result || b==null || b.h!=__0.Ship)return;
         try{
             var craft=__0.Ship;
-            int slot=Enumerable.Range(0,craft.StationCount).Single(i=>craft.Context(i).Gun?.Weapon==__0.Gun.Weapon);
+            int slot=Enumerable.Range(0,craft.StationCount).Single(i=>craft.Context(i).Gun==__0.Gun);
             var expected=new Vector3(__3.x,0f,__3.z+__3.y);
             var projectiles=__3.Yto0().ToIntVec3().GetThingList(craft.Map)
                 .Where(t=>t.def==__1.Projectile && b.seenRounds.Add(t.thingIDNumber)).ToList();

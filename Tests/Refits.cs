@@ -47,14 +47,14 @@ public sealed partial class Bench
     void RefitStats(Helicopter craft,bool installed)
     {
         int i=Array.IndexOf(kits,craft.def.defName.Substring(3));
-        float cargo=(installed?new[]{270,500,1950,420,240}:new[]{225,420,1650,350,200})[i],
+        float cargo=(installed?new[]{270,720,2550,540,240}:new[]{225,600,2150,450,200})[i],
               tank=(installed?new[]{170,255,360,290,240}:new[]{140,210,300,240,200})[i],
               speed=new[]{12.5f,10.2f,8.4f,11.2f,14.1f}[i]+(installed && i==4?1.4f:0f);
-        var actual=craft.GetStatValue(VehicleStatDefOf.CargoCapacity);
+        var actual=craft.GetStatValue(VehicleStatDefOf.CargoCapacity)+HardwareWeight(craft);
         Write($"STATS {craft.def.defName} cargo={actual} tank={craft.CompFueledTravel.FuelCapacity} speed={craft.CompVehicleLauncher.FlightSpeed} local={craft.LocalSpeed} reach={craft.RescueRadius}/{craft.SlingReach} aim={craft.MountAimFactor}");
         Check(Math.Abs(actual-cargo)<.01f && Math.Abs(craft.CompFueledTravel.FuelCapacity-tank)<.01f &&
             Math.Abs(craft.CompVehicleLauncher.FlightSpeed-speed)<.01f && Math.Abs(craft.LocalSpeed-craft.Spec.mapSpeed*(i==4 && installed?15.5f/14.1f:1f))<.01f &&
-            craft.RescueRadius==(i>=2?0:craft.Spec.rescueRadius+(installed?2:0)) &&
+            craft.RescueRadius==(craft.Spec.rescueRadius+(i<2 && installed?2:0)) &&
             craft.SlingReach==(i!=2?0:installed?9:7) && Math.Abs(craft.MountAimFactor-(i==3 && installed?.8f:1f))<.0001f,
             (installed?"upgraded ":"stock ")+craft.def.defName);
     }
@@ -109,7 +109,7 @@ public sealed partial class Bench
             Check(!rescue.Refitting && rescue.CompUpgradeTree.upgradeContainer.Count==0,"canceled job holds no materials");
             foreach(var craft in line){
                 var tree=craft.CompUpgradeTree;
-                Check(tree.Props.def.nodes.All(tree.NodeUnlocked) && craft.AllPawnsAboard.Count==1,"upgrades and crew restored "+craft.def.defName);
+                Check(tree.Props.def.nodes.Take(3).All(tree.NodeUnlocked) && craft.AllPawnsAboard.Count==1,"upgrades and crew restored "+craft.def.defName);
                 RefitStats(craft,true);
             }
             phase=3;return;
@@ -212,7 +212,7 @@ public sealed partial class Bench
             }else if(phase==6 && line.All(c=>!c.Airborne)){
                 foreach(var craft in line){
                     var tree=craft.CompUpgradeTree;
-                    foreach(var node in tree.Props.def.nodes.AsEnumerable().Reverse()){
+                    foreach(var node in tree.Props.def.nodes.Take(3).Reverse()){
                         if(node==tree.Props.def.nodes[0])CheckLoadedSupports(craft,node);
                         tree.RemoveUnlock(node);
                         Check(craft.Refitting && tree.upgrade.Removal,"remove "+node.key);

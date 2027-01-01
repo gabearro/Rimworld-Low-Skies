@@ -48,7 +48,7 @@ public sealed class CeAmmunition : IAmmunition
     }
     public IEnumerable<ThingDef> Choices(GunSpec gun)
     {
-        var set=gun.BuiltIn!=null?Set(gun.BuiltIn):gun.Weapon.TryGetComp<CompAmmoUser>()?.CurAmmoSet;
+        var set=gun.BuiltIn!=null?Set(gun.BuiltIn):gun.Weapon?.TryGetComp<CompAmmoUser>()?.CurAmmoSet;
         var ammo=new List<ThingDef>();
         if(set?.ammoTypes!=null && AmmoUtility.IsAmmoSystemActive(set))
             foreach(var pair in set.ammoTypes)ammo.Add(pair.ammo);
@@ -80,7 +80,7 @@ public sealed class CeAmmunition : IAmmunition
     public Feed Inspect(FiringContext shot)
     {
         var gun=shot.Gun;
-        var user=gun.Weapon.TryGetComp<CompAmmoUser>();
+        var user=gun.Weapon?.TryGetComp<CompAmmoUser>();
         var set=gun.BuiltIn!=null?Set(gun.BuiltIn):user?.CurAmmoSet;
         if(set?.ammoTypes is not {Count:>0})return default;
         bool useAmmo=AmmoUtility.IsAmmoSystemActive(set);
@@ -100,7 +100,7 @@ public sealed class CeAmmunition : IAmmunition
     }
     public bool Reload(FiringContext shot,Feed feed)
     {
-        var user=shot.Gun.Weapon.TryGetComp<CompAmmoUser>();
+        var user=shot.Gun.Weapon?.TryGetComp<CompAmmoUser>();
         if(!feed.CanLoad || user==null || !user.HasMagazine)return false;
         int room=user.MagSize-user.CurMagCount;
         int units=room;
@@ -166,7 +166,7 @@ public sealed class CeAmmunition : IAmmunition
         if(!float.IsFinite(angle) || !float.IsFinite(turn))return false;
         if(feed.Capacity!=0)
         {
-            var user=shot.Gun.Weapon.TryGetComp<CompAmmoUser>();
+            var user=shot.Gun.Weapon?.TryGetComp<CompAmmoUser>();
             if(user==null || user.CurMagCount<feed.PerShot)return false;
             user.CurMagCount-=feed.PerShot;
         }
@@ -192,6 +192,7 @@ public sealed class CeAmmunition : IAmmunition
                 Instant.Cast(projectile,shot,from,a,r,src.y,speed,spread);
             else {
                 projectile.Launch(h,from,a,r,src.y,speed,shot.Gun.Weapon);
+                if(shot.Gun.Integrated)projectile.equipmentDef=shot.Gun.WeaponDef;
                 // CE normally eases a foot soldier's round up from the
                 // ground. An elevated barrel already shows its true height.
                 projectile.ticksToTruePosition=0;

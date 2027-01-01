@@ -44,13 +44,15 @@ public sealed partial class Bench
                 }
             }
             h=Make(run.Contains("shrike")?"Shrike":"Kestrel",origin,Rot4.West);
-            Crew(h,"pilot");Crew(h,"gunner",true);
+            if(run.Contains("integrated")){FinishTech("Coaxial");FinishTech("Ordnance");}
             Paint(h,run.Contains("paint")?"Tiger":"Default",new Color(.47f,.61f,.63f),new Color(.18f,.25f,.31f),new Color(.77f,.78f,.69f));
             for(int i=0;i<h.MountCount;i++){
                 bool pod=PairOfPods || h.MountCount==1 || i==1;
-                Check(h.Fit(i,Add(h,ThingDef.Named(pod?"LS_Salvo":"LS_Lance"))),"fit station "+i);
+                if(run.Contains("integrated"))InstallGun(h,i,pod?"Salvo":"Lance");
+                else Check(h.Fit(i,Add(h,ThingDef.Named(pod?"LS_Salvo":"LS_Lance"))),"fit station "+i);
                 if(pod)Supply(h,i,SweepRails?8:1);
             }
+            Crew(h,"pilot");Crew(h,"gunner",true);
         }finally{Rand.PopState();}
         InstallProbes();
         CameraAt(Relative(SweepRails?0:6,3),10f);

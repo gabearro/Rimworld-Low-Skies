@@ -162,7 +162,7 @@ public sealed partial class Helicopter
         }
         if(!Airborne){
             yield return SkyUI.Button("Takeoff","Lift off","Start a flight on this map. Use the standard Vehicle Framework launcher to travel to another tile.",()=>Lift(),LiftProblem());
-            yield return SkyUI.Button("Fit","Fit weapons","Fit actual weapons from cargo, choose ammunition and inspect the crew.",()=>Find.WindowStack.Add(new FlightPanel(this)));
+            yield return SkyUI.Button("Fit","Fit weapons","Install aircraft weapons through Customize, fit colony guns from cargo or choose ammunition.",()=>Find.WindowStack.Add(new FlightPanel(this)));
             foreach(var g in base.GetGizmos())yield return g;
             yield break;
         }
@@ -175,7 +175,8 @@ public sealed partial class Helicopter
             isActive=()=>WinchHeld,
             toggleAction=()=>SetWinchHeld(!WinchHeld)
         };
-        if(CableBusy)yield return SkyUI.Button("Abort","Stop lift","Reel the line back in. Before pickup the load stays on the ground. During delivery it comes back aboard.",AbortHoist,
+        if(SquadActive)yield return SkyUI.Button("Abort","Stop squad","Cancel the remaining lifts. Reel back a passenger still above the ground, or finish a pickup already attached to the cable.",StopSquad);
+        else if(CableBusy)yield return SkyUI.Button("Abort","Stop lift","Reel the line back in. Before pickup the load stays on the ground. During delivery it comes back aboard.",AbortHoist,
             CanRewind?null:trip?.reverse==true?"Reeling in.":"The handoff is complete.");
         string sling=trip==null?"":trip.picking?" Wait for lift clearance, then fly with the load. Enable Hold winch to keep it suspended.":
             " Moving before touchdown cancels the delivery and brings the load back up.";
@@ -194,16 +195,21 @@ public sealed partial class Helicopter
         string needHover=HoverReady?null:"Hover and wait for the cable to clear.";
         if(RescueRadius>0){
             string reach=$" Reach {RescueRadius} cells. The line must be free of roofs and walls.";
-            yield return SkyUI.Button("Hoist","Hoist pawn","Move over a colonist, lift them in a harness or rescue litter and return to this hover. Downed passengers get priority for litters."+reach,
+            yield return SkyUI.Button("Insert","Insert squad","Select troops and a drop zone. Lower them one by one onto separate cells, drafted and ready. The pilot stays aboard."+reach,
+                ()=>Find.WindowStack.Add(new SquadWindow(this,false)),needHover);
+            yield return SkyUI.Button("Extract","Extract squad","Pick a group within reach. They keep fighting until their turn on the winch. Leave them at their pickup cells."+reach,
+                ()=>Find.WindowStack.Add(new SquadWindow(this,true)),needHover);
+            yield return SkyUI.Button("Hoist","Hoist pawn","Extract one colonist by harness or lift a downed pawn on a litter. The pilot returns here."+reach,
                 ()=>Pick(OnMap(true,false,false),"Hoist",t=>Hoist(t.Thing as Pawn),
-                "Choose an unroofed colonist within reach and leave a cabin seat or litter free.",_=>GenDraw.DrawRadiusRing(Position,RescueRadius,SkyUI.Sea)),needHover);
-            yield return SkyUI.Button("Lower","Lower pawn","Choose a passenger, then a safe cell. The pilot returns here after the passenger touches down."+reach,SelectRider,needHover);
+                "Choose an unroofed colonist within reach and leave a suitable seat free.",_=>GenDraw.DrawRadiusRing(Position,RescueRadius,SkyUI.Sea)),needHover);
+            yield return SkyUI.Button("Lower","Lower pawn","Deploy a passenger at a safe cell. Armed troops arrive drafted. The pilot returns here."+reach,SelectRider,needHover);
         }
         if(Spec.freightHook){
             if(Pod==null)
                 yield return SkyUI.Button("Hook","Hook pod",$"Line up over a pod within {SlingReach} cells. Winch it up on four cables and return to this hover. The pod and contents count toward cargo mass.",
                     ()=>Pick(OnMap(false,true,false),"Hook",t=>LiftPod(t.Thing as FreightPod),
-                    "Check range, loading orders, roofs and total cargo mass.",_=>GenDraw.DrawRadiusRing(Position,SlingReach,SkyUI.Sea)),needHover);
+                    "Choose a freight pod with a clear cable path.",_=>GenDraw.DrawRadiusRing(Position,SlingReach,SkyUI.Sea),
+                    t=>HookProblem(t.Thing as FreightPod)),needHover);
             else yield return SkyUI.Button("Release","Lower pod",$"Choose the facing and a clear patch of ground within {SlingReach} cells. The pilot turns to match and returns here after delivery. Contents stay inside.",()=>ChoosePad(true),needHover);
         }
         if(!forced && !CheckingFlight && !CableBusy)foreach(var command in CombatCommands())yield return command;
@@ -253,6 +259,7 @@ public sealed partial class Helicopter
         float left=CompFueledTravel.Fuel;
         string status=forced?$"Emergency descent ({EmergencyText})":CheckingFlight?"Checking flight controls":LinePaused?LiftStatus:CableBusy?$"{LiftStatus} · {Progress:P0}":
             mode==FlightMode.Orbit?$"Orbit · {radius:0.#} cells":mode.ToString();
+        if(SquadActive && !forced && !CheckingFlight)status=SquadStatus+status;
         string load=Pod!=null?$" · Pod {Pod.LoadedMass:0.#} kg":"";
         string weapons=mountAuto && doorAuto?"Mounts and doors on automatic":mountAuto?"Mounts on automatic":doorAuto?"Door shooters on automatic":
             stations?.Any(s=>s.target.IsValid)==true?"Engaging designated target":"Holding fire";

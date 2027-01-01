@@ -170,6 +170,15 @@ function harness(){
 }
 icon('Hoist',()=>{harness();arrow(96,53,0,.91)});
 icon('Lower',()=>{harness();arrow(96,77,180,.91)});
+// Group orders use the same wide harness as single lifts. The two
+// companions at the back make the squad readable at gizmo size.
+function squad(extract){
+  person(53,45,.85);person(75,54,.74);layer();
+  group('translate(2 10) scale(.93)',harness);
+  arrow(101,extract?48:82,extract?0:180,.73);
+}
+icon('Insert',()=>squad(false));
+icon('Extract',()=>squad(true));
 function box(){
   s('M9 62L34 47H118V96L94 111H9Z','#5a5144');
   p('M9 62L34 47H118L94 62Z','#b39e80');
