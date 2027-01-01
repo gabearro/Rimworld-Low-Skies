@@ -16,7 +16,7 @@ internal sealed class Descent : IExposable
 {
     internal int age,duration;
     internal float altitude,dx,dz;
-    internal bool terminal,braced,overland;
+    internal bool terminal,braced,overland,pilotLost;
     internal int criticalAt=-1;
     internal ImpactSurface skid;
     internal IntVec3 lastClear=IntVec3.Invalid;
@@ -60,6 +60,7 @@ internal sealed class Descent : IExposable
         Scribe_Values.Look(ref dz,"north");
         Scribe_Values.Look(ref terminal,"terminal");
         Scribe_Values.Look(ref braced,"braced");
+        Scribe_Values.Look(ref pilotLost,"pilotLost");
         Scribe_Values.Look(ref criticalAt,"criticalAt",-1);
         Scribe_Values.Look(ref overland,"overland");
         Scribe_Values.Look(ref skid,"skid");
@@ -165,6 +166,15 @@ public sealed partial class Helicopter
         if(Height>.84f)return;
         var surface=Contact(Map,Position,padFacing,Height,out var cell,out var struck);
         if(surface==ImpactSurface.None)return;
+        // The pilot has to control the descent until first contact. The
+        // skid can last several more seconds. An injury after touchdown
+        // cannot retroactively undo a successful approach.
+        if(!fall.Touched && fall.braced && !PilotAtControls()){
+            fall.pilotLost=true;
+            fall.terminal=true;
+            fall.braced=false;
+            Log.Message($"[Low Skies] {ThingID} lost its pilot before touchdown.");
+        }
         if(surface is ImpactSurface.Ground or ImpactSurface.Rough){
             if(!fall.Touched){
                 fall.touchdown=GroundCenter;
@@ -248,15 +258,16 @@ public sealed partial class Helicopter
         _=>"open ground"
     };
 
-    private bool SettleAtImpact()
+    private bool SettleAtImpact(bool avoidFire)
     {
         // No search back to the original landing pad. A skid may settle on
         // the last clear footprint or slip a few cells around an obstacle.
-        if(CanSetDown(Position,padFacing)){destination=Position;return true;}
+        bool Clear(IntVec3 c)=>ClearFootprint(Map,c,padFacing,avoidFire);
+        if(Clear(Position)){destination=Position;return true;}
         if(fall.lastClear.IsValid && Position.DistanceToSquared(fall.lastClear)<=9 &&
-           CanSetDown(fall.lastClear,padFacing)){destination=fall.lastClear;return true;}
+           Clear(fall.lastClear)){destination=fall.lastClear;return true;}
         foreach(var candidate in GenRadial.RadialCellsAround(Position,3f,true))
-            if(CanSetDown(candidate,padFacing)){destination=candidate;return true;}
+            if(Clear(candidate)){destination=candidate;return true;}
         return false;
     }
 
@@ -357,7 +368,20 @@ public sealed partial class Helicopter
             struck.TakeDamage(new DamageInfo(DamageDefOf.Blunt,force*145f,1f,-1f,this));
         bool runway=surface is ImpactSurface.Ground or ImpactSurface.Rough ||
             (surface==ImpactSurface.Water && Spec.amphibious);
-        bool wreck=fall.terminal || force>=.97f || fall.braced && (!runway || !PilotAtControls()) || !SettleAtImpact();
+        bool pilotLost=fall.pilotLost;
+        bool wreck=fall.terminal || force>=.97f || (fall.braced && !runway);
+        // A ruptured VF tank can lay a strip of burning fuel in CE. Prefer
+        // clear ground, but fire alone cannot make the airframe disappear.
+        // Leave the actual flames and their damage in place. Never relax
+        // clearance for people, roofs, vehicles, buildings or terrain.
+        bool fire=false;
+        if(!wreck){
+            if(!SettleAtImpact(avoidFire:true)){
+                wreck=!SettleAtImpact(avoidFire:false);
+                fire=!wreck;
+            }
+            if(!wreck && this.HasAttachment(ThingDefOf.Fire))fire=true;
+        }
         if(!wreck){
             HitAirframe(force);
             if(fall.braced)KeepFrame();
@@ -366,7 +390,7 @@ public sealed partial class Helicopter
         }
         if(wreck)force=Mathf.Max(force,.72f);
         bool savedFrame=!wreck && fall.braced;
-        bool evacuate=wreck || savedFrame || force>=.56f || overland;
+        bool evacuate=wreck || savedFrame || fire || force>=.56f || overland;
         var target=new TargetInfo(Position,map);
         MarkImpact(wreck,surface);
         Log.Message($"[Low Skies] {ThingID} hit {surface} at {cell}, speed {fall.Speed:0.00}, altitude "+
@@ -382,7 +406,7 @@ public sealed partial class Helicopter
         }
         else{
             Position=destination;east=Position.x+.5f;north=Position.z+.5f;yaw=padFacing.AsAngle;
-            FinishLanding();
+            ParkAtDestination();
             target=this;
             if(evacuate)DisembarkAll();
             EventRegistry[VehicleEventDefOf.AerialVehicleCrashLanding].ExecuteEvents();
@@ -402,6 +426,7 @@ public sealed partial class Helicopter
         string outcome=wreck?"The airframe is beyond repair. Check for survivors and recover what you can.":
             evacuate?"The crew is out. Tend any injuries and inspect the damage before taking off.":
                      "The crew is still aboard. Check them for injuries and inspect the helicopter.";
+        if(wreck && pilotLost)outcome="The pilot could no longer control the helicopter before touchdown. "+outcome;
         if(savedFrame)outcome="The pilot brought the helicopter down in one piece. The crew is outside. Tend their injuries and repair the helicopter before flying again.";
         LookTargets locations=target;
         if(wreck && container is {Spawned:true} && container.Map==map){
@@ -409,11 +434,12 @@ public sealed partial class Helicopter
             outcome+=$"\n\nThe freight pod came down {distance} cells from the wreck. You can unload it there or pick it up with another Trestle.";
             locations=new LookTargets(target,new TargetInfo(container));
         }
+        if(!wreck && fire)outcome+="\n\nThere’s a fire at the helicopter. Get the crew clear and put it out before starting repairs.";
         if(!wreck && CompFueledTravel.EmptyTank)outcome+=" Refuel with chemfuel to fly out.";
         string advice=overland && map.Parent is RecoverySite site?site.RecoveryOrders:"";
         Find.LetterStack.ReceiveLetter(wreck?"Helicopter wrecked":savedFrame?"Helicopter saved":"Emergency landing",
             $"{name} {contact}. {EmergencyText.CapitalizeFirst()}.\n\n{outcome}{advice}",
-            wreck || savedFrame || overland || force>=.56f?LetterDefOf.NegativeEvent:LetterDefOf.NeutralEvent,locations);
+            wreck || savedFrame || fire || overland || force>=.56f?LetterDefOf.NegativeEvent:LetterDefOf.NeutralEvent,locations);
     }
     private IntVec3 FindDebrisCell(Map map)
     {

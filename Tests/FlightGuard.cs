@@ -39,9 +39,37 @@ public sealed partial class Bench
         Check(h.Lift(),"pad clear for takeoff");
         phase=1;
     }
+    void CheckNewFire()
+    {
+        // CE also considers the first pawn when a new fire starts. Put a
+        // colonist under the rotor after takeoff so the aircraft is first.
+        var pos=h.Position;
+        var wood=GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.WoodLog),pos,map);
+        var witness=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
+        GenSpawn.Spawn(witness,pos,map);
+        Check(pos.GetFirstThing<Pawn>(map)==h && witness.Position==pos && h.Height>.99f,
+            "a colonist is directly below the hovering aircraft");
+        int started=0,air=0,ground=0;
+        Rand.PushState(871);
+        try{
+            for(int i=0;i<64;i++){
+                if(!FireUtility.TryStartFireIn(pos,map,1.2f,null))continue;
+                started++;
+                if(h.HasAttachment(ThingDefOf.Fire))air++;
+                if(witness.HasAttachment(ThingDefOf.Fire))ground++;
+                foreach(var f in pos.GetThingList(map).OfType<Fire>().ToList())if(!f.Destroyed)f.Destroy();
+            }
+        }
+        finally{Rand.PopState();}
+        Write($"IGNITION  fires={started} aircraft={air} ground={ground}");
+        Check(started==64 && air==0,"new ground fires cannot ignite a high aircraft");
+        Check(CE?ground>0:ground==0,"preserved the usual ignition rules for the pawn underneath");
+        witness.DeSpawn();wood.Destroy();
+    }
     void RunHazard()
     {
         if(!h.HoverReady)return;
+        if(run.Contains("ignition"))CheckNewFire();
         var fire=PadFlame();
         Check(h.IsBurning() && !h.HasAttachment(ThingDefOf.Fire) && h.Height>.99f,"RimWorld sees ground fire inside footprint");
         Check(!h.CanSetDown(h.Position,h.Rotation) && !CargoButton(h,"Leave map","Depart").Disabled,

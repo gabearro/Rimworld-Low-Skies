@@ -284,11 +284,13 @@ If the pilot dies, becomes incapacitated or has a mental break, the helicopter l
 
 **Impact.** Height, speed, the failed system, load and terrain affect the outcome. Open ground gives the aircraft room to slide. A Gannet can ditch in shallow water. Trees and uneven terrain make the landing harder. A building can take damage, a thin roof can break and a mountain stops the aircraft. A hard impact can seriously injure the crew or leave a wreck. Check the crew first, then repair and refuel a surviving aircraft or deconstruct the wreck for scrap.
 
-**Can the pilot save it?** An engine failure on clear ground usually leaves you with a repair job. Even if a hit would normally destroy the aircraft, a conscious pilot can sometimes bring it down in one piece. Slower and lower is better. The chance is set when the hit lands and survives a reload. Another fatal hit or a collision with a building, trees or a mountainside can still wreck it.
+**Can the pilot save it?** An engine failure on clear ground usually leaves you with a repair job. Even if a hit would normally destroy the aircraft, a conscious pilot can sometimes bring it down in one piece. Slower and lower is better. The chance is set when the hit lands and survives a reload. The pilot has to stay at the controls until the helicopter touches down. An injury during the slide can hurt the pilot without undoing that landing. Another fatal hit or a collision with a building, trees or a mountainside can still wreck it.
 
 On a clear, level approach, a stationary hover gives a 62% chance to save the airframe at full height, rising to about 87% at quarter height. At full height and cruising speed the Trestle has about a 52% chance and the Kestrel about 19%. These odds apply only to a hit that would otherwise destroy the aircraft. They describe the airframe’s survival. Crew injuries depend on the impact.
 
-A successful last-chance landing leaves a badly damaged helicopter. The crew gets out. Mounted guns, cargo and any attached pod stay on the original aircraft. Have a builder repair it, check the crew and refuel before flying again.
+A successful last-chance landing leaves a badly damaged helicopter. The crew gets out. Mounted guns, cargo and any attached pod stay on the original aircraft. Tend injuries, have a builder repair it and refuel before flying again.
+
+A ruptured tank can leave burning fuel along the slide with Combat Extended. The pilot tries to stop clear of the flames. If the fire covers every nearby spot, the helicopter can still survive the landing. The crew gets out and the crash letter warns you. Put the fire out quickly. It can still destroy the aircraft on the ground.
 
 **Finding your gear.** Follow the skid marks back from the wreck. You’ll find dropped cargo and salvage along the path. A faster helicopter can leave a longer trail. The marks fade over two days. The items stay on the ground until someone picks them up or they deteriorate.
 

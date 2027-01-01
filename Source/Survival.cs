@@ -30,7 +30,8 @@ public sealed partial class Helicopter
         float speed=Mathf.Clamp01(60f*Mathf.Sqrt(vx*vx+vz*vz)/9f);
         float chance=.95f-.33f*fall.Height-.45f*speed*speed;
         float roll=Rand.ValueSeeded(Gen.HashCombineInt(thingIDNumber,Find.TickManager.TicksGame));
-        fall.braced=PilotAtControls() && roll<chance;
+        fall.pilotLost=!PilotAtControls();
+        fall.braced=!fall.pilotLost && roll<chance;
         fall.terminal=!fall.braced;
         Log.Message($"[Low Skies] {ThingID} critical hit, {fall.Height:P0} height, {speed*9f:0.0} cells/s, "+
             $"open-ground recovery {chance:P0}, pilot braced {fall.braced}.");

@@ -50,6 +50,26 @@ internal static class GroundUnloading
     }
 }
 
+// VF 1.7 can still hold a work cell when an injured worker loses their
+// current job. Its next reservation check reads CurJob.def. Release just
+// the abandoned helicopter cells before VF validates the remaining jobs.
+[HarmonyPatch(typeof(VehicleTargetReservation),nameof(VehicleTargetReservation.VerifyAndValidateClaimants))]
+internal static class InterruptedAircraftWork
+{
+    private static readonly FieldInfo Claimants=typeof(VehicleTargetReservation)
+        .GetField("claimants",BindingFlags.Instance|BindingFlags.NonPublic);
+    static void Prefix(VehicleTargetReservation __instance)
+    {
+        if(__instance.Vehicle is not Helicopter ||
+           Claimants?.GetValue(__instance) is not Dictionary<Pawn,LocalTargetInfo> workers)return;
+        List<Pawn> interrupted=null;
+        foreach(var worker in workers.Keys)
+            if(worker.CurJob==null)(interrupted??=new List<Pawn>()).Add(worker);
+        if(interrupted!=null)
+            foreach(var worker in interrupted)__instance.ReleaseReservationBy(worker);
+    }
+}
+
 [HarmonyPatch(typeof(WorkGiver_RefuelVehicle),nameof(WorkGiver_RefuelVehicle.CanRefuel))]
 internal static class GroundRefueling
 {

@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using HarmonyLib;
 using LowSkies;
 using RimWorld;
 using UnityEngine;
@@ -127,11 +128,60 @@ public sealed partial class Bench
             Write($"ORDER {now-start} previous={previous} offered={next!=null} accepted={accepted} job={worker.CurJobDef} pos={worker.Position} at={h.Position} working={giver.CanBeWorkedOn(h)} moving={h.vehiclePather.Moving} reachable={worker.CanReach(new LocalTargetInfo(h.Position),PathEndMode.Touch,Danger.Deadly)} reserve={reserves.CanReserve(h,worker,giver.JobDef)} fire={h.IsBurning()} actor={worker.Faction==h.Faction} health={h.GetStatValue(VehicleStatDefOf.BodyIntegrity):0.000} sides={h.SurroundingCells.Count(c=>c.Standable(map))}");
         }
     }
+    // One tick before contact, reproduce a fire line from a leaking
+    // fuel cell. A pilot cannot choose to land here. An aircraft that
+    // has lost all lift is already committed to the ground.
+    bool spill,afterSkid;
+    void BlockWithFire()
+    {
+        Check(KeepSlow && h.Rotation==Rot4.East && h.Position==origin,"stationary loss above the test strip");
+        foreach(int x in new[]{-1,1})
+            foreach(int z in new[]{-2,0,2}){
+                var pos=origin+new IntVec3(x,0,z);
+                if(pos.GetThingList(map).Any(t=>t is Fire f && f.parent==null))continue;
+                var fire=(Fire)ThingMaker.MakeThing(ThingDefOf.Fire);
+                fire.fireSize=1.5f;
+                GenSpawn.Spawn(fire,pos,map);
+            }
+        Check(GenRadial.RadialCellsAround(origin,3f,true).All(pos=>!h.CanSetDown(pos,h.Rotation)),
+            "no voluntary landing on any part of the burning strip");
+        spill=true;
+    }
+    void InterruptedRepair()
+    {
+        StartHelicopterRepair();
+        // Let VF clear any reservation made by crew just after evacuation.
+        HoldBystanders();
+        for(int i=0;i<122;i++)Find.TickManager.DoSingleTick();
+        var job=new WorkGiver_RepairVehicle().JobOnThing(worker,h,true);
+        Check(job!=null,"obtain a normal VF repair order");
+        worker.jobs.StartJob(job,JobCondition.InterruptForced);
+        var manager=map.GetComponent<VehicleReservationManager>();
+        var reservations=manager.GetReservation<VehicleTargetReservation>(h);
+        Check(reservations!=null && worker.CurJob==job && reservations.ReservedBy(worker,job.targetB),
+            "builder holds the repair spot");
+        reservations.VerifyAndValidateClaimants();
+        Check(reservations.ReservedBy(worker,job.targetB),"active builder keeps the job");
+        var cell=job.targetB;
+        worker.jobs.StopAll();
+        Check(worker.CurJob==null,"builder has no current job after interruption");
+        Write("CANCELLATION  reserved after StopAll="+reservations.ReservedBy(worker,cell));
+        reservations.VerifyAndValidateClaimants();
+        Check(!reservations.ReservedBy(worker,cell) && reservations.CanReserve(worker,cell),
+            "cancelled repair leaves the spot free");
+        var next=new WorkGiver_RepairVehicle().JobOnThing(worker,h,true);
+        Check(next!=null,"ordinary repair job available again");
+        worker.jobs.StartJob(next,JobCondition.InterruptForced);
+        Check(worker.CurJob==next && reservations.ReservedBy(worker,next.targetB),
+            "builder can resume the same repair");
+        End("COMPLETE");
+    }
     void RunSaveFrame()
     {
         var clock=Find.TickManager;clock.CurTimeSpeed=TimeSpeed.Paused;
         if(phase==4){
             CheckPreserved();
+            if(run.Contains("cancelrepair")){InterruptedRepair();return;}
             if(!run.Contains("mechanic")){End("COMPLETE");return;}
             StartHelicopterRepair();
         }
@@ -150,7 +200,9 @@ public sealed partial class Bench
                 Check(KeepLow?h.Height<.42f:Mathf.Approximately(h.Height,1f),"expected altitude at impact");
                 Check(h.InMotion==(!KeepLow && !KeepSlow),"expected ground motion before failure");
                 File.WriteAllLines(KeptFrame,Carried());
-                Write($"CRITICAL  roll={FrameRoll(h):0.000} at {h.Position} height={h.Height} speed={h.Spec.mapSpeed}");
+                var state=Traverse.Create(h);
+                var actual=new Vector2(state.Field("vx").GetValue<float>(),state.Field("vz").GetValue<float>());
+                Write($"CRITICAL  roll={FrameRoll(h):0.000} at {h.Position} height={h.Height} speed={60f*actual.magnitude:0.00}");
                 if(run.Contains("pilot")){
                     HealthUtility.TryAnesthetize(rescuePilot);
                     Check(rescuePilot.Downed,"incapacitated pilot at impact");
@@ -173,6 +225,13 @@ public sealed partial class Bench
                     Check(h.Airborne && before==h.Height,"second damage event left the glide intact");
                 }
                 phase=3;
+            }else if(phase==3 && run.Contains("afterskid") && !afterSkid && h.Height==0f && h.InMotion){
+                Check(h.Mode==FlightMode.Crashing && !rescuePilot.Downed,"pilot controlled the glide through first contact");
+                HealthUtility.TryAnesthetize(rescuePilot);
+                Check(rescuePilot.Downed,"pilot down only after the skid began");
+                afterSkid=true;
+            }else if(phase==3 && run.Contains("spill") && !spill && h.Height is >0f and <.030f){
+                BlockWithFire();
             }else if(phase==3 && !reloaded && run.Contains("save") && h.Height is >.4f and <.85f){
                 Reload();return;
             }else if(phase==3 && (h.Destroyed || !h.Airborne)){
@@ -183,6 +242,16 @@ public sealed partial class Bench
                         "expected impact surface");
                     Check(rescuePilot.Spawned || rescuePilot.Dead,"pilot accounted for on loss");
                     End("COMPLETE");return;
+                }
+                if(run.Contains("afterskid"))Check(afterSkid,"the remaining slide did not undo the approach");
+                if(run.Contains("spill")){
+                    Write($"SPILL  position={h.Position} destroyed={h.Destroyed} burning={!h.Destroyed && h.IsBurning()}");
+                    Check(spill && h.Spawned && !h.Airborne && h.Position==origin &&
+                        h.IsBurning() && !h.CanSetDown(origin,Rot4.East),
+                        "fire alone did not erase the saved aircraft or move the crash");
+                    Check(Find.LetterStack.LettersListForReading.Any(l=>l.Label.ToString().Contains("Helicopter saved") &&
+                        l is StandardLetter letter && letter.Text.ToString().Contains("fire")),
+                        "crew warned to fight the fire");
                 }
                 CheckPreserved();
                 if(run.Contains("save")){Reload();return;}

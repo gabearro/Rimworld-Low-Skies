@@ -179,7 +179,7 @@ public sealed partial class Helicopter
     public bool CanSetDown(IntVec3 where,Rot4 facing)
         =>Spawned && ClearFootprint(Map,where,facing);
 
-    private bool ClearFootprint(Map map,IntVec3 where,Rot4 facing)
+    private bool ClearFootprint(Map map,IntVec3 where,Rot4 facing,bool avoidFire=true)
     {
         if(!where.InBounds(map) || where.DistanceToEdge(map)<Border)return false;
         VehiclePositionManager claims=map.GetDetachedMapComponent<VehiclePositionManager>();
@@ -194,7 +194,8 @@ public sealed partial class Helicopter
             for(int i=0;i<list.Count;i++)
             {
                 var t=list[i];if (t==this)continue;
-                if(t is Pawn || t is Blueprint || t is Frame || SurfaceFire.OnPad(t,this) || t.def.passability==Traversability.Impassable ||
+                if(t is Pawn || t is Blueprint || t is Frame || (avoidFire && SurfaceFire.OnPad(t,this)) ||
+                   t.def.passability==Traversability.Impassable ||
                    (t is Building && t.def.fillPercent>.15f) || (t is Plant plant && plant.def.plant.IsTree))return false;
             }
         }
@@ -280,6 +281,12 @@ public sealed partial class Helicopter
             if(forced)Autorotate();else {mode=FlightMode.Hover;Reject("Landing site blocked. Holding position.");}
             return;
         }
+        ParkAtDestination();
+    }
+    // Normal landings recheck the selected pad above. A crash has already
+    // resolved contact and cannot circle back for another approach.
+    private void ParkAtDestination()
+    {
         bool normalTouchdown=!forced && emergency==FlightFault.None;
         Rotation=padFacing;mode=FlightMode.Parked;stageTicks=0;forced=false;vx=vz=0f;
         dutyPilot=null;

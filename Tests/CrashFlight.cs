@@ -18,6 +18,9 @@ public sealed partial class Bench
     const int Lanes=9;
     void SetupCrash()
     {
+        if(run.StartsWith("crashcohort")){CohortSetup();return;}
+        if(run.StartsWith("crashlift")){AirLiftSetup();return;}
+        if(run.StartsWith("crashbands")){SetupPaired();return;}
         if(run.StartsWith("crashrecover")){SetupSaveFrame();return;}
         if(run.StartsWith("crashworld")){SetupRecovery();return;}
         if(run.StartsWith("crashtrack")){SetupTrack();return;}
@@ -58,6 +61,9 @@ public sealed partial class Bench
     }
     void RunCrash()
     {
+        if(run.StartsWith("crashcohort")){CohortRun();return;}
+        if(run.StartsWith("crashlift")){AirLiftRun();return;}
+        if(run.StartsWith("crashbands")){PairedRun();return;}
         if(run.StartsWith("crashrecover")){RunSaveFrame();return;}
         if(run.StartsWith("crashworld")){RunRecovery();return;}
         if(run.StartsWith("crashtrack")){RunTrack();return;}
