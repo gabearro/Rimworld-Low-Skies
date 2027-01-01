@@ -107,12 +107,15 @@ public sealed partial class Helicopter
         if(Ballistics.Unavailable)return "CE was detected but the adapter is unavailable.";
         if(!CombatReady)return "Wait for local flight and a clear cable.";
         bool manned=false;
+        string blocked=null;
         for(int i=0;i<StationCount;i++){
             if(GroupAt(i)!=group || !CanShoot(i))continue;
             manned=true;
             var feed=Ballistics.Current.Inspect(Context(i));
             if(feed.CanFire || feed.CanLoad)return null;
+            blocked??=feed.BlockReason;
         }
+        if(blocked!=null)return blocked;
         if(manned)return "Out of ammunition. Check the crew panel.";
         return group==FireGroup.Doors?"Board a capable door shooter with a direct-fire gun.":"Board a capable mount gunner.";
     }
@@ -146,7 +149,7 @@ public sealed partial class Helicopter
             yield return new Command_Toggle {
                 icon=SkyUI.Icon(doors?"AutoDoors":"AutoMount"),
                 defaultLabel=doors?"Auto doors":"Auto mounts",
-                defaultDesc=(doors?"Opens the side doors and exposes the shooters to ground fire. ":"")+"Engage visible hostiles automatically when there is no manual order. Explosive rounds require a direct order. Cease fire clears all orders.",
+                defaultDesc=(doors?"Opens the side doors and exposes the shooters to ground fire. ":"")+"Engage visible hostiles automatically when there is no manual order. Explosives, overhead fire and special effects require a direct order. Cease fire clears all orders.",
                 isActive=()=>Automatic(group),
                 toggleAction=()=>SetAutomatic(group,!Automatic(group))
             };

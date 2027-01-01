@@ -300,7 +300,7 @@ public sealed partial class Helicopter
             return "VF_CannotLaunchOverEncumbered".Translate(LabelShort);
         var protocol=CompVehicleLauncher.launchProtocol;
         if(protocol.LaunchRestricted)return protocol.FailLaunchMessage;
-        if(this.IsBurning() || AttachedExplosives>0)return "The airframe is unsafe.";
+        if(AirframeHazard() is {} hazard)return hazard;
         return null;
     }
     private void ChooseWorldRoute()

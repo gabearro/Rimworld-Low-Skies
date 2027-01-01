@@ -66,7 +66,7 @@ public sealed partial class Bench
         var pilot=Crew(h,"pilot");Crew(rescue,"pilot");
         var light=Add(rescue,ThingDef.Named("LS_Belt"));
         var heavy=Add(rescue,ThingDef.Named("LS_Hammer"));
-        Check(!rescue.Fit(0,heavy) && rescue.Fit(0,light) && !rescue.Fit(1,light),"mount mass and quantity limits");
+        Check(!rescue.Fit(0,heavy) && rescue.Fit(0,light) && !rescue.Fit(1,light),"legacy aircraft hardware and mount count limits");
         Check(rescue.inventory.innerContainer.TryDrop(light,Relative(-16,6),map,ThingPlaceMode.Near,out var dropped) && dropped==light,"remove actual fitted weapon from cargo");
         Check(rescue.Context(0).Gun==null && rescue.GunAt(0).Weapon==null,"remove stale fitted weapon");
         Check(!h.Fit(0,heavy),"reject weapon in another aircraft");

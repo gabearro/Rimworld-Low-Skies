@@ -28,6 +28,41 @@ public sealed partial class Bench
         hitTrace.Write($"DAMAGE {Find.TickManager.TicksGame} {craft.ThingID} {craft.Position} {dinfo.Def} {dinfo.Amount} from {source?.ThingID} {source?.PositionHeld} {dinfo.Weapon} {dinfo.IntendedTarget?.ThingID} "+frames.Substring(0,Math.Min(1250,frames.Length)));
     }
 
+    void SetupHazard()
+    {
+        Flat(origin,40,40);
+        h=Make("Kestrel",origin,Rot4.East);
+        Crew(h,"pilot");Crew(h,"gunner",true);
+        var fire=PadFlame();
+        Check(h.LiftProblem()!=null && !h.Lift(),"fire on the pad stops a parked helicopter");
+        fire.Destroy();
+        Check(h.Lift(),"pad clear for takeoff");
+        phase=1;
+    }
+    void RunHazard()
+    {
+        if(!h.HoverReady)return;
+        var fire=PadFlame();
+        Check(h.IsBurning() && !h.HasAttachment(ThingDefOf.Fire) && h.Height>.99f,"RimWorld sees ground fire inside footprint");
+        Check(!h.CanSetDown(h.Position,h.Rotation) && !CargoButton(h,"Leave map","Depart").Disabled,
+            "can depart above fire but cannot land on it");
+        fire.Destroy();
+        if(h.TryGetComp<CompAttachBase>()!=null){
+            var attached=(Fire)ThingMaker.MakeThing(ThingDefOf.Fire);
+            attached.fireSize=1f;
+            attached.AttachTo(h);
+            GenSpawn.Spawn(attached,h.Position,map);
+            Check(h.HasAttachment(ThingDefOf.Fire) && CargoButton(h,"Leave map","Depart").Disabled,
+                "a fire attached to the aircraft blocks departure");
+            attached.Destroy();
+        }
+        Check(!CargoButton(h,"Leave map","Depart").Disabled,"safe airframe can leave");
+        h.AddTimedExplosion(new TimedExplosion.Data(new IntVec2(0,0),5000,1,DamageDefOf.Bomb,1));
+        Check(h.AttachedExplosives>0 && CargoButton(h,"Leave map","Depart").Disabled,
+            "a live attached explosive still blocks departure");
+        End("COMPLETE");
+    }
+
     Pawn guardPilot,reliefPilot;
     Fire PadFlame()
     {

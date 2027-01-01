@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Trestle</defName>
     <label>T-12 Trestle</label>
-    <description>Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\n1 mount for up to 13 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
+    <description>Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Trestle_Build</buildDef>
     <nameable>true</nameable>
@@ -483,7 +483,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Trestle_Build</defName>
     <label>T-12 Trestle</label>
-    <description>Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\n1 mount for up to 13 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
+    <description>Pack a Trestle freight pod on the ground. Hover within 7 cells and use Hook pod to lift it into the frame. The same loaded pod travels with the helicopter between maps. Use Lower pod over a clear pad and Unload freight once it is on the ground.\n\n5 seats including 1 pilot, 1 mount gunner, 1 door shooter and 2 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount.</description>
     <thingToSpawn>LS_Trestle</thingToSpawn>
     <size>(3, 9)</size>
     <techLevel>Industrial</techLevel>

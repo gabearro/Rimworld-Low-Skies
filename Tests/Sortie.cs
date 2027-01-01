@@ -53,7 +53,8 @@ public sealed partial class Bench
     string RaidRecord=>Path.Combine(folder,run+"-sortie.txt");
     string CrewAndGear()=>TeamRaid?TeamManifest():string.Join(" ",new[]{h.ThingID,h.GetHandler("pilot").thingOwner[0].ThingID,
         h.GetHandler("gunner").thingOwner[0].ThingID,h.GetHandler("doors").thingOwner[0].ThingID,
-        HardwareID(h,0),HardwareID(h,1),h.Context(2).Gun.Weapon.ThingID});
+        HardwareID(h,0),HardwareID(h,1),h.Context(2).Gun.Weapon.ThingID})+
+        (run.Contains("pinned")?" "+h.GunAt(0).Cartridge?.defName+" "+h.GunAt(1).Cartridge?.defName:"");
     bool RaidSave=>run.Contains("save");
     bool UseMenu=>run.Contains("menu");
     FloatMenu arrivals;
@@ -86,6 +87,27 @@ public sealed partial class Bench
     }
     string ShotsAndStores()
     {
+        if(Ammo && run.Contains("pinned")){
+            // A door shooter may draw from the same hold as a fitted gun.
+            // Feed.Reserve is the amount accessible to one shooter. Adding it
+            // across stations counts cargo twice and loses sight of rounds
+            // as soon as the other gun moves them into its magazine.
+            var slots=new[]{0,1,2};
+            var feeds=slots.Select(i=>Magazine(h,i)).ToArray();
+            var personal=h.Context(2).Shooter.inventory.innerContainer;
+            var hold=h.inventory.innerContainer;
+            var types=feeds.SelectMany(f=>new[]{f.Cartridge,f.Left>0?f.Loaded:null})
+                .Where(t=>t!=null).Distinct().OrderBy(t=>t.defName,StringComparer.Ordinal);
+            return string.Join(" ",types.Select(t=>{
+                int cargo=hold.TotalStackCountOfDef(t);
+                int carried=personal.TotalStackCountOfDef(t);
+                int loaded=feeds.Where(f=>f.Loaded==t).Sum(f=>f.Left);
+                int spent=slots.Where(i=>feeds[i].Cartridge==t).Sum(i=>h.GunAt(i).Shots*feeds[i].PerShot);
+                Write($"ROUND  {t.defName} cargo={cargo} carried={carried} loaded={loaded} fired={spent}");
+                return t.defName+"="+(cargo+carried+loaded+spent);
+            }));
+        }
+        // Keep the 1.5 save fixture's format for its three distinct feeds.
         return string.Join(" ",Enumerable.Range(0,3).Select(i=>{
             var mag=Magazine(h,i);
             return mag.Reserve<0?"unlimited":mag.Cartridge.defName+"="+
@@ -101,6 +123,9 @@ public sealed partial class Bench
         string current=ShotsAndStores();
         Write($"STORES  {when} fuel={now:F4}/{initial:F4} shots={h.GunAt(0).Shots},{h.GunAt(1).Shots},{h.GunAt(2).Shots} totals={current}");
         Check(current==saved[1],"all ammunition accounted for "+when);
+        if(Ammo && run.Contains("pinned"))
+            Check(Enumerable.Range(0,2).All(i=>h.GunAt(i).Cartridge!=null && Magazine(h,i).Cartridge==h.GunAt(i).Cartridge),
+                "both selected raid rounds retained "+when);
         Check(now>0 && now<=initial && (when!="on landing" || now<initial),"fuel within departure limit "+when);
     }
     DateTime raidObserved;
@@ -184,8 +209,25 @@ public sealed partial class Bench
             rifleman=Crew(h,"doors",true);
             rifleman.equipment.DestroyAllEquipment();
             rifleman.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
-            if(!run.Contains("integrated"))Check(h.Fit(0,Add(h,ThingDef.Named("LS_Belt"))) && h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"load Kestrel before launch");
-            Supply(h,0,LiveRaid?120:50);Supply(h,1,1);Supply(h,2,70);
+            if(run.Contains("pinned")){
+                Check(h.Fit(0,Add(h,ThingDef.Named("Gun_AssaultRifle"))) && h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"fit a rifle and rocket for a raid");
+                if(Ammo){
+                    var types=Ballistics.Current.Choices(h.Context(0).Gun);
+                    var other=types.First(d=>d!=Magazine(h,2).Cartridge);
+                    Check(h.ChooseAmmo(0,other) && h.ChooseAmmo(1,Magazine(h,1).Cartridge),"independent selection for both raid weapons");
+                }
+            }
+            else if(!run.Contains("integrated"))Check(h.Fit(0,Add(h,ThingDef.Named("LS_Belt"))) && h.Fit(1,Add(h,ThingDef.Named("LS_Salvo"))),"load Kestrel before launch");
+            bool separate=Ammo && run.Contains("pinned") && run.Contains("separate");
+            if(separate)Supply(h,2,70);
+            Supply(h,0,LiveRaid?120:50);Supply(h,1,1);
+            if(!separate)Supply(h,2,70);
+            if(Ammo && run.Contains("pinned")){
+                Check((Magazine(h,0).Cartridge!=Magazine(h,2).Cartridge)==separate,
+                    separate?"different types for door and mount":"shared type for door and mount");
+                Check(Magazine(h,2).Cartridge==doorAmmo && Magazine(h,2).PerShot==1 &&
+                    Magazine(h,0).PerShot==1,"one rifle round charged per shot");
+            }
             if(MeasureStores)File.WriteAllLines(SuppliesFile,new[]{
                 h.CompFueledTravel.Fuel.ToString("R",System.Globalization.CultureInfo.InvariantCulture),ShotsAndStores()});
         }
@@ -450,6 +492,9 @@ public sealed partial class Bench
             if(!LiveRaid)Check(h.Hold() && h.HoverReady,"can resume orders before departure");
             var depart=CargoButton(h,"Leave map","Depart");
             if(depart.Disabled)Write($"BLOCKED  {depart.disabledReason} at {h.Position} mode={h.Mode} fuel={h.CompFueledTravel.Fuel:F1} heading={h.Heading:F1}");
+            if(run.Contains("overfire"))
+                Check(h.Height>.99f && h.IsBurning() && !h.HasAttachment(ThingDefOf.Fire) && h.AttachedExplosives==0,
+                    "reproduced fire below the airborne footprint with a clear airframe");
             Check(!depart.Disabled,"departure control enabled");
             if(PadReturn){
                 var route=new TargetData<GlobalTargetInfo>();

@@ -74,9 +74,9 @@ def generate(f,patch):
     for kind,slots in [('door shooter',f['doors']),('cabin passenger',f['cabin']),('rescue litter',f['litter'])]:
         if slots:crew.append(str(slots)+' '+kind+('s' if slots>1 else ''))
     desc=f['flavor']+'\\n\\n'+str(count)+' seats including '+', '.join(crew[:-1])+' and '+crew[-1]+'.'
-    mount='1 mount for up to ' if f['mounts']==1 else str(f['mounts'])+' mounts for up to '
-    desc+='\\n'+mount+str(f['massLimit'])+(' kg.' if f['mounts']==1 else ' kg each.')+' Uses chemfuel.'
-    desc+='\\n\\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.'
+    mount='One weapon mount.' if f['mounts']==1 else 'Two independent weapon mounts.'
+    desc+='\\n'+mount+' Uses chemfuel.'
+    desc+='\\n\\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount.'
     v=add(tree,'Vehicles.VehicleDef',ParentName='BaseVehiclePawn')
     fields(v,defName=key,label=f['code']+' '+n,description=desc,thingClass='LowSkies.Helicopter',buildDef=key+'_Build',
         nameable='true',seeThroughFog='true',hasCustomRectForSelector='true',size=point(*f['foot']),techLevel='Industrial',type='Air',

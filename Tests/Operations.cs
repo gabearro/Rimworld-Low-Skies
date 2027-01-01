@@ -68,7 +68,7 @@ public sealed partial class Bench
     {
         // An explicitly copied older test save can be replayed under this
         // run name. The driver accepts only its own isolated -quicktest root.
-        if(!reloaded && run.Contains("replay") && (run.StartsWith("refits") || run.StartsWith("sling"))){
+        if(!reloaded && run.Contains("replay") && (run.StartsWith("refits") || run.StartsWith("sling") || run.StartsWith("raid"))){
             var name="LS-test-"+run;
             if(!File.Exists(Path.Combine(folder,"Saves",name+".rws")))throw new InvalidOperationException("Missing test fixture "+name);
             active=false;handled=true;

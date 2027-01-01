@@ -122,7 +122,7 @@ public sealed partial class Helicopter
         if(GetStatValue(VehicleStatDefOf.FlightControl)<=0f) return "Repair the flight controls.";
         if(CompFueledTravel.Fuel<Spec.fuelPerSecond*8f) return "Load enough chemfuel for takeoff and landing.";
         if(!cargoToLoad.NullOrEmpty())return "Finish or cancel cargo loading.";
-        if(this.IsBurning() || AttachedExplosives>0) return "The airframe is unsafe.";
+        if(AirframeHazard() is {} hazard)return hazard;
         if(CanPaintNow) return "Finish or cancel painting first.";
         if(!Inside(Position))return "The airframe needs clearance from the map edge.";
         foreach (var c in this.OccupiedRect())

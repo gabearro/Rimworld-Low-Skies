@@ -67,7 +67,7 @@ function showSpecs(){
   const facts=[
    ['Seats',(2+f.doors+f.cabin+f.litter)+' total · '+f.doors+' door '+(f.doors===1?'shooter':'shooters')],
    ['Cargo',f.cargo.toLocaleString('en-US')+' kg'],
-   ['Weapon mounts',f.mounts+' × '+f.massLimit+' kg'],
+   ['Weapon mounts',f.mounts===2?'2 independent':'1'],
    ['Landing site',f.foot[0]+' × '+f.foot[1]+' cells']
   ];
   if(f.winch)facts.push(['Squad winch',f.winch+' cells'+(f.litter?' · '+f.litter+(f.litter===1?' litter':' litters'):'')]);
@@ -214,7 +214,7 @@ const rows=[
   ['Depart','Leave map','Fly directly to another world tile. Only the crew and cargo aboard will leave. You can fly over the next map or choose an ordinary landing.']
  ]],
  ['Fire orders','A red sight assigns a target. A muzzle flash toggles automatic fire.',[
-  ['Mount','Mount fire','The mount gunner uses fitted direct-fire guns. Select a hostile to track it, or a cell for one burst.'],
+  ['Mount','Mount fire','The mount gunner uses fitted weapons. Order explosives and beams manually. Select a hostile to track it, or a cell for one burst.'],
   ['AutoMount','Auto mounts','Fitted guns engage visible hostiles automatically when free. Explosive rounds require a direct order.'],
   ['Doors','Door fire','Open the doors and have riders fire their equipped guns. Only riders with a clear shot can fire.'],
   ['AutoDoors','Auto doors','Open the doors and engage visible hostiles between manual orders. Use Close doors to end exposure.'],
@@ -222,8 +222,8 @@ const rows=[
   ['Cease','Cease fire','Close the doors, cancel targets and reloads, and switch off automatic fire.']
  ]],
  ['Crew and doors','Riders in open doors are exposed to ground fire.',[
-  ['Fit','Fit weapons','Use Load cargo for a colony gun. Choose a free mount, then the gun. For aircraft weapons, park and open Customize.'],
-  ['Panel','Crew panel','Check assigned crew, which side they occupy, exposure, ammunition and shots fired.'],
+  ['Fit','Fit weapons','Use Load cargo for any reusable ranged weapon. Choose a free mount, then the gun. For aircraft weapons, park and open Customize.'],
+  ['Panel','Crew panel','Check crew, exposure and shots fired. Choose Ammo for each mount to set a specific CE round in flight.'],
   ['Open','Open doors','Reveal the cabin without a fire order. Ground fire from that side can hit the actual rider. Their worn armor still applies.'],
   ['Seal','Close doors','Pull riders inside and cancel door orders. Mounted weapons retain their targets.']
  ]],

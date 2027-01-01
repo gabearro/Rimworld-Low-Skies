@@ -41,6 +41,7 @@ public sealed class Station : IExposable
         target=LocalTargetInfo.Invalid;
         manual=aimed=false;
         burst=obstructed=0;
+        if(gun!=null)gun.Emitter=null;
     }
     internal void WaitForOpening(int now)
     {
@@ -58,7 +59,7 @@ public sealed class Station : IExposable
         if(target!=aim){Forget();target=aim;}
         manual=directed;
     }
-    internal void ChangeGear(Thing item,Pawn who,ThingDef hardpoint)
+    internal void ChangeGear(Thing item,Pawn who,ThingDef hardpoint,bool door)
     {
         if(checkedWeapon && lastWeapon==item && lastHardpoint==hardpoint && who==operatorPawn)return;
         if(checkedWeapon){
@@ -69,7 +70,12 @@ public sealed class Station : IExposable
         lastWeapon=item;
         operatorPawn=who;
         lastHardpoint=hardpoint;
-        gun=hardpoint!=null?GunSpec.IntegratedWeapon(hardpoint):GunSpec.For(item);
+        gun=hardpoint!=null?GunSpec.IntegratedWeapon(hardpoint):GunSpec.For(item,!door);
+        // A mod list or CE generic-ammo change can retire a saved choice.
+        // Never reinterpret a pending attack as permission to use a different load.
+        if(gun!=null && cartridge!=null && !Ballistics.Current.Choices(gun).Contains(cartridge)){
+            cartridge=null;Forget();reloading=false;
+        }
         checkedWeapon=true;
     }
     public void ExposeData()
@@ -112,7 +118,7 @@ public sealed partial class Helicopter
         if(!door && s.fitted!=null && (rail!=null || s.fitted.Destroyed || inventory==null || !inventory.innerContainer.Contains(s.fitted))){
             s.fitted=null;s.cartridge=null;s.Forget();s.reloading=false;
         }
-        s.ChangeGear(door?who?.equipment?.Primary:s.fitted,who,rail);
+        s.ChangeGear(door?who?.equipment?.Primary:s.fitted,who,rail,door);
     }
     public FiringContext Context(int i)
     {
@@ -148,8 +154,12 @@ public sealed partial class Helicopter
         if(item==null)return null;
         if(!inventory.innerContainer.Contains(item))return "Load the weapon into cargo first.";
         if(Ballistics.Unavailable)return "CE adapter missing. Check the load order.";
-        if(GunSpec.For(item)==null)return "Fit a conventional direct-fire gun or an aircraft weapon.";
-        if(item.GetStatValue(StatDefOf.Mass)>Spec.maxGunMass+.001f)return $"Mount limit {Spec.maxGunMass:0.#} kg.";
+        var gun=GunSpec.For(item);
+        if(gun==null)return item.def.IsRangedWeapon?"Single-use weapons cannot be fitted.":"Choose a reusable ranged weapon.";
+        // The real colony gun is already charged to inventory. The aircraft
+        // hardware rating only governs legacy loose Low Skies installations.
+        if(!gun.Colony && item.GetStatValue(StatDefOf.Mass)>Spec.maxGunMass+.001f)
+            return "This aircraft weapon requires a larger hardpoint.";
         for(int i=0;i<MountCount;i++)if(slot!=i && GunAt(i).fitted==item)return $"Already fitted on mount {i+1}.";
         return null;
     }
@@ -166,7 +176,13 @@ public sealed partial class Helicopter
         if(IsDoor(slot) || slot<0)return false;
         var gun=Context(slot).Gun;
         if(gun==null || (def!=null && !Ballistics.Current.Choices(gun).Contains(def)))return false;
-        GunAt(slot).cartridge=def;return true;
+        var s=GunAt(slot);
+        if(s.cartridge==def)return true;
+        s.cartridge=def;
+        // A shot authorized for one kind of payload must not silently launch another.
+        s.Forget();
+        if(s.reloading){s.reloading=false;s.due=0;}
+        return true;
     }
     public bool CanShoot(int i)
     {
@@ -278,6 +294,8 @@ public sealed partial class Helicopter
         if(IsDoor(i) && (!DoorsOpen || !wantDoors || crossing>0))return;
         var state=GunAt(i);
         if(!state.target.IsValid && !mountAuto && !doorAuto && !state.reloading)return;
+        if(state.burst>0 && state.gun?.Emitter is {} beam && state.target.IsValid)
+            beam.Maintain(this,LaunchPoint(FlightGun(i,true)),state.target);
         if(state.due>now)return;
         var shot=Context(i);
         var gun=shot.Gun;
@@ -304,12 +322,13 @@ public sealed partial class Helicopter
         }
         if(!InSight(gun,state.target)){state.WaitForOpening(now);return;}
         var ammo=Ballistics.Current.Inspect(shot);
+        if(!state.manual && ammo.ManualOnly){state.Forget();state.scanAt=now+90;return;}
         if(ammo.CanLoad){
             state.reloading=true;state.burst=0;state.aimed=false;
             state.due=now+ammo.ReloadTicks;
             return;
         }
-        if(!ammo.CanFire || (!state.manual && ammo.Explosive)){
+        if(!ammo.CanFire){
             state.Forget();state.scanAt=now+90;return;
         }
         if(!state.aimed && state.burst==0){
@@ -336,7 +355,7 @@ public sealed partial class Helicopter
             state.WaitForOpening(now);return;
         }
         state.obstructed=0;
-        if(state.aimed){state.aimed=false;state.burst=gun.Burst;}
+        if(state.aimed){state.aimed=false;state.burst=gun.Burst;gun.Emitter=null;}
         if(!Ballistics.Current.Fire(shot,ammo,state.target,muzzle)){
             state.Forget();state.due=now+20;return;
         }
@@ -344,11 +363,11 @@ public sealed partial class Helicopter
         state.lastBearing=pose.Bearing;
         if(shot.Shooter.skills!=null && state.target.Thing is Pawn)
             shot.Shooter.skills.Learn(SkillDefOf.Shooting,Mathf.Min(12f,100f/gun.Burst));
-        gun.Sound?.PlayOneShot(new TargetInfo(Position,Map));
+        if(!ammo.Native)gun.Sound?.PlayOneShot(new TargetInfo(Position,Map));
         if(--state.burst>0)state.due=now+gun.Spacing;
         else{
             state.due=now+gun.Cooldown;
-            if(gun.Rocket || !state.target.HasThing || ammo.Explosive)state.Forget();
+            if(gun.Rocket || !state.target.HasThing || ammo.ManualOnly)state.Forget();
         }
     }
     partial void TickEquipment()

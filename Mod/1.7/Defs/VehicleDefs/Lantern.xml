@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Lantern</defName>
     <label>L-3 Lantern</label>
-    <description>A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.\n\n7 seats including 1 pilot, 1 mount gunner, 1 door shooter, 2 cabin passengers and 2 rescue litters.\n1 mount for up to 8 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
+    <description>A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.\n\n7 seats including 1 pilot, 1 mount gunner, 1 door shooter, 2 cabin passengers and 2 rescue litters.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Lantern_Build</buildDef>
     <nameable>true</nameable>
@@ -473,7 +473,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Lantern_Build</defName>
     <label>L-3 Lantern</label>
-    <description>A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.\n\n7 seats including 1 pilot, 1 mount gunner, 1 door shooter, 2 cabin passengers and 2 rescue litters.\n1 mount for up to 8 kg. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Fit weapons lets you use a compatible colony gun on a free hardpoint.</description>
+    <description>A clearing wide enough for a litter is often too small for a helicopter. Hover within 6 cells to insert a small squad or pick up the wounded. Choose Extract squad to bring them aboard one at a time. Downed patients travel on litters and still need tending.\n\n7 seats including 1 pilot, 1 mount gunner, 1 door shooter, 2 cabin passengers and 2 rescue litters.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount.</description>
     <thingToSpawn>LS_Lantern</thingToSpawn>
     <size>(3, 5)</size>
     <techLevel>Industrial</techLevel>

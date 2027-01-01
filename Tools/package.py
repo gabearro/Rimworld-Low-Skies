@@ -82,7 +82,10 @@ def build(target,editable):
         rel=f.relative_to(root)
         if any(s in skip or s.startswith('.') for s in rel.parts):continue
         if editable:
-            if len(rel.parts)>1 and rel.parts[0] not in {'Art','Tools','Mod','Source','Tests'}:continue
+            # The source README links to two in-game panels. Retain them
+            # even if the separate Workshop presentation kit is absent.
+            if len(rel.parts)>1 and rel.parts[0] not in {'Art','Tools','Mod','Source','Tests'}:
+                if rel.as_posix() not in {'Workshop/Screens/Ammo.png','Workshop/Screens/Selected-ammo.png'}:continue
             if len(rel.parts)==1 and f.name not in {'Directory.Build.props','LowSkies.csproj','LowSkies.CE.csproj','Fleet.json','README.md','TESTS.md','Research-and-costs.md'}:continue
             if rel.parts[0]=='Art' and 'Print' in rel.parts:continue
         elif rel.parts[0] not in {'LoadFolders.xml','About','1.7','Compatibility','Sounds','Textures'}:continue
@@ -90,6 +93,9 @@ def build(target,editable):
         entries.append((folder+'/'+rel.as_posix(),f))
     names={n.casefold() for n,_ in entries}
     assert len(entries)==len(names),'Case-insensitive path collision'
+    if editable:
+        for panel in ('ammo','selected-ammo'):
+            assert 'lowskies-source/workshop/screens/'+panel+'.png' in names
     if not editable:
         dlls=set(str(f.relative_to(mod)) for _,f in entries if f.suffix=='.dll')
         assert {p.replace('\\','/') for p in dlls}=={'1.7/Assemblies/LowSkies.dll','Compatibility/CE/Assemblies/LowSkies.CE.dll'}

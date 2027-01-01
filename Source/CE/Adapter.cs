@@ -23,12 +23,14 @@ public sealed class Integration : Mod
     }
 }
 
-public sealed class CeAmmunition : IAmmunition
+public sealed partial class CeAmmunition : IAmmunition
 {
     public string Description => Controller.settings.EnableAmmoSystem ?
         "Combat Extended · magazines and cargo ammunition" : "Combat Extended · ammunition system off";
     public bool Supports(Thing equipment,VerbProperties props) =>
-        props.verbClass==typeof(Verb_ShootCE) && equipment.TryGetComp<CompAmmoUser>()!=null;
+        typeof(Verb_ShootCE).IsAssignableFrom(props.verbClass) &&
+        !typeof(Verb_ShootMortarCE).IsAssignableFrom(props.verbClass) &&
+        equipment.TryGetComp<CompAmmoUser>()!=null;
     private static AmmoSetDef Set(AircraftWeapon rail)
     {
         var set=DefDatabase<AmmoSetDef>.GetNamedSilentFail(rail.ammoSet);
@@ -46,80 +48,166 @@ public sealed class CeAmmunition : IAmmunition
         }
         return ammo;
     }
-    public IEnumerable<ThingDef> Choices(GunSpec gun)
+    private static AmmoSetDef Current(GunSpec gun,CompAmmoUser user)=>
+        gun.BuiltIn!=null?Set(gun.BuiltIn):user?.CurAmmoSet;
+    private static bool Valid(GunSpec gun,AmmoLink round)=>round?.ammo!=null && round.projectile?.projectile!=null &&
+        (gun.Verb as VerbPropertiesCE)?.disallowedProjectileDefs?.Contains(round.projectile)!=true;
+    private static AmmoLink FindType(GunSpec gun,AmmoSetDef set,ThingDef def)
     {
-        var set=gun.BuiltIn!=null?Set(gun.BuiltIn):gun.Weapon?.TryGetComp<CompAmmoUser>()?.CurAmmoSet;
-        var ammo=new List<ThingDef>();
-        if(set?.ammoTypes!=null && AmmoUtility.IsAmmoSystemActive(set))
-            foreach(var pair in set.ammoTypes)ammo.Add(pair.ammo);
-        return ammo;
-    }
-    private static AmmoLink FindType(List<AmmoLink> types,ThingDef def)
-    {
-        foreach(var link in types)if(link.ammo==def)return link;
+        if(def==null || set?.ammoTypes==null)return null;
+        foreach(var link in set.ammoTypes)if(Valid(gun,link) && link.ammo==def)return link;
         return null;
     }
-    private static AmmoLink Select(FiringContext shot,AmmoSetDef set,CompAmmoUser user,bool useAmmo)
+    // RimWorld scans all types in this assembly before it loads CE. Do not
+    // emit iterator state machines with CE types in their interfaces or fields.
+    private static List<AmmoSetDef> Calibers(GunSpec gun,CompAmmoUser user)
     {
-        var types=set.ammoTypes;
-        if(!useAmmo)return types[0];
-        // Never relabel loaded cartridges. A preference applies on the next reload.
-        if(user is {HasMagazine:true,CurMagCount:>0} && user.CurrentAmmo!=null)
-            return FindType(types,user.CurrentAmmo);
-        if(shot.Preferred!=null){
-            var chosen=FindType(types,shot.Preferred);
-            if(chosen!=null)return chosen;
+        var sets=new List<AmmoSetDef>();
+        var current=Current(gun,user);
+        if(current!=null && AmmoUtility.IsAmmoSystemActive(current))sets.Add(current);
+        if(user is CompVariableAmmoUser variable && variable.UsableAmmoSets!=null)
+            foreach(var set in variable.UsableAmmoSets)
+                if(set!=null && set!=current && AmmoUtility.IsAmmoSystemActive(set))sets.Add(set);
+        return sets;
+    }
+    public IEnumerable<ThingDef> Choices(GunSpec gun)
+    {
+        var offered=new List<ThingDef>();
+        if(gun==null)return offered;
+        var user=gun.Weapon?.TryGetComp<CompAmmoUser>();
+        if(user==null && gun.Colony)return StandardAmmunition.Instance.Choices(gun);
+        foreach(var set in Calibers(gun,user)){
+            if(set.ammoTypes==null)continue;
+            foreach(var pair in set.ammoTypes)
+                if(Valid(gun,pair) && !offered.Contains(pair.ammo))offered.Add(pair.ammo);
         }
-        if(user?.SelectedAmmo!=null && shot.Available(user.SelectedAmmo)>0){
-            var chosen=FindType(types,user.SelectedAmmo);
-            if(chosen!=null)return chosen;
+        return offered;
+    }
+    private static AmmoLink FirstValid(GunSpec gun,AmmoSetDef set)
+    {
+        foreach(var entry in set.ammoTypes)if(Valid(gun,entry))return entry;
+        return null;
+    }
+    private static AmmoSetDef ForPreference(GunSpec gun,CompAmmoUser user,ThingDef type)
+    {
+        var set=Current(gun,user);
+        if(type!=null && FindType(gun,set,type)==null && user is CompVariableAmmoUser)
+            foreach(var candidate in Calibers(gun,user))
+                if(FindType(gun,candidate,type)!=null)return candidate;
+        return set;
+    }
+    private static int ShotCost(GunSpec gun,AmmoSetDef set)=>
+        Math.Max(1,(set?.ammoConsumedPerShot??1)*((gun.Verb as VerbPropertiesCE)?.ammoConsumedPerShotCount ?? 1));
+    private static bool Enough(FiringContext shot,CompAmmoUser user,AmmoLink link,int cost)
+    {
+        if(!Valid(shot.Gun,link))return false;
+        if(user?.HasMagazine!=true)return shot.Available(link.ammo)>=cost;
+        int inGun=user.CurrentAmmo==link.ammo?user.CurMagCount:0;
+        if(inGun>=cost)return true;
+        if(inGun==0 && user.CurMagCount>0 && (shot.Door || !CanReturn(user.CurrentAmmo,user.CurMagCount)))return false;
+        return Supply(shot,link.ammo,user.MagSize-inGun,out _)+inGun>=cost;
+    }
+    private static AmmoLink Select(FiringContext shot,ref AmmoSetDef set,CompAmmoUser user,bool useAmmo)
+    {
+        var gun=shot.Gun;
+        if(!useAmmo)return FirstValid(gun,set);
+        // A pinned round never silently falls back, even if the old magazine
+        // is loaded. The old cartridges stay put until the replacement is ready.
+        if(shot.Preferred!=null)return FindType(gun,set,shot.Preferred);
+        int cost=ShotCost(gun,set);
+        if(user is {HasMagazine:true} && user.CurMagCount>=cost &&
+            FindType(gun,set,user.CurrentAmmo) is {} loaded)return loaded;
+        var requested=FindType(gun,set,user?.SelectedAmmo);
+        if(Enough(shot,user,requested,cost))return requested;
+        foreach(var pair in set.ammoTypes)if(Enough(shot,user,pair,cost))return pair;
+        // Variable-caliber mounts prefer the current set. Only switch the
+        // real weapon after ammunition is actually debited in Reload/Fire.
+        if(!shot.Door && user is CompVariableAmmoUser){
+            foreach(var next in Calibers(gun,user)){
+                if(next==set || next.ammoTypes==null)continue;
+                int needed=ShotCost(gun,next);
+                foreach(var other in next.ammoTypes){
+                    if(!Enough(shot,user,other,needed))continue;
+                    set=next;
+                    return other;
+                }
+            }
         }
-        foreach(var pair in types)if(shot.Available(pair.ammo)>0)return pair;
-        return types[0];
+        return requested ?? FirstValid(gun,set);
     }
     public Feed Inspect(FiringContext shot)
     {
         var gun=shot.Gun;
+        if(gun==null)return default;
+        // CE lists its binocular radio as a ranged weapon with a dummy
+        // projectile. It places an artillery marker, never a bullet.
+        if(gun.Verb!=null && typeof(Verb_MarkForArtillery).IsAssignableFrom(gun.Verb.verbClass)){
+            bool ready=shot.Ship.Spawned && new Verb_MarkForArtillery {caster=shot.Ship}.MarkingConditionsMet();
+            return new Feed(null,native:true,manual:true,
+                blockReason:ready?null:"Artillery spotting requires a friendly mortar on this map.");
+        }
         var user=gun.Weapon?.TryGetComp<CompAmmoUser>();
-        var set=gun.BuiltIn!=null?Set(gun.BuiltIn):user?.CurAmmoSet;
-        if(set?.ammoTypes is not {Count:>0})return default;
-        bool useAmmo=AmmoUtility.IsAmmoSystemActive(set);
-        var link=Select(shot,set,user,useAmmo);
-        var round=link?.projectile;
-        if(round?.projectile is not ProjectilePropertiesCE {flyOverhead:false} ||
-           !typeof(ProjectileCE).IsAssignableFrom(round.thingClass))return default;
-        int perShot=Math.Max(1,set.ammoConsumedPerShot*((gun.Verb as VerbPropertiesCE)?.ammoConsumedPerShotCount ?? 1));
+        var set=ForPreference(gun,user,shot.Preferred);
+        bool hasSet=set?.ammoTypes is {Count:>0};
+        bool useAmmo=hasSet && AmmoUtility.IsAmmoSystemActive(set);
+        var link=hasSet?Select(shot,ref set,user,useAmmo):null;
+        int perShot=ShotCost(gun,set);
+        if(hasSet && link==null)return default;
+        var round=link?.projectile??gun.Verb?.defaultProjectile;
+        if(!hasSet && (round?.projectile is not ProjectilePropertiesCE || !typeof(ProjectileCE).IsAssignableFrom(round.thingClass))){
+            if(gun.BuiltIn!=null)return default;
+            return StandardAmmunition.Instance.Inspect(shot);
+        }
+        if(round?.projectile==null)return default;
         var cartridge=useAmmo?link.ammo:null;
         int count=useAmmo?shot.Available(cartridge):-1;
-        // HEAT and some high-explosive bullets use a CE component on top of
-        // direct impact. Include its blast in both manual and auto checks.
         float secondary=round.GetCompProperties<CompProperties_ExplosiveCE>()?.explosiveRadius ?? 0f;
-        if(user is {HasMagazine:true})
-            return new Feed(round,cartridge,count,perShot,user.CurMagCount,user.MagSize,Math.Max(12,Mathf.CeilToInt(user.ReloadTime*60)),secondary);
-        return new Feed(round,cartridge,count,perShot,secondaryBlast:secondary);
+        bool manual=gun.Verb!=null && (!gun.Verb.violent || typeof(Verb_ShootMortarCE).IsAssignableFrom(gun.Verb.verbClass));
+        if(user is {HasMagazine:true}){
+            int ticks=Math.Max(12,Mathf.CeilToInt(user.Props.reloadTime*60*((round.projectile as ProjectilePropertiesCE)?.reloadTimeMultiplier??1f)));
+            bool change=cartridge!=null && user.CurMagCount>0 && user.CurrentAmmo!=cartridge;
+            int room=user.MagSize-(change?0:user.CurMagCount);
+            int available=cartridge!=null && (change || user.CurMagCount<perShot) ?
+                Supply(shot,cartridge,room,out _) : -1;
+            return new Feed(round,cartridge,count,perShot,user.CurMagCount,user.MagSize,ticks,secondary,
+                user.CurrentAmmo,PackSize(cartridge),!change || (!shot.Door && CanReturn(user.CurrentAmmo,user.CurMagCount)),
+                manual:manual,loadable:available);
+        }
+        return new Feed(round,cartridge,count,perShot,secondaryBlast:secondary,manual:manual);
     }
     public bool Reload(FiringContext shot,Feed feed)
     {
         var user=shot.Gun.Weapon?.TryGetComp<CompAmmoUser>();
-        if(!feed.CanLoad || user==null || !user.HasMagazine)return false;
-        int room=user.MagSize-user.CurMagCount;
-        int units=room;
-        if(user.UseAmmo)
-        {
-            if(feed.Cartridge is not AmmoDef ammo || (user.CurMagCount>0 && user.CurrentAmmo!=ammo))return false;
-            int unitSize=Math.Max(1,ammo.ammoCount);
-            int items=Math.Min(room/unitSize,shot.Available(ammo));
-            if(items<=0 || !shot.Spend(ammo,items))return false;
-            user.SelectedAmmo=ammo;
-            user.CurrentAmmo=ammo;
-            units=items*unitSize;
+        if(user==null)return StandardAmmunition.Instance.Reload(shot,feed);
+        if(!user.HasMagazine)return false;
+        // Two wings may request the same last stack. Recheck at completion.
+        var live=Inspect(shot);
+        if(!live.CanLoad || feed.Cartridge!=live.Cartridge || live.Loaded!=feed.Loaded || live.Left!=feed.Left)return false;
+        if(live.Cartridge==null){
+            if(user.UseAmmo)return false;
+            user.CurMagCount=user.MagSize;
+            return true;
         }
-        // CE's normal job driver needs a spawned pawn. Its magazine lives on
-        // the actual gun and remains attached to it when the pawn disembarks.
-        user.CurMagCount+=units;
+        if(live.Cartridge is not AmmoDef ammo)return false;
+        var set=ForPreference(shot.Gun,user,ammo);
+        if(FindType(shot.Gun,set,ammo)==null || !AmmoUtility.IsAmmoSystemActive(set))return false;
+        int units=Supply(shot,ammo,live.Room,out int items);
+        if(items<=0)return false;
+        int retained=live.Switching?0:live.Left;
+        if(retained+units<live.PerShot)return false;
+        if(live.Switching){
+            if(shot.Door || !Exchange(shot,user,ammo,items))return false;
+        }
+        else if(!shot.Spend(ammo,items))return false;
+        if(user is CompVariableAmmoUser variable && variable.CurAmmoSet!=set)
+            variable.SelectedAmmoSet=set;
+        user.SelectedAmmo=ammo;
+        user.CurrentAmmo=ammo;
+        user.CurMagCount=retained+units;
         if(shot.Door)shot.Shooter?.TryGetComp<CompInventory>()?.UpdateInventory();
         return true;
     }
+
     // CE 17.0 and 17.8 have different RayCast signatures. Keep that API behind
     // a lazy resolver so the JIT never binds an incompatible overload, even
     // on a flight carrying only ordinary ballistic guns.
@@ -144,8 +232,11 @@ public sealed class CeAmmunition : IAmmunition
 
     public bool Fire(FiringContext shot,Feed feed,LocalTargetInfo target,Vector3 muzzle)
     {
-        if(!feed.CanFire || feed.Projectile.projectile is not ProjectilePropertiesCE props ||
-            (props.isInstant && !Instant.Available))return false;
+        if(!feed.CanFire)return false;
+        if(feed.Native || feed.Projectile.projectile is not ProjectilePropertiesCE props ||
+           !typeof(ProjectileCE).IsAssignableFrom(feed.Projectile.thingClass))
+            return StandardAmmunition.Instance.Fire(shot,feed,target,muzzle);
+        if(props.isInstant && !Instant.Available)return false;
         var h=shot.Ship;
         // Both supported CE trajectory workers project one unit of
         // physical height 0.84 cells up-screen. Retain the barrel XZ even
@@ -160,6 +251,15 @@ public sealed class CeAmmunition : IAmmunition
             dst.y=Mathf.Max(.12f,dst.y);
         }
         float speed=props.speed;
+        // Flare guns and reloadable CE launchers get their velocity from
+        // the launcher and the chosen shot distance. Their projectile
+        // definition often has no fixed speed.
+        if(shot.Gun.Weapon?.TryGetComp<CompCharges>() is {} charges){
+            if(!charges.GetChargeBracket((dst-src).MagnitudeHorizontal(),src.y,props.GravityPerWidth,out var charge))
+                return false;
+            speed=charge.x;
+        }
+        if(!props.isInstant && (!float.IsFinite(speed) || speed<=0f))return false;
         var trajectory=props.TrajectoryWorker;
         float angle=trajectory.ShotAngle(props,src,dst,speed);
         float turn=trajectory.ShotRotation(props,src,dst);
@@ -170,7 +270,14 @@ public sealed class CeAmmunition : IAmmunition
             if(user==null || user.CurMagCount<feed.PerShot)return false;
             user.CurMagCount-=feed.PerShot;
         }
-        else if(feed.Cartridge!=null && !shot.Spend(feed.Cartridge,feed.PerShot))return false;
+        else if(feed.Cartridge!=null){
+            if(!shot.Spend(feed.Cartridge,feed.PerShot))return false;
+            if(shot.Gun.Weapon?.TryGetComp<CompAmmoUser>() is {} loose && feed.Cartridge is AmmoDef type){
+                if(loose is CompVariableAmmoUser variable)variable.SelectedAmmoSet=ForPreference(shot.Gun,loose,type);
+                loose.SelectedAmmo=type;
+                loose.CurrentAmmo=type;
+            }
+        }
         float spread=shot.Gun.BuiltIn==null?shot.Gun.Weapon.GetStatValue(CE_StatDefOf.ShotSpread):.16f;
         spread*=props.spreadMult;
         float drift=shot.Inaccuracy*(shot.Gun.Rocket?.52f:.86f);

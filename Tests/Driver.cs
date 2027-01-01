@@ -69,7 +69,7 @@ public sealed partial class Bench : GameComponent
             if(active)Advance(now-start);
         }catch(Exception ex){End("FAIL  "+ex);}
     }
-    bool IsolatedRange=>run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
+    bool IsolatedRange=>run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
         run.StartsWith("commission") || run.StartsWith("hardware") || run.StartsWith("mechanic") || run.StartsWith("scientist");
     bool clearedRange;
     void HoldBystanders()
@@ -154,6 +154,13 @@ public sealed partial class Bench : GameComponent
     VehiclePositionManager Claims => map.GetDetachedMapComponent<VehiclePositionManager>();
     void StartCase()
     {
+        if(run.StartsWith("mountpacks")){CheckChargePacks();return;}
+        if(run.StartsWith("mounthazard")){SetupHazard();return;}
+        if(run.StartsWith("mountsweep")){SetupSweep();return;}
+        if(run.StartsWith("mountrange")){SetupMountRange();return;}
+        if(run.StartsWith("mountswitch")){SetupMountSwitch();return;}
+        if(run.StartsWith("mountlist")){InspectMounts();return;}
+        if(run.StartsWith("arsenal")){WeaponCatalogue();return;}
         bool handled=false;SetupScenario(ref handled);if(handled)return;
         Flat(origin,56,52);
         h=Make("Lantern",origin);
@@ -166,6 +173,10 @@ public sealed partial class Bench : GameComponent
     }
     void Advance(int elapsed)
     {
+        if(run.StartsWith("mounthazard")){RunHazard();return;}
+        if(run.StartsWith("mountsweep")){RunSweep(elapsed);return;}
+        if(run.StartsWith("mountrange")){RunMountRange(elapsed);return;}
+        if(run.StartsWith("mountswitch")){RunMountSwitch();return;}
         bool handled=false;RunScenario(elapsed,ref handled);if(handled)return;
         if(phase==1 && h.Mode==FlightMode.Hover){
             Check(h.HasEnoughOperators && h.AllPawnsAboard.Count==1,"pilot held in hover");

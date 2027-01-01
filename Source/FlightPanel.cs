@@ -53,23 +53,13 @@ internal sealed class FlightPanel : Window
             if(item==s.Weapon || (!item.def.IsRangedWeapon && item.def.GetModExtension<AircraftWeapon>()==null))continue;
             string reason=ship.FitProblem(i,item);
             string label=item.LabelCap+" · "+item.GetStatValue(StatDefOf.Mass).ToString("0.#")+" kg";
-            if(reason!=null)label+=" — "+reason;
+            if(reason!=null)label+=" · "+reason;
             entries.Add(new FloatMenuOption(label,reason==null?()=>ship.Fit(i,item):null));
         }
         if(entries.Count==1)entries.Add(new FloatMenuOption("Use Load cargo to bring a colony gun aboard.",null));
         SkyUI.Menu(entries);
     }
-    private void AmmoMenu(int i)
-    {
-        var shot=ship.Context(i);
-        var options=new List<FloatMenuOption>{
-            new FloatMenuOption("Use available ammunition",()=>ship.ChooseAmmo(i,null))};
-        foreach(var ammo in Ballistics.Current.Choices(shot.Gun)){
-            int count=shot.Available(ammo);
-            options.Add(new FloatMenuOption(ammo.LabelCap+"  × "+count,()=>ship.ChooseAmmo(i,ammo)));
-        }
-        SkyUI.Menu(options);
-    }
+    private void AmmoMenu(int i)=>Find.WindowStack.Add(new AmmunitionWindow(ship,i));
     private void Row(int index,Rect row)
     {
         var shot=ship.Context(index);
@@ -98,20 +88,31 @@ internal sealed class FlightPanel : Window
         string weapon=gun?.Integrated==true?gun.WeaponDef.LabelCap.ToString():gun?.Weapon.LabelCap.ToString() ?? (item!=null?"Incompatible weapon":shot.Door?"No personal weapon":"Empty cradle");
         Label(new Rect(x,row.y+3,width,25),weapon,Color.white);
         string supply=shot.Door?"Equip a firearm before boarding.":"Customize or fit a gun from cargo.";
-        string state=shot.Door?"Personal weapon":"Limit "+ship.Spec.maxGunMass.ToString("0.#")+" kg";
+        string state=shot.Door?"Personal weapon":"Reusable ranged weapons";
+        bool waiting=false;
         if(gun!=null){
             var feed=Ballistics.Current.Inspect(shot);
             supply=feed.Summary;
+            waiting=feed.BlockReason!=null;
+            if(station.Cartridge!=null){
+                supply=station.Cartridge.LabelCap+" · "+shot.Available(station.Cartridge)+" in cargo";
+                waiting=!(feed.CanFire || feed.CanLoad);
+                if(!feed.CanExchange)supply=feed.Summary;
+                else if(waiting)supply="Waiting for "+station.Cartridge.LabelCap+" · "+shot.Available(station.Cartridge)+" in cargo";
+                else if(feed.Capacity>0)supply+=" · "+(feed.Switching?"Switch on reload":feed.Left+"/"+feed.Capacity+" loaded");
+            }
             state=$"{gun.Minimum:0}–{gun.Range:0.#} cells  ·  "+(gun.Rocket?"Manual rocket":gun.Burst+" per burst");
             if(!ship.Airborne && gun.Integrated)state+="  ·  Installed";
-            if(ship.Airborne)state+="  ·  "+(!ready?"No operator":shot.Door && (!ship.DoorsOpen || !ship.DoorsRequested || !ship.DoorsExposed)?ship.CabinState:shot.Door && station.Target.IsValid && !ship.InDoorArc(index-ship.MountCount,station.Target.Cell)?"Behind hull":!feed.CanFire && !feed.CanLoad?"Empty":station.Phase);
-            if(station.Cartridge!=null)TooltipHandler.TipRegion(new Rect(x,row.y,width,70),"Selected ammunition — "+station.Cartridge.LabelCap+". A loaded magazine is used first.");
+            if(feed.ManualOnly && !gun.Rocket)state+="  ·  Manual";
+            if(ship.Airborne)state+="  ·  "+(!ready?"No operator":shot.Door && (!ship.DoorsOpen || !ship.DoorsRequested || !ship.DoorsExposed)?ship.CabinState:shot.Door && station.Target.IsValid && !ship.InDoorArc(index-ship.MountCount,station.Target.Cell)?"Behind hull":feed.BlockReason!=null?"Unavailable":!feed.CanFire && !feed.CanLoad?"Empty":station.Phase);
+            if(station.Cartridge!=null)TooltipHandler.TipRegion(new Rect(x,row.y,width,70),"Only "+station.Cartridge.LabelCap+" will fire. "+feed.Summary+
+                (feed.Switching?" Unused rounds return to cargo when the gunner reloads.":""));
         }
-        else if(item!=null)supply="Use a repeating, direct-fire gun.";
-        Label(new Rect(x,row.y+27,width,19),supply,SkyUI.Muted,GameFont.Tiny);
+        else if(item!=null)supply="Use a reusable direct-fire gun at the door.";
+        Label(new Rect(x,row.y+27,width,19),supply,waiting?SkyUI.Amber:SkyUI.Muted,GameFont.Tiny);
         Label(new Rect(x,row.y+46,width,20),state,SkyUI.Muted,GameFont.Tiny);
         if(!shot.Door){
-            bool ammo=gun!=null && Ballistics.Current.Choices(gun).Skip(1).Any();
+            bool ammo=gun!=null && Ballistics.Current.Choices(gun).Any();
             if(!ship.Airborne && !ship.Refitting){
                 bool installed=ship.InstalledGun(index)!=null;
                 if(Widgets.ButtonText(new Rect(row.width-82,row.y+19,72,33),installed?"Refit":gun==null?"Fit":"Change")){
@@ -159,7 +160,7 @@ internal sealed class FlightPanel : Window
         Widgets.EndScrollView();
         Widgets.DrawLineHorizontal(0,rect.height-115,w);
         string help=ship.Airborne?"Door fire opens the cabin. Ground fire can hit exposed riders from their side. Close doors stops the riders. Cease fire stops all weapons.":
-            "Install aircraft guns directly in Customize. Fit lets you use a loose gun from cargo on a free hardpoint. A gunner operates the mounts. Door shooters use their own guns.";
+            "Use Customize for aircraft guns. To fit a reusable ranged weapon, load it into cargo first. Choose Ammo for each mount that uses ammunition.";
         Widgets.Label(new Rect(0,rect.height-106,w,55),help);
         if(Widgets.ButtonText(new Rect(w-126,rect.height-41,126,37),"Done"))Close();
         if(!ship.Airborne && Widgets.ButtonText(new Rect(w-276,rect.height-41,140,37),"Customize"))Customize();

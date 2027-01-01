@@ -89,9 +89,9 @@ public sealed partial class Bench
         }
         Flat(Relative(0,5),54,66);
         foreach(var name in new[]{"Belt","Hammer","Lance","Salvo"}){
-            var recipe=DefDatabase<RecipeDef>.GetNamed("Make_LS_"+name);
-            var bench=ThingDef.Named(name=="Belt" || name=="Hammer"?"TableMachining":"FabricationBench");
-            Check(bench.AllRecipes.Contains(recipe),"craft "+name+" at "+bench);
+            var recipe=AircraftRecipe(name);
+            Check(recipe.defName=="Make_LS_"+name && !recipe.AllRecipeUsers.Any(),
+                "older "+name+" bills resolve without offering a separate weapon recipe");
         }
         if(Ammo){
             foreach(var name in new[]{"MakeAmmo_57mmRocket_HE","MakeAmmo_20x102mmNATO_AP"}){

@@ -44,7 +44,7 @@ internal static class SurfaceFire
 
     // At the start of takeoff and close to touchdown the fuselage is still
     // within reach. Never remove anything from the map's own list.
-    static bool AboveFlames(Thing thing) => thing is Helicopter { Height: >.25f };
+    internal static bool AboveFlames(Thing thing) => thing is Helicopter { Height: >.25f };
 
     static List<Thing> GroundTargets(List<Thing> things)
     {
@@ -55,5 +55,19 @@ internal static class SurfaceFire
             return nearby;
         }
         return things;
+    }
+}
+
+public sealed partial class Helicopter
+{
+    // RimWorld checks static fires anywhere inside a multi-cell Thing's
+    // footprint, including under a vehicle already high above the ground.
+    // Test the aircraft itself at every height. Keep the pad check for lift-off.
+    private string AirframeHazard()
+    {
+        if(AttachedExplosives>0)return "An explosive is attached to the helicopter.";
+        if(this.HasAttachment(ThingDefOf.Fire))return "The helicopter is on fire.";
+        if(!SurfaceFire.AboveFlames(this) && this.IsBurning())return "Clear the fire under the helicopter.";
+        return null;
     }
 }
