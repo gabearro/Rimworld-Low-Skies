@@ -162,9 +162,10 @@ public sealed partial class Bench
             for(int i=0;i<19;i++)Find.TickManager.DoSingleTick();
             Check(h.CableBusy && h.LastEmergency==FlightFault.None,"allow time to return to controls");
         }else if(run.Contains("override")){
-            guardFailure=FlightFault.Controls;
-            h.statHandler.AddStatOffset(VehicleStatDefOf.FlightControl,-10f);h.statHandler.MarkAllDirty();
-            for(int i=0;i<19;i++)Find.TickManager.DoSingleTick();
+            guardFailure=FlightFault.ControlSignal;
+            VerifyCombinedStat();
+            phase=15;
+            return;
         }else{
             string key=run.Contains("rotor")?"Mast":run.Contains("motor")?"Power":"Controls";
             guardFailure=key=="Mast"?FlightFault.Rotor:key=="Power"?FlightFault.Engine:FlightFault.Controls;
@@ -177,6 +178,18 @@ public sealed partial class Bench
         if(reloaded){
             h=map.listerThings.AllThings.OfType<Helicopter>().Single();
             patient=h.GetHandler("rescue").thingOwner[0];
+            if(run.Contains("linesave")){
+                var state=Traverse.Create(h);
+                Check(h.CableBusy && h.Mode==FlightMode.Hover && !patient.Spawned && h.LastEmergency==FlightFault.None,
+                    "reload with the original patient still suspended");
+                Check(state.Field("finishingOnBackup").GetValue<bool>(),"backup check survived the save");
+                if(h.GetStatValue(VehicleStatDefOf.FlightControl)>0)OffsetControl(true);
+                var progress=h.Progress;
+                Find.TickManager.DoSingleTick();
+                Check(h.Progress>progress && h.CableBusy,"no duplicate hold after the reload");
+                guardPilot=h.GetHandler("pilot").thingOwner[0];
+                phase=4;return;
+            }
             if(run.Contains("savedeath")){
                 Check(h.CableBusy && h.Mode==FlightMode.Hover && h.LastEmergency==FlightFault.None,"reload between death and flight tick");
                 guardFailure=FlightFault.PilotDead;
@@ -216,6 +229,15 @@ public sealed partial class Bench
     void RunGuard()
     {
         var clock=Find.TickManager;clock.CurTimeSpeed=TimeSpeed.Paused;
+        if(phase==17){
+            if(++frames==38)Capture("suspended");
+            if(frames>=44){
+                Check(h.CableBusy && h.Mode==FlightMode.Hover && h.GetInspectString().Contains("individual controls"),
+                    "the selected Lantern shows the fallback while lowering");
+                phase=6;
+            }
+            return;
+        }
         if(phase is 11 or 12){
             frames++;
             if(frames==5)Capture(phase==11?"descent":"landed");
@@ -240,6 +262,10 @@ public sealed partial class Bench
                 Check(!forced && h.CableBusy && h.Mode==FlightMode.Hover,"world flight speed does not force local descent");
                 CheckSuspension();
                 h.CompVehicleLauncher.flightSpeedModifier=0f;
+                if(run.Contains("guardline")){
+                    VerifyCombinedStat();
+                    if(run.Contains("linesave")){Reload();return;}
+                }
                 if(run.Contains("savecheck")){
                     Check(h.RemovePawn(guardPilot) && h.TryAddPawn(guardPilot,h.GetHandler("passenger")),"pilot moves before reload");
                     for(int t=0;t<10;t++)clock.DoSingleTick();
@@ -247,11 +273,24 @@ public sealed partial class Bench
                 }
                 phase=4;
             }else if(phase==4 && !h.CableBusy){
+                if(run.Contains("guardline"))CheckWinchEnd();
                 Check(h.HoverReady && !patient.Spawned && h.AllPawnsAboard.Contains(patient),"patient safely recovered");
                 Check(h.Lower(patient,guardPad),"start lowering patient");
                 phase=5;
             }else if(phase==5 && h.CableBusy && OverHalfway()){
                 CheckSuspension();
+                if(run.Contains("guardline")){
+                    VerifyCombinedStat();
+                    if(run.Contains("preview") && !run.Contains("emergency")){
+                        ShowActions(h);
+                        CameraAt(h.Position+IntVec3.North*3,12);
+                        phase=17;frames=0;return;
+                    }
+                    if(run.Contains("hit") || run.Contains("empty") || run.Contains("down") || run.Contains("seat")){
+                        BreakDuringBackup();
+                        continue;
+                    }
+                }
                 if(run.Contains("relief")){
                     guardPilot.Kill(null);
                     Check(guardPilot.Dead && !h.HasEnoughOperators,"VF cleared the seat on pilot death");
@@ -265,10 +304,24 @@ public sealed partial class Bench
                     if(run.Contains("savedeath"))return;
                 }else phase=6;
             }else if(phase==6 && !h.CableBusy){
+                if(run.Contains("guardline"))CheckWinchEnd();
                 Check(h.HoverReady && !h.AllPawnsAboard.Contains(patient) && patient.Spawned && patient.Position==guardPad && !patient.Dead,"delivery without loss or emergency");
                 if(run.Contains("groundfire"))CheckDirectFlames();
                 Check(h.LastEmergency==FlightFault.None && h.LandAt(origin,Rot4.North),"manual landing available again");
                 phase=9;
+            }else if(phase==15 && !h.CableBusy){
+                Check(patient.Spawned && patient.Position==guardPad && h.Airborne && h.LastEmergency==FlightFault.None,
+                    "persistent override waits through release and cable recovery");
+                for(int t=0;t<19;t++)clock.DoSingleTick();
+                Check(h.Mode==FlightMode.Hover && !h.CanSteer && h.LastEmergency==FlightFault.None,
+                    "fresh control check after the cable is clear");
+                clock.DoSingleTick();
+                Check(h.LastEmergency==FlightFault.ControlSignal && !h.CanSteer,"sustained ground order honored after winch recovery");
+                phase=16;
+            }else if(phase==16 && !h.Airborne){
+                Check(patient.Spawned && patient.Position==guardPad && !patient.Dead && !h.AllPawnsAboard.Contains(patient),
+                    "patient already delivered before the automatic landing");
+                End("COMPLETE");return;
             }else if(phase==7){
                 Check(!h.CableBusy && !h.CanSteer && h.LastEmergency==guardFailure && h.GetInspectString().Contains("Emergency"),"confirmed "+guardFailure+" interrupts cable");
                 if(run.Contains("savefuel")){Reload();return;}
@@ -286,7 +339,7 @@ public sealed partial class Bench
                     CameraAt(h.Position,11);
                     phase=12;frames=0;return;
                 }
-                if(guardFailure==FlightFault.Fuel){
+                if(guardFailure==FlightFault.Fuel && !run.Contains("guardline")){
                     h.CompFueledTravel.Refuel(30f);
                     Check(h.Lift() && h.LastEmergency==FlightFault.None,"next safe flight clears emergency status");
                 }

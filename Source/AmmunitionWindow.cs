@@ -72,7 +72,7 @@ internal sealed class AmmunitionWindow : Window
     }
     public override void DoWindowContents(Rect rect)
     {
-        if(ship.Destroyed || !ship.Spawned || ship.Faction!=Faction.OfPlayer){Close();return;}
+        if(ship.Destroyed || !ship.OnLiveMap || ship.Faction!=Faction.OfPlayer){Close();return;}
         var shot=ship.Context(slot);
         if(shot.Gun!=gun || gun==null){Close();return;}
         float w=rect.width;
@@ -93,9 +93,11 @@ internal sealed class AmmunitionWindow : Window
         Widgets.EndScrollView();
         Widgets.DrawLineHorizontal(0,rect.height-63,w);
         string help=feed.Capacity>0?
-            "The gunner returns unused rounds to cargo on reload and waits for the selected type.":
-            "Select a type to use only that round. If cargo runs out, this mount stops firing.";
-        Widgets.Label(new Rect(0,rect.height-57,w-109,58),help);
+            "Unused rounds go back to cargo on reload. The gun waits for the chosen type.":
+            "The mount waits if the chosen round runs out. Use Ammo targets to request more.";
+        Widgets.Label(new Rect(0,rect.height-57,w-253,58),help);
+        if(Widgets.ButtonText(new Rect(w-242,rect.height-48,136,39),"Ammo targets"))
+            Find.WindowStack.Add(new AmmoSupplyWindow(ship));
         if(Widgets.ButtonText(new Rect(w-96,rect.height-48,96,39),"Close"))Close();
     }
 }

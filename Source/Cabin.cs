@@ -203,6 +203,7 @@ public sealed partial class Helicopter
     // to the vehicle. Retain the owner only during VF's own notification.
     public override void Notify_DamageImpact(VehicleComponent.DamageResult damageResult)
     {
+        ObserveImpact(damageResult.damageInfo);
         var saved=AirHitVisual.Impact;
         try{
             AirHitVisual.Impact=Airborne && Spawned?this:null;

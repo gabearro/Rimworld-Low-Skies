@@ -63,7 +63,7 @@ public sealed partial class Bench : GameComponent
             }
             int now=Find.TickManager.TicksGame;
             if(now-last>300){last=now;Write("tick "+(now-start)+" phase "+phase+" "+h?.Mode+" "+h?.Position);}
-            int limit=run.StartsWith("mechanic")?120000:run.StartsWith("rigfleet") || run.StartsWith("sling")?18000:run.StartsWith("raid")?48000:
+            int limit=run.StartsWith("mechanic")?120000:run.StartsWith("rigfleet") || run.StartsWith("sling") || run.StartsWith("mountstocktrim")?18000:run.StartsWith("raid")?48000:
                 run.StartsWith("squad") || run.StartsWith("hardware") || run.StartsWith("scientist")?36000:8000;
             if(now-start>limit)throw new TimeoutException($"Test did not finish in {limit} ticks.");
             if(active)Advance(now-start);
@@ -88,13 +88,19 @@ public sealed partial class Bench : GameComponent
         // Combat maps, saved scenarios and explicit traffic are untouched.
         if(!reloaded && !clearedRange && IsolatedRange && !run.Contains("wild")){
             clearedRange=true;
-            var occupants=map.mapPawns.AllPawnsSpawned.Where(p=>p.Faction!=Faction.OfPlayer &&
-                p is not VehiclePawn && (p.RaceProps.Animal || p.RaceProps.IsMechanoid || p.HostileTo(Faction.OfPlayer))).ToList();
+            // MapPawns.RegisterPawn skips inactive minds. A sleeping defender
+            // can still occupy a cell in a ruin. Moving it in the loop below
+            // used to wake it beside the fourth aircraft on the firing range.
+            var occupants=map.listerThings.AllThings.OfType<Pawn>().Where(p=>p.Spawned && p.Map==map && !p.Dead &&
+                p.Faction!=Faction.OfPlayer && p is not VehiclePawn &&
+                (p.RaceProps.Animal || p.RaceProps.IsMechanoid || p.HostileTo(Faction.OfPlayer))).ToList();
+            foreach(var p in occupants.Where(p=>!p.mindState.Active))
+                Write($"TEST RANGE  inactive defender {p.ThingID} at {p.Position}");
             // Use the normal exit so a hive or ancient defender group drops
             // the pawn from its roster before the next simulation tick.
             var wakes=map.listerThings.AllThings.OfType<SignalAction_DormancyWakeUp>()
                 .Where(x=>x.lord?.ownedPawns?.Any(occupants.Contains)==true).ToList();
-            foreach(var p in occupants)if(p.Spawned)p.ExitMap(false,Rot4.North);
+            foreach(var p in occupants)if(p.Spawned)ExitRange(p);
             // An untriggered ancient-room alarm can still point to a departed
             // group. Clean up only alarms orphaned by this fixture.
             foreach(var wake in wakes)if(wake.Spawned && wake.ShouldRemoveNow &&
@@ -112,6 +118,11 @@ public sealed partial class Bench : GameComponent
                 if(t is Plant || t is Building)t.DeSpawn();
             foreach(var t in c.GetThingList(map).ToList()){
                 if(t is Pawn p && p is not VehiclePawn){
+                    if(clearedRange && p.Faction!=Faction.OfPlayer && p.HostileTo(Faction.OfPlayer)){
+                        Write($"TEST RANGE  late defender {p.ThingID} at {c}");
+                        ExitRange(p);
+                        continue;
+                    }
                     if(p.IsColonist)Write($"CLEAR PAD  moving a starting colonist from {c}");
                     // A fixed relocation point can be in solid rock on a
                     // generated map, trapping a whole group in one cell.
@@ -131,6 +142,13 @@ public sealed partial class Bench : GameComponent
             map.terrainGrid.SetTerrain(c,TerrainDefOf.Soil);
             map.fogGrid.Unfog(c);
         }
+    }
+    void ExitRange(Pawn p)
+    {
+        // A sleeping lord refuses ordinary exits until the defender wakes.
+        // Detach it from its group first, while it still belongs to this map.
+        if(p.lord?.LordJob is LordJob_SleepThenAssaultColony)p.lord.RemovePawn(p);
+        p.ExitMap(false,Rot4.North);
     }
     Helicopter Make(string name,IntVec3 cell,Rot4? rot=null)
     {
@@ -154,11 +172,12 @@ public sealed partial class Bench : GameComponent
     VehiclePositionManager Claims => map.GetDetachedMapComponent<VehiclePositionManager>();
     void StartCase()
     {
+        if(run.StartsWith("guardtrace")){SetupForensic();return;}
+        if(run.StartsWith("mountstock")){SetupSupply();return;}
         if(run.StartsWith("mountpacks")){CheckChargePacks();return;}
         if(run.StartsWith("mounthazard")){SetupHazard();return;}
         if(run.StartsWith("mountsweep")){SetupSweep();return;}
         if(run.StartsWith("mountrange")){SetupMountRange();return;}
-        if(run.StartsWith("mountswitch")){SetupMountSwitch();return;}
         if(run.StartsWith("mountlist")){InspectMounts();return;}
         if(run.StartsWith("arsenal")){WeaponCatalogue();return;}
         bool handled=false;SetupScenario(ref handled);if(handled)return;
@@ -173,6 +192,8 @@ public sealed partial class Bench : GameComponent
     }
     void Advance(int elapsed)
     {
+        if(run.StartsWith("guardtrace")){RunForensic(elapsed);return;}
+        if(run.StartsWith("mountstock")){RunSupply(elapsed);return;}
         if(run.StartsWith("mounthazard")){RunHazard();return;}
         if(run.StartsWith("mountsweep")){RunSweep(elapsed);return;}
         if(run.StartsWith("mountrange")){RunMountRange(elapsed);return;}

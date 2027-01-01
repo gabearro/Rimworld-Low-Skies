@@ -26,6 +26,17 @@ public sealed partial class Bench
     void SetupMountRange()
     {
         TraceHits();
+        Write($"RANGE MAP  seed={Find.World.info.seedString} tile={map.Tile}");
+        Pawn hidden=null;
+        if(run.Contains("sleeper")){
+            var landingLane=map.Center+new IntVec3(34,0,27);
+            var ruin=GenRadial.RadialCellsAround(landingLane,10,true).First(c=>c.Standable(map) && c.GetFirstPawn(map)==null);
+            hidden=PawnGenerator.GeneratePawn(DefDatabase<PawnKindDef>.GetNamed("Mech_Lancer"),Faction.OfMechanoids);
+            GenSpawn.Spawn(hidden,ruin,map);
+            hidden.mindState.Active=false;
+            Check(hidden.Spawned && !map.mapPawns.AllPawnsSpawned.Contains(hidden) && ruin.GetThingList(map).Contains(hidden),
+                "reproduced a hostile in the cell grid missing from the active pawn list");
+        }
         var names=new[]{"Gun_BeamGraser","Gun_Incinerator","Weapon_GrenadeFrag","Weapon_GrenadeEMP",
             "Weapon_GrenadeMolotov","VWE_Gun_ChargeRocketLauncher","RTMI_Gun_Autocannon",
             "Eccentric_Gun_E15CR","CE_FlareGun","Gun_AssaultRifle_Unique","Bow_Great_Unique","Bow_Great","Gun_ChainShotgun"};
@@ -64,6 +75,9 @@ public sealed partial class Bench
             rangeFleet.Add(heli);
         }
         HoldBystanders();
+        if(hidden!=null)Check(!hidden.Spawned,"inactive defender left the range without being moved to the fourth pad");
+        if(!run.Contains("wild"))Check(!map.listerThings.AllThings.OfType<Pawn>().Any(p=>
+            p.Spawned && !p.Dead && p.HostileTo(Faction.OfPlayer)),"no hidden defenders relocated to the flight line");
         Check(rangeFleet.Count>0,"flight range populated");
         CameraAt(h.Position+IntVec3.North*7,16f);
         phase=1;

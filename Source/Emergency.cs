@@ -6,7 +6,7 @@ namespace LowSkies;
 public enum FlightFault
 {
     None, Fuel, PilotDown, PilotDead, PilotMentalBreak, PilotMissing,
-    PilotUnable, Engine, Rotor, Controls
+    PilotUnable, Engine, Rotor, Controls, ControlSignal
 }
 
 public sealed partial class Helicopter
@@ -17,6 +17,11 @@ public sealed partial class Helicopter
     private FlightFault pendingFault, emergency;
     private int faultTicks;
     private Pawn dutyPilot;
+    private bool finishingOnBackup;
+    private int impactTick=-1;
+    private DamageDef impactType;
+    private ThingDef impactSource,impactWeapon;
+    private string emergencyPart;
     private bool CheckingFlight=>pendingFault!=FlightFault.None;
     public FlightFault LastEmergency=>emergency;
     private string EmergencyText=>emergency switch {
@@ -26,9 +31,10 @@ public sealed partial class Helicopter
         FlightFault.PilotMentalBreak=>"pilot in a mental break",
         FlightFault.PilotMissing=>"no pilot at the controls",
         FlightFault.PilotUnable=>"pilot unable to operate controls",
-        FlightFault.Engine=>"turboshaft failure",
-        FlightFault.Rotor=>"rotor head failure",
-        FlightFault.Controls=>"flight controls lost",
+        FlightFault.Engine=>"turboshaft failure"+emergencyPart,
+        FlightFault.Rotor=>"rotor head failure"+emergencyPart,
+        FlightFault.Controls=>"flight controls lost"+emergencyPart,
+        FlightFault.ControlSignal=>"flight control unavailable",
         _=>"cause unknown"
     };
     private void SaveFlightCheck()
@@ -42,13 +48,53 @@ public sealed partial class Helicopter
         Scribe_Values.Look(ref savedFault,"lsPendingFault");
         if(Scribe.mode==LoadSaveMode.LoadingVars)pendingFault=savedFault;
         Scribe_Values.Look(ref faultTicks,"lsFaultTicks");
+        Scribe_Values.Look(ref finishingOnBackup,"lsWinchControlCheck");
+        Scribe_Values.Look(ref emergencyPart,"lsFailedPartHealth");
     }
     private static Pawn SeatedPilot(VehicleRoleHandler seat)=>seat?.thingOwner.Count>0?seat.thingOwner[0]:null;
     private void ClearFlightCheck()
     {
         pendingFault=emergency=FlightFault.None;
         faultTicks=0;
+        finishingOnBackup=false;
+        emergencyPart=null;
+        impactTick=-1;
         dutyPilot=SeatedPilot(GetHandler("pilot"));
+    }
+    // VF passes the first impact after applying armor. Keep definitions only.
+    // An impact near a failure is supporting evidence, not proof of its cause.
+    private void ObserveImpact(DamageInfo hit)
+    {
+        if(!Airborne || forced || !Spawned)return;
+        impactTick=Find.TickManager.TicksGame;
+        impactType=hit.Def;
+        impactSource=hit.Instigator?.def;
+        impactWeapon=hit.Weapon;
+    }
+    private static bool Failed(VehicleComponent part)=>
+        part!=null && part.Health<part.MaxHealth && part.Efficiency<=0f;
+    private string ComponentReport()
+    {
+        string Part(string key){
+            var part=statHandler.GetComponent(key);
+            return part==null?key+" unavailable":$"{key} {part.Health:0.##}/{part.MaxHealth:0.##} HP ({part.Efficiency:P0})";
+        }
+        return $"{Part("Power")}, {Part("Mast")}, {Part("Controls")}";
+    }
+    private void RecordEmergency()
+    {
+        string key=emergency switch { FlightFault.Engine=>"Power",FlightFault.Rotor=>"Mast",FlightFault.Controls=>"Controls",_=>null };
+        if(key!=null && statHandler.GetComponent(key) is {} part)
+            emergencyPart=$" · {part.Health:0.#}/{part.MaxHealth:0.#} HP";
+        int now=Find.TickManager.TicksGame;
+        var control=VehicleStatDefOf.FlightControl;
+        string hit=impactTick>=0 && now-impactTick is >=0 and <=60?
+            $" Last impact on tick {impactTick} was {impactType?.defName??"unknown"} from {impactSource?.defName??"unknown"} with {impactWeapon?.defName??"unknown"}.":
+            " No impact recorded in the last 60 ticks.";
+        Log.Message($"[Low Skies] {ThingID} emergency descent at {Position} on tick {now}. "+
+            $"Reason {EmergencyText}. Flight {mode}, winch {line} tick {lineTicks}, "+
+            $"fuel {CompFueledTravel.Fuel:0.##}, control {GetStatValue(control):0.##}, "+
+            $"control offset {statHandler.GetStatOffset(control):0.##}, {ComponentReport()}."+hit);
     }
     private FlightFault ReadFault(out bool confirmed)
     {
@@ -70,20 +116,22 @@ public sealed partial class Helicopter
         // VF FlightSpeed describes world travel. Local hover needs actual
         // lift/control, even while a world route would be unavailable.
         var control=VehicleStatDefOf.FlightControl;
+        bool signalLost=false;
         if(GetStatValue(control)<=0f){
             statHandler.statCache.MarkDirty(control);
             if(GetStatValue(control)<=0f){
-                if(statHandler.GetComponent("Power")?.Efficiency<=0f)return FlightFault.Engine;
-                if(statHandler.GetComponent("Mast")?.Efficiency<=0f)return FlightFault.Rotor;
-                confirmed=statHandler.StatEfficiency(control)<=0f;
-                return FlightFault.Controls;
+                if(Failed(statHandler.GetComponent("Power")))return FlightFault.Engine;
+                if(Failed(statHandler.GetComponent("Mast")))return FlightFault.Rotor;
+                if(Failed(statHandler.GetComponent("Controls")))return FlightFault.Controls;
+                signalLost=true;
             }
         }
         // Only the pilot operates these aircraft. A patient changing seats,
         // an empty gun station or a passenger falling unconscious is harmless.
         confirmed=false;
         if(pilot==null)return FlightFault.PilotMissing;
-        return seat.CanOperateRole(pilot)?FlightFault.None:FlightFault.PilotUnable;
+        if(!seat.CanOperateRole(pilot))return FlightFault.PilotUnable;
+        return signalLost?FlightFault.ControlSignal:FlightFault.None;
     }
     private void CheckFlight()
     {
@@ -96,14 +144,28 @@ public sealed partial class Helicopter
         }
         if(mode==FlightMode.Landing)return;
         var fault=ReadFault(out bool confirmed);
+        // A combined stat can be suppressed by a modifier even though all
+        // three critical components and the pilot are still operational.
+        // Hold briefly, then finish the operation on the individual readings.
+        // ReadFault still checks real failures and fuel every single tick.
+        bool onLine=CableBusy && fault==FlightFault.ControlSignal;
+        if(!onLine)finishingOnBackup=false;
         if(fault!=pendingFault){pendingFault=fault;faultTicks=0;}
-        if(fault==FlightFault.None || (!confirmed && ++faultTicks<ConfirmationTicks))return;
+        if(fault==FlightFault.None)return;
+        if(!confirmed && !finishingOnBackup && ++faultTicks<ConfirmationTicks)return;
+        if(onLine){
+            if(!finishingOnBackup)
+                Log.Message($"[Low Skies] {ThingID} continuing winch on tick {Find.TickManager.TicksGame}. "+
+                    $"Combined control reads zero, {ComponentReport()}.");
+            finishingOnBackup=true;
+            pendingFault=FlightFault.None;
+            faultTicks=0;
+            return;
+        }
         emergency=fault;
         dutyPilot=null;
         pendingFault=FlightFault.None;faultTicks=0;
-        Log.Message($"[Low Skies] {ThingID} emergency descent at {Position} on tick {Find.TickManager.TicksGame}. "+
-            $"Reason {EmergencyText}. Flight {mode}, winch {line} tick {lineTicks}, "+
-            $"fuel {CompFueledTravel.Fuel:0.##}, control {GetStatValue(VehicleStatDefOf.FlightControl):0.##}.");
+        RecordEmergency();
         Warn($"Emergency descent ({EmergencyText}). Seeking a clear landing site.");
         Autorotate();
     }

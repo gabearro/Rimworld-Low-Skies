@@ -35,6 +35,7 @@ public sealed class Airframe : DefModExtension
 public sealed partial class Helicopter : VehiclePawn
 {
     public Airframe Spec => def.GetModExtension<Airframe>();
+    internal bool OnLiveMap=>Spawned && Map is {Disposed:false};
     public override void SetFaction(Faction newFaction,Pawn recruiter=null)
     {
         // VF creates the aircraft with its owner's faction and assigns it

@@ -78,6 +78,11 @@ public sealed partial class Bench
             squadPilot=h.GetHandler("pilot").thingOwner.InnerListForReading.Single();
             squadGunner=h.GetHandler("gunner").thingOwner.InnerListForReading.Single();
             phase=int.Parse(record[0]);
+            if(run.Contains("control")){
+                Check(Traverse.Create(h).Field("finishingOnBackup").GetValue<bool>() && h.CableBusy,
+                    "saved squad is still suspended under individual flight checks");
+                if(h.GetStatValue(VehicleStatDefOf.FlightControl)>0)OffsetControl(true);
+            }
             var all=h.AllPawnsAboard.Concat(map.mapPawns.FreeColonistsSpawned).ToList();
             foreach(string pair in record[1].Split(' '))troops.Add(all.Single(x=>x.ThingID==pair.Split('.')[0]));
             Check(TroopIDs()==record[1] && squadPilot.ThingID==record[3] && squadGunner.ThingID==record[4],"same crew, troops and personal equipment on reload");
@@ -211,11 +216,17 @@ public sealed partial class Bench
             }
             if((phase==3 || phase==6) && h.SquadActive && h.SquadCompleted==0 && !sawTeamCable && h.Progress>.44f){
                 Capture(phase==3?"deploying":"retrieving");sawTeamCable=true;
+                if(run.Contains("control")){
+                    OffsetControl(true);
+                    Check(h.GetStatValue(VehicleStatDefOf.FlightControl)<=0f && h.SquadWaiting==troops.Count-1,
+                        "suppress the combined stat on the first lift of the squad");
+                }
             }
             if((phase==3 || phase==6) && h.SquadCompleted==1 && h.Progress>(phase==3?.4f:.61f) && run.Contains("save")){
                 SaveTeam(phase+1);return;
             }
             if((phase==3 || phase==4) && h.HoverReady){
+                if(run.Contains("control"))CheckWinchEnd();
                 Write($"CREW  {h.Position} hover={h.HoverReady} aboard={h.AllPawnsAboard.Count} pending={h.SquadWaiting}");
                 foreach(var p in troops)Write($"TROOP  {p.ThingID} cell={p.Position} onGround={p.Spawned} drafted={p.Drafted} active={p.CurJobDef}");
                 Check(!h.SquadActive && h.Position==origin && h.AllPawnsAboard.Count==2,"crew still airborne after full insertion");
@@ -232,6 +243,7 @@ public sealed partial class Bench
             }
             if(phase==6 || phase==7)TraceRecovery(h.HoverReady);
             if((phase==6 || phase==7) && h.HoverReady){
+                if(run.Contains("control"))CheckWinchEnd();
                 Check(!h.SquadActive && h.Position==origin && h.CombatReady && h.AllPawnsAboard.Count==troops.Count+2,"entire team back in a combat-ready hover");
                 Check(troops.All(p=>!p.Spawned && h.AllPawnsAboard.Contains(p)),"one owner per extracted pawn");
                 if(run.Contains("wounded")){

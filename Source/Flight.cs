@@ -63,6 +63,7 @@ public sealed partial class Helicopter
         Scribe_Values.Look(ref forced,"lsForced");
         Scribe_Values.Look(ref lowFuelWarned,"lsLowFuel");
         SaveFlightCheck();
+        SaveAmmoTargets();
         SaveEquipment();
         SaveCabin();
         SaveCable();
@@ -274,6 +275,7 @@ public sealed partial class Helicopter
             if(forced)Autorotate();else {mode=FlightMode.Hover;Reject("Landing site blocked. Holding position.");}
             return;
         }
+        bool normalTouchdown=!forced && emergency==FlightFault.None;
         Rotation=padFacing;mode=FlightMode.Parked;stageTicks=0;forced=false;vx=vz=0f;
         dutyPilot=null;
         ShutCabin();
@@ -285,6 +287,7 @@ public sealed partial class Helicopter
         ResetIdleTicks();
         Map.GetComponent<ListerVehiclesRepairable>()?.NotifyVehicleSpawned(this);
         CeaseFire();
+        if(normalTouchdown)SupplyOnLanding();
     }
     private void MoveFlight()
     {

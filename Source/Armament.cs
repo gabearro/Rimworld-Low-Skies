@@ -218,6 +218,7 @@ public sealed class StandardAmmunition : IAmmunition
     public Feed Inspect(FiringContext shot)
     {
         var gun=shot.Gun;
+        if(gun==null)return default;
         if(gun.BuiltIn!=null){
             var shell=ThingDef.Named(gun.BuiltIn.vanillaProjectile);
             return gun.Rocket ? new Feed(shell,Warhead,shot.Available(Warhead)) : new Feed(shell);

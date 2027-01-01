@@ -45,6 +45,8 @@ public sealed partial class Bench
                 Loose(ThingDefOf.Steel)==1,"replenish two charges and retain the extra item");
             Check(ShootOne() && pack.RemainingCharges==1 && Loose(ThingDefOf.Steel)==1,
                 "firing draws from charges only");
+            Check(SupplyRow(NewSupply(h),ThingDefOf.Steel).Field("Aboard").GetValue<int>()==3,
+                "one remaining charge and one loose item count as three reload materials");
         }
         else{
             Check(Ammo && h.Fit(0,gun),"fit a real CE magazine");
@@ -63,13 +65,23 @@ public sealed partial class Bench
                 Add(h,a,3);Add(h,b,2);
                 Check(h.ChooseAmmo(0,a) && adapter.Reload(h.Context(0),Magazine(h,0)) &&
                     InMagazine(0,a)==12 && Loose(a)==0,"consume three packs for twelve shots");
+                Check(SupplyRow(NewSupply(h),a).Field("Aboard").GetValue<int>()==3,
+                    "three loaded packs count as three supply items");
                 Check(ShootOne() && InMagazine(0,a)==11,"fire one unit from the third pack");
                 Check(h.ChooseAmmo(0,b) && !Magazine(h,0).CanExchange && !Magazine(h,0).CanFire &&
                     !adapter.Reload(h.Context(0),Magazine(h,0)) && Loose(b)==2 && InMagazine(0,a)==11,
                     "refuse an unrepresentable partial return without spending or firing");
+                Check(SupplyRow(NewSupply(h),a).Field("Aboard").GetValue<int>()==2 &&
+                    SupplyRow(NewSupply(h),b).Field("Aboard").GetValue<int>()==2,
+                    "credit the complete packs remaining in the old magazine while a different type is selected");
                 rest.SetValue(a,fragment);
                 Check(adapter.Reload(h.Context(0),Magazine(h,0)) && InMagazine(0,b)==2 && Loose(b)==0 &&
                     Loose(a)==2 && Loose(fragment)==3,"exchange returns two packs and three loose rounds");
+                var plan=NewSupply(h);
+                Check(SupplyRow(plan,a).Field("Aboard").GetValue<int>()==2 &&
+                    SupplyRow(plan,b).Field("Aboard").GetValue<int>()==2 &&
+                    SupplyRow(plan,fragment).Field("Aboard").GetValue<int>()==3,
+                    "the exchanged packs, magazine and loose rounds appear on their respective sliders");
                 Check(h.ChooseAmmo(0,a) && adapter.Reload(h.Context(0),Magazine(h,0)) && InMagazine(0,a)==8 &&
                     Loose(b)==2 && Loose(a)==0 && Loose(fragment)==3,"swap back and conserve the partial stack");
             }finally{
@@ -130,6 +142,9 @@ public sealed partial class Bench
             Write("SETS  expected="+string.Join(",",expected)+" actual="+string.Join(",",options));
             Check(expected.IsSupersetOf(rifle) && expected.IsSupersetOf(pistol) &&
                 options.Count==expected.Count && expected.SetEquals(options),"all usable sets offered exactly once");
+            var targets=DraftRows(NewSupply(h)).Select(r=>r.Field("Type").GetValue<ThingDef>()).ToList();
+            Check(targets.Count==expected.Count && expected.SetEquals(targets),
+                "the supply window offers each allowed caliber once");
             var a=options.First(rifle.Contains);
             var b=options.First(pistol.Contains);
             // CE's generic mode maps gun-specific initial sets to the

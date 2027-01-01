@@ -82,10 +82,11 @@ def build(target,editable):
         rel=f.relative_to(root)
         if any(s in skip or s.startswith('.') for s in rel.parts):continue
         if editable:
-            # The source README links to two in-game panels. Retain them
+            # The source README links to four in-game panels. Retain them
             # even if the separate Workshop presentation kit is absent.
             if len(rel.parts)>1 and rel.parts[0] not in {'Art','Tools','Mod','Source','Tests'}:
-                if rel.as_posix() not in {'Workshop/Screens/Ammo.png','Workshop/Screens/Selected-ammo.png'}:continue
+                if rel.as_posix() not in {'Workshop/Screens/Ammo.png','Workshop/Screens/Selected-ammo.png',
+                        'Workshop/Screens/Ammo-targets.png','Workshop/Screens/In-flight-targets.png'}:continue
             if len(rel.parts)==1 and f.name not in {'Directory.Build.props','LowSkies.csproj','LowSkies.CE.csproj','Fleet.json','README.md','TESTS.md','Research-and-costs.md'}:continue
             if rel.parts[0]=='Art' and 'Print' in rel.parts:continue
         elif rel.parts[0] not in {'LoadFolders.xml','About','1.7','Compatibility','Sounds','Textures'}:continue

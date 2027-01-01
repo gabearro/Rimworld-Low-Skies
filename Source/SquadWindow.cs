@@ -74,7 +74,7 @@ internal sealed class SquadWindow : Window
     }
     public override void DoWindowContents(Rect rect)
     {
-        if(!ship.Spawned || ship.Destroyed || ship.Map!=Find.CurrentMap || !ship.HoverReady ||
+        if(!ship.OnLiveMap || ship.Destroyed || ship.Map!=Find.CurrentMap || !ship.HoverReady ||
             ship.Faction!=Faction.OfPlayer){Close();return;}
         float w=rect.width, bottom=rect.height;
         Label(new Rect(0,0,w-36,36),extracting?"Extract squad":"Insert squad",GameFont.Medium,Color.white);

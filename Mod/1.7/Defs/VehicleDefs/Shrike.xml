@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Shrike</defName>
     <label>S-14 Shrike</label>
-    <description>From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.\n\n9 seats including 1 pilot, 1 mount gunner, 4 door shooters and 3 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount.</description>
+    <description>From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.\n\n9 seats including 1 pilot, 1 mount gunner, 4 door shooters and 3 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Shrike_Build</buildDef>
     <nameable>true</nameable>
@@ -473,7 +473,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Shrike_Build</defName>
     <label>S-14 Shrike</label>
-    <description>From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.\n\n9 seats including 1 pilot, 1 mount gunner, 4 door shooters and 3 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount.</description>
+    <description>From the ground it looks like a heavily armed transport. Then the doors open. Four door shooters can use their own weapons while a gunner operates the single mount. Use Close doors to pull them inside. Insert squad and Extract squad move troops one at a time on a six-cell winch.\n\n9 seats including 1 pilot, 1 mount gunner, 4 door shooters and 3 cabin passengers.\nOne weapon mount. Uses chemfuel.\n\nUse Customize while parked to install aircraft weapons. Use Load cargo and Fit weapons for any reusable ranged weapon. The weapon counts toward total payload. With CE ammunition active, choose Ammo for each mount. Use Ammo targets to set how many rounds to carry and replenish at home.</description>
     <thingToSpawn>LS_Shrike</thingToSpawn>
     <size>(3, 7)</size>
     <techLevel>Industrial</techLevel>

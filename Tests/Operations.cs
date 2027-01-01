@@ -39,7 +39,7 @@ public sealed partial class Bench
     {
         if(!Safe)return;
         active=true;reloaded=true;Write("LOADED  "+run);
-        if(run.StartsWith("squad") || run.StartsWith("guard") || run.StartsWith("scientist"))Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
+        if(run.StartsWith("squad") || run.StartsWith("guard") || run.StartsWith("mountstock") || run.StartsWith("scientist"))Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
         if(run.StartsWith("raid") && MeasureStores){
             try{ObserveRaidReload();}
             catch(Exception e){End("FAIL  "+e);return;}
@@ -59,22 +59,42 @@ public sealed partial class Bench
     void Reload()
     {
         active=false;Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
+        var selected=run.Contains("keepselection") && h is {Spawned:true} ? h : null;
+        var oldMap=selected?.Map;
+        if(selected!=null){
+            if(Find.CurrentMap!=oldMap)Current.Game.CurrentMap=oldMap;
+            Find.Selector.ClearSelection();
+            Find.Selector.Select(selected,false,false);
+            Check(Find.Selector.IsSelected(selected) && !oldMap.Disposed && selected.GetGizmos().Any(),
+                "selected helicopter has live commands before save");
+        }
         var name="LS-test-"+run;
         GameDataSaveLoader.SaveGame(name);
         Write("SAVED  "+name);
-        LongEventHandler.ExecuteWhenFinished(()=>GameDataSaveLoader.LoadGame(name));
+        LongEventHandler.ExecuteWhenFinished(()=>{
+            GameDataSaveLoader.LoadGame(name);
+            if(selected==null)return;
+            // LoadGame queues the replacement and immediately disposes the
+            // old path grid. Force the last repaint even on a fast machine.
+            Check(oldMap.Disposed && selected.Map==oldMap && selected.Spawned && Find.Selector.IsSelected(selected),
+                "selection outlives the old map");
+            Check(!selected.GetGizmos().Any() && selected.GetInspectString()==string.Empty && selected.RequestAmmo()==0,
+                "no commands, inspection or orders on the disposed map");
+        });
     }
     partial void SetupScenario(ref bool handled)
     {
         // An explicitly copied older test save can be replayed under this
         // run name. The driver accepts only its own isolated -quicktest root.
-        if(!reloaded && run.Contains("replay") && (run.StartsWith("refits") || run.StartsWith("sling") || run.StartsWith("raid"))){
+        if(!reloaded && run.Contains("replay") && (run.StartsWith("refits") || run.StartsWith("sling") ||
+            run.StartsWith("raid") || run.StartsWith("mountswitch"))){
             var name="LS-test-"+run;
             if(!File.Exists(Path.Combine(folder,"Saves",name+".rws")))throw new InvalidOperationException("Missing test fixture "+name);
             active=false;handled=true;
             LongEventHandler.ExecuteWhenFinished(()=>GameDataSaveLoader.LoadGame(name));
             return;
         }
+        if(run.StartsWith("mountswitch")){SetupMountSwitch();handled=true;return;}
         if(run.StartsWith("payload")){SetupPayload();handled=true;return;}
         if(run.StartsWith("gunlegacy")){SetupLegacyWeapons();handled=true;return;}
         if(run.StartsWith("scientist")){SetupScientist();handled=true;return;}

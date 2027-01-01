@@ -28,7 +28,7 @@ public sealed partial class Bench
         public IntVec3 Goal=>trip%2==0?origin+new IntVec3(-4,0,4):Start;
         public Rot4 Turn=>new Rot4((heading.AsInt+1+trip)%4);
         public string Key=>ship.def.defName.Substring(3)+"-"+heading.AsInt;
-        public bool landed,sampled,reversed;
+        public bool landed,sampled,reversed,controlOverride;
         public Thing Load=>pod!=null?pod:person;
         public bool Aboard=>!Load.Spawned && (pod!=null?ship.Pod==pod:ship.AllPawnsAboard.Contains(person));
     }
@@ -36,7 +36,11 @@ public sealed partial class Bench
     int fleetFrames;
     bool FreightYard=>run.Contains("yard");
     bool PadTraffic=>run.Contains("traffic");
-    bool movedWorker;
+    bool PetOnPad=>run.Contains("pettraffic");
+    bool CheckLiftControl=>run.Contains("control");
+    bool clearedPad;
+    IntVec3 trafficCell;
+    string Bystander=>PetOnPad?"terrier":"worker";
     readonly Queue<LiftSite> fleetShots=new();
     void CheckFleetFlight(LiftSite site)
     {
@@ -59,11 +63,13 @@ public sealed partial class Bench
         map.weatherManager.TransitionTo(WeatherDefOf.Clear);
         map.weatherManager.curWeatherAge=4100;
         start=last=Find.TickManager.TicksGame;
-        // Keep randomly generated starting colonists out of the pads. The
-        // traffic scenario sends its own worker onto a cleared pad mid-lift.
-        foreach(var p in map.mapPawns.FreeColonistsSpawned.ToList()){
+        // The crashlanded start can supply a pet as well as colonists.
+        // Keep both outside the lanes. Traffic tests add their own pawn
+        // after the aircraft has already accepted the delivery.
+        var pets=map.mapPawns.AllPawnsSpawned.Where(p=>p.Faction==Faction.OfPlayer && p.RaceProps.Animal);
+        foreach(var p in map.mapPawns.FreeColonistsSpawned.Concat(pets).Distinct().ToList()){
             Write($"BYSTANDER  {p.ThingID} {p.Position}");
-            p.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Wait,9000),JobCondition.InterruptForced);
+            if(!p.Downed)p.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Wait,18000),JobCondition.InterruptForced);
         }
         Rand.PushState(9876);
         try{
@@ -119,13 +125,23 @@ public sealed partial class Bench
                 var craft=site.ship;
                 CheckFleetFlight(site);
                 if(!craft.CableBusy){
-                    if(phase==3 && PadTraffic && site.reversed && !movedWorker && site.Key=="Trestle-3"){
+                    if(site.controlOverride){
+                        Check(Traverse.Create(craft).Field("finishingOnBackup").GetValue<bool>() &&
+                            craft.LastEmergency==FlightFault.None && craft.GetStatValue(VehicleStatDefOf.FlightControl)<=0f,
+                            "held hover until this line stowed "+site.Key);
+                        craft.statHandler.SubtractStatOffset(VehicleStatDefOf.FlightControl,-10f);
+                        craft.statHandler.MarkAllDirty();
+                        site.controlOverride=false;
+                    }
+                    if(phase==3 && PadTraffic && site.reversed && !clearedPad && site.Key=="Trestle-3"){
                         Check(craft.HoverReady && craft.Position==site.origin && site.Aboard &&
-                            !site.landed && !site.sampled && worker.Spawned && !worker.Dead,
-                            "crew rewound before halfway without moving the worker or the sealed pod to the ground");
+                            !site.landed && !site.sampled && worker.Spawned && !worker.Dead && worker.Position==trafficCell &&
+                            site.pod.Hold.innerContainer.Count==1 && site.pod.Hold.innerContainer[0]==site.freight &&
+                            site.freight.stackCount==40+site.heading.AsInt && !craft.CanRelease(site.Goal,site.Turn),
+                            $"crew rewound before halfway with the original sealed pod and the {Bystander} still on the pad");
                         worker.Position=site.origin+new IntVec3(10,0,0);
-                        movedWorker=true;
-                        Check(craft.LowerPod(site.Goal,site.Turn),"accept the same pad once the worker leaves");
+                        clearedPad=true;
+                        Check(craft.LowerPod(site.Goal,site.Turn),$"accept the same pad once the {Bystander} leaves");
                         site.reversed=false;
                     }
                     continue;
@@ -135,12 +151,16 @@ public sealed partial class Bench
                 if(phase==3 && PadTraffic && site.Key=="Trestle-3" && worker==null &&
                     state.Field("lineTicks").GetValue<int>()==Traverse.Create(journey).Property("FirstLine").GetValue<int>()-6){
                     var old=GenAdj.OccupiedRect(site.Goal,site.Turn,ThingDef.Named("LS_FreightPod").size);
-                    var edge=GenAdj.OccupiedRect(site.Goal,site.Turn,site.pod.def.size).First(c=>!old.Contains(c));
-                    worker=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
-                    GenSpawn.Spawn(worker,edge,map,Rot4.South);
+                    // A roaming terrier interrupted a real run at (129,105).
+                    // Reproduce that exact obstruction inside the footprint.
+                    trafficCell=PetOnPad?site.Goal+IntVec3.West:
+                        GenAdj.OccupiedRect(site.Goal,site.Turn,site.pod.def.size).First(c=>!old.Contains(c));
+                    var kind=PetOnPad?DefDatabase<PawnKindDef>.GetNamed("YorkshireTerrier"):PawnKindDefOf.Colonist;
+                    worker=PawnGenerator.GeneratePawn(kind,Faction.OfPlayer);
+                    GenSpawn.Spawn(worker,trafficCell,map,Rot4.South);
                     worker.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Wait,1500),JobCondition.InterruptForced);
-                    Check(worker.Spawned && worker.Position==edge && !craft.CanRelease(site.Goal,site.Turn),
-                        "worker arrived on the outer edge after clearance");
+                    Check(worker.Spawned && worker.Position==trafficCell && !craft.CanRelease(site.Goal,site.Turn),
+                        PetOnPad?"terrier walked under the load after clearance":"worker arrived on the outer edge after clearance");
                 }
                 if(!site.reversed && Traverse.Create(journey).Field("reverse").GetValue<bool>()){
                     site.reversed=true;
@@ -160,6 +180,14 @@ public sealed partial class Bench
                     if(craft.Position!=craft.GroundCenter.ToIntVec3() || craft.LandAt(site.Goal,site.heading))
                         throw new InvalidOperationException("aircraft left its lift "+site.Key);
                     if(run.Contains("views"))fleetShots.Enqueue(site);
+                    if(CheckLiftControl){
+                        var control=VehicleStatDefOf.FlightControl;
+                        craft.statHandler.AddStatOffset(control,-10f);
+                        craft.statHandler.MarkAllDirty();
+                        site.controlOverride=true;
+                        Check(craft.GetStatValue(control)<=0f && craft.statHandler.StatEfficiency(control)>0 &&
+                            craft.HasEnoughOperators,"suppress combined reading under load "+site.Key);
+                    }
                 }
                 if(phase==3 && !held && !site.landed){
                     Check(site.Load.Spawned && site.Load.Position==site.Goal &&
@@ -172,6 +200,8 @@ public sealed partial class Bench
             foreach(var site in sites){
                 Write($"RIG END  {phase} {site.Key} held={site.Aboard} touched={site.landed} pos={site.ship.Position} yaw={site.ship.Heading}");
                 Check(site.sampled,"half-extension crossed with the load "+site.Key);
+                if(CheckLiftControl)Check(!site.controlOverride && site.ship.GetStatValue(VehicleStatDefOf.FlightControl)>0 &&
+                    site.ship.LastEmergency==FlightFault.None,"recovered cleanly in hover "+site.Key);
                 Check(site.ship.Position==site.origin && site.ship.Rotation==site.heading,
                     "original hover restored "+site.Key);
                 if(phase==2)Check(site.Aboard,"aboard "+site.Key);
@@ -194,7 +224,8 @@ public sealed partial class Bench
                     }
                     phase=1;continue;
                 }
-                if(PadTraffic)Check(movedWorker,"safely delivered after the worker cleared the pad");
+                if(PadTraffic)Check(clearedPad && worker.Spawned && !worker.Dead && worker.Position!=trafficCell,
+                    $"safely delivered after the {Bystander} cleared the pad");
                 End("COMPLETE");return;
             }
             foreach(var site in sites){

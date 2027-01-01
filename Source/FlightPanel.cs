@@ -60,6 +60,7 @@ internal sealed class FlightPanel : Window
         SkyUI.Menu(entries);
     }
     private void AmmoMenu(int i)=>Find.WindowStack.Add(new AmmunitionWindow(ship,i));
+    private void SupplyMenu()=>Find.WindowStack.Add(new AmmoSupplyWindow(ship));
     private void Row(int index,Rect row)
     {
         var shot=ship.Context(index);
@@ -125,7 +126,7 @@ internal sealed class FlightPanel : Window
     }
     public override void DoWindowContents(Rect rect)
     {
-        if(!ship.Spawned || ship.Destroyed || ship.Faction!=Faction.OfPlayer){Close();return;}
+        if(!ship.OnLiveMap || ship.Destroyed || ship.Faction!=Faction.OfPlayer){Close();return;}
         float w=rect.width;
         var pilot=ship.GetHandler("pilot");
         string pilotName=pilot.thingOwner.Count==0?"No pilot":pilot.thingOwner[0].LabelShortCap.ToString();
@@ -159,11 +160,15 @@ internal sealed class FlightPanel : Window
         for(int i=0;i<ship.StationCount;i++)Row(i,new Rect(0,80*i,inside.width,73));
         Widgets.EndScrollView();
         Widgets.DrawLineHorizontal(0,rect.height-115,w);
+        bool supply=ship.UsesLooseAmmo();
         string help=ship.Airborne?"Door fire opens the cabin. Ground fire can hit exposed riders from their side. Close doors stops the riders. Cease fire stops all weapons.":
-            "Use Customize for aircraft guns. To fit a reusable ranged weapon, load it into cargo first. Choose Ammo for each mount that uses ammunition.";
+            "Use Customize for aircraft guns or fit a reusable ranged weapon from cargo."+
+            (supply?" Choose the round under Ammo and the amount to carry under Ammo targets.":"");
         Widgets.Label(new Rect(0,rect.height-106,w,55),help);
         if(Widgets.ButtonText(new Rect(w-126,rect.height-41,126,37),"Done"))Close();
         if(!ship.Airborne && Widgets.ButtonText(new Rect(w-276,rect.height-41,140,37),"Customize"))Customize();
+        if(supply && Widgets.ButtonText(new Rect(w-(ship.Airborne?275:426),rect.height-41,140,37),"Ammo targets"))
+            SupplyMenu();
         if(ship.Pod!=null && Widgets.ButtonText(new Rect(0,rect.height-41,156,37),"Pod contents")){
             string contents=string.Join("\n",ship.Pod.Hold.innerContainer.Select(t=>t.LabelCap.ToString()));
             Find.WindowStack.Add(new Dialog_MessageBox(contents.NullOrEmpty()?"The freight pod is empty.":contents));

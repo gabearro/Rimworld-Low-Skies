@@ -22,10 +22,23 @@ public sealed partial class Bench
     int Account(ThingDef d)=>Loose(d)+InMagazine(0,d)+InMagazine(1,d);
     void SetupMountSwitch()
     {
+        if(!reloaded && run.Contains("replay"))
+            throw new InvalidOperationException("The legacy fixture must load before any new aircraft are created.");
         if(reloaded){
             h=map.listerThings.AllThings.OfType<Helicopter>().Single();
             Check(h.HoverReady && h.GunAt(0).Reloading && h.GunAt(0).Remaining>0,"timed magazine swap survived reload");
             firstType=h.GunAt(0).Cartridge;secondType=h.GunAt(1).Cartridge;
+            if(run.Contains("replay")){
+                Check(h.TopUpAtHome && h.AmmoTarget(firstType)==0 && h.AmmoTarget(secondType)==0 &&
+                    h.cargoToLoad.NullOrEmpty(),"replayed aircraft has no implicit ammunition demand");
+                var dlg=NewSupply(h);
+                Check(SupplyRow(dlg,firstType).Field("Aboard").GetValue<int>()==Account(firstType) &&
+                    SupplyRow(dlg,secondType).Field("Aboard").GetValue<int>()==Account(secondType),
+                    "partly loaded magazines and cargo grouped correctly during an existing reload");
+                ApplyGoals(h,firstType,50,secondType,20);
+                Check(h.GunAt(0).Reloading && h.GunAt(0).Remaining>0 && h.RequestAmmo()==0,
+                    "setting targets preserves a reload already running in flight");
+            }
             string[] old=File.ReadAllLines(Path.Combine(folder,run+"-chambers.txt"));
             Check(firstType?.defName==old[0] && secondType?.defName==old[1] &&
                 h.Context(0).Gun.Weapon.ThingID==old[2] && h.Context(1).Gun.Weapon.ThingID==old[3],

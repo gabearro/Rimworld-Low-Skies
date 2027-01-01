@@ -159,6 +159,10 @@ public sealed partial class Helicopter
     }
     public override IEnumerable<Gizmo> GetGizmos()
     {
+        // Loading a save disposes the map before the last UI repaint. An
+        // aircraft can still be selected and Spawned in that frame. VF's
+        // disembark command would check the old map's released path grid.
+        if(Map is {Disposed:true})yield break;
         if(!Spawned || Faction!=Faction.OfPlayer){
             foreach(var g in base.GetGizmos())yield return g;
             yield break;
@@ -257,12 +261,14 @@ public sealed partial class Helicopter
     public override bool DeconstructibleBy(Faction faction)=>!Airborne && base.DeconstructibleBy(faction);
     public override string GetInspectString()
     {
+        if(Map is {Disposed:true})return string.Empty;
         if(!Airborne || !Spawned)return emergency==FlightFault.None?base.GetInspectString():
             $"Emergency landing ({EmergencyText})\n"+base.GetInspectString();
         float left=CompFueledTravel.Fuel;
         string status=forced?$"Emergency descent ({EmergencyText})":CheckingFlight?"Checking flight controls":LinePaused?LiftStatus:CableBusy?$"{LiftStatus} · {Progress:P0}":
             mode==FlightMode.Orbit?$"Orbit · {radius:0.#} cells":mode.ToString();
         if(SquadActive && !forced && !CheckingFlight)status=SquadStatus+status;
+        if(finishingOnBackup && CableBusy)status+=" · Checking individual controls";
         string load=Pod!=null?$" · Pod {Pod.LoadedMass:0.#} kg":"";
         string weapons=mountAuto && doorAuto?"Mounts and doors on automatic":mountAuto?"Mounts on automatic":doorAuto?"Door shooters on automatic":
             stations?.Any(s=>s.target.IsValid)==true?"Engaging designated target":"Holding fire";
