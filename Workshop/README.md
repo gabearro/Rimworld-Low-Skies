@@ -1,6 +1,6 @@
 # Low Skies on the Steam Workshop
 
-[Private Steam item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.6.0.txt) · [Private release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.6.0) · [Launch drafts](Launch/README.md)
+[Private Steam item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.7.0.txt) · [Private release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.7.0) · [Launch drafts](Launch/README.md)
 
 I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
 
@@ -54,7 +54,9 @@ Shrike and Lantern reach 6 cells. Gannet reaches 9. Troops arrive drafted. Keep 
 
 Open **Ammo** beside a mount to use the [CE ammunition picker](Screens/Ammo.png). See [both wings](Screens/Selected-ammo.png) with one gun set to switch on reload and the other waiting for its selected round.
 
-Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the factory limits, capacities with supports and weight left in each plan. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Workshop.html) includes all the media and the current and future text for review.
+Open [Ammo targets](Screens/Ammo-targets.png) to set how much of each type the helicopter should carry. Haulers replace the missing rounds after a normal landing at home.
+
+Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the factory limits, capacities with supports and weight left in each plan. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Workshop.html) includes all the media and the current and future text for review.
 
 ## Updating the same item
 

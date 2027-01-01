@@ -171,6 +171,6 @@
   {
     "file": "18-Ammunition.png",
     "title": "What ammo do I need?",
-    "description": "Choose a supported round for each mount. Check standard CE calibers and what to carry with ammunition disabled."
+    "description": "Choose a round for each mount. Use Ammo targets to set the quantities your haulers replenish at home."
   }
 ]

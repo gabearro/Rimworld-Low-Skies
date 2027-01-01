@@ -1,4 +1,4 @@
-# Low Skies 1.6.0
+# Low Skies 1.7.0
 
 **RimWorld 1.7 · Compatible with Combat Extended**
 
@@ -10,11 +10,17 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 
 Low Skies adds five original helicopters. Fly over the map, circle a raid, let your crew shoot through the open doors, drop off a squad, recover the wounded or bring a loaded cargo pod home. Paint all five with Vehicle Framework.
 
-[Private Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Low-Skies-Gameplay.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.6.0)
+[Private Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Low-Skies-Gameplay.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.7.0)
 
 [Install](#install) · [Fleet](#fleet) · [Research and prices](Research-and-costs.md) · [Raids](#raiding-without-a-landing) · [Weapons](#weapons) · [Squad orders](#squad-orders) · [Freight](#rescue-and-freight) · [Build](#build-from-this-source) · [Testing](TESTS.md)
 
-## What changed in 1.6.0
+## What changed in 1.7.0
+
+* Open [Ammo targets](#set-ammo-targets) to choose how much of each round to carry. Save one set of targets per helicopter. Haulers can replenish it automatically when it lands at home.
+* A zero control reading by itself no longer forces a landing during a lift. The pilot checks the engine, rotor and controls while the winch is out. [Emergency landings](#emergency-landing) still protect the crew when the aircraft cannot stay up.
+* The inspection panel shows the remaining HP of a failed component. The log records recent impacts, including the attacker and weapon when available.
+
+### Changes in 1.6.0
 
 * Fit any reusable ranged weapon from cargo on any free hardpoint. A bow, a beam graser and a heavy autocannon all qualify. The aircraft’s total payload limit still matters.
 * With Combat Extended ammunition enabled, use **Ammo** to [choose rounds for each mount](Workshop/Screens/Ammo.png). Carry both FMJ and AP and you can give each Kestrel wing a different job.
@@ -63,7 +69,7 @@ To preview the hardware, open **Hangar.html** from the release or rebuild it usi
 
 ## Install
 
-Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
+Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.7.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
 
 1. Extract **Low-Skies.zip** into the game's **Mods** directory. Check for `Mods/LowSkies/About/About.xml` and avoid a second nested LowSkies directory. The source archive is for development.
 2. Enable Harmony, Core, the expansions you use, Vehicle Framework and then Low Skies. If you have Vanilla Vehicles Expanded, load it and its requirements before Low Skies. If you play with Combat Extended, enable one CE installation after Low Skies. The CE assembly and armor patch load automatically. Vanilla Vehicles Expanded is optional.
@@ -190,6 +196,20 @@ Open **Fit weapons** on the ground or **Crew panel** in local flight. Click **Am
 
 [See both Kestrel mounts](Workshop/Screens/Selected-ammo.png). The left gun has AP loaded and FMJ selected for the next reload. The right gun is waiting for AP.
 
+### Set ammo targets
+
+Open **Ammo targets** in **Fit weapons**, in the airborne **Crew panel** or from a mount’s **Ammo** screen. Each slider sets the total for one ammunition type on that helicopter. Type a precise number to extend the scale. Both mounts share the same supply. Aboard includes loose cargo and loaded hardpoint magazines. The crew’s personal stock stays separate.
+
+[![Kestrel ammunition targets, cargo and available stock](Workshop/Screens/Ammo-targets.png)](Workshop/Screens/Ammo-targets.png)
+
+For example, set 120 FMJ and 60 AP. With 30 FMJ in a magazine and another 15 in cargo, the haulers bring 75 FMJ. With 18 AP aboard, they bring 42 AP. Each mount keeps the firing preference you set in **Ammo**.
+
+* **Save targets** remembers the quantities. **Save and load** also places a cargo order while parked. [In flight](Workshop/Screens/In-flight-targets.png), the panel shows how many rounds you still need.
+* **Top up after landing at home** is on by default. A normal landing at a player colony requests only what is missing. Emergency landings and away landings never start a request. Targets start at zero on both new aircraft and existing saves.
+* Haulers use available, allowed stock in storage or the home area, within the helicopter’s remaining payload. The order gives priority to the rounds selected on the mounts. If supplies run short, use **Save and load** after restocking or wait for the next home landing.
+* A lower target leaves the extra rounds aboard. An existing cargo order stays in place. Use the aircraft’s **Cancel** order if you want to stop the haulers. Cancelling lasts until you request another load or land at home again.
+* Taking a weapon off the aircraft hides any targets its other guns cannot use. Fitting a compatible weapon restores those targets. The controls only appear for weapons that use physical ammunition, including high-explosive shells for a Thistle without CE.
+
 **Upgrading an existing save.** Existing loose guns stay usable and keep their original cargo identity. Old production orders still refer to the correct weapon. New installations start in Customize. Remove any older production orders you no longer want.
 
 ### Door positions and ground fire
@@ -244,9 +264,11 @@ Start from a steady hover. A conscious colonist waits while the pilot moves the 
 
 ### Emergency landing
 
-You can still fly with a suspended load. Routine land and leave-map orders are blocked until the cable clears. A stale control reading is checked again. If the pilot briefly changes seats or flight control is uncertain, movement and the winch pause for up to 20 game ticks. Fuel still burns. Recovered control resumes the operation. Empty fuel, a downed or dead pilot, a pilot in a mental break or a disabled flight component immediately start an emergency descent. Sustained absence of a capable pilot or persistent loss of flight control also forces descent.
+You can fly with a suspended load. Routine landing and departure orders wait until the line is clear. If the combined flight control reading drops to zero, the pilot checks it again. The aircraft can hold the load in place for up to 20 game ticks while fuel continues to burn. If the pilot, engine, rotor and controls are working, the crew finishes the lift on the individual component readings. After the cable stows, the pilot checks again before descending if the combined reading is still zero.
 
-A patient or pod awaiting pickup stays on the ground. A patient or pod already secured stays aboard until an actual delivery. The aircraft seeks a clear site and retries if it becomes blocked. The message and inspection panel explain the cause. The game log records the flight mode, winch phase, fuel and control value.
+An empty tank, incapacitated or dead pilot, pilot mental break or disabled flight component still forces an immediate emergency descent. Losing a capable pilot from the seat for 20 ticks also forces a descent. The pilot looks for a clear landing site and tries another if it becomes blocked. Anyone or anything waiting for pickup stays on the ground. A secured passenger or pod stays aboard until an actual handoff.
+
+Select the aircraft to see the reason and the remaining HP of a failed component. The game log records the flight mode, winch phase, fuel, control reading and component health. It also lists the last impact within 60 ticks when available. A recent hit is a clue, and can involve a different part.
 
 Helicopters clear of the ground can hover above a surface fire. Direct hits, explosions and flames attached to the aircraft can still cause damage. Ground fire can reach a helicopter on the pad and near touchdown. Keep landing and delivery sites clear of flames and spilled CE incendiary fuel.
 

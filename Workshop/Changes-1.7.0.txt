@@ -1,0 +1,10 @@
+Low Skies 1.7.0 for RimWorld 1.7
+
+• Open Ammo targets in Fit weapons or the airborne Crew panel. Set one slider per ammunition type. Both Kestrel wings share the same stock. Cargo and loaded magazines count toward the total.
+• Save and load sends haulers for the shortfall. After a normal landing at home they automatically bring the helicopter back up to its saved targets. You can turn this off for each aircraft.
+• Orders respect available stock, free payload and existing cargo jobs. Lowering a target leaves cargo aboard. Without CE, you can order high-explosive shells for the Thistle.
+• A zero control reading alone can no longer force a landing with the winch out. A working pilot can finish the lift while the engine, rotor and controls still function. Real damage, loss of a pilot or running out of fuel can still force an emergency landing.
+• A failed component now shows its remaining HP in the inspection panel. The game log records component health and recent impact details.
+• Loading a save with a helicopter selected no longer checks exit cells on the previous map after RimWorld has closed it.
+
+Requires Harmony and Vehicle Framework. Combat Extended is optional.

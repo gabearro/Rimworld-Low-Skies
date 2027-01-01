@@ -8,7 +8,7 @@ Keep [the active Steam text](../Description.bbcode) and the existing in-game des
 
 ## If the source opens later
 
-1. After the repository has been made public with the owner’s approval, open [the source](https://github.com/gabearro/Rimworld-Low-Skies) and [the issue tracker](https://github.com/gabearro/Rimworld-Low-Skies/issues) signed out. Confirm that both load. Check the [release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.6.0) separately.
+1. After the repository has been made public with the owner’s approval, open [the source](https://github.com/gabearro/Rimworld-Low-Skies) and [the issue tracker](https://github.com/gabearro/Rimworld-Low-Skies/issues) signed out. Confirm that both load. Check the [release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.7.0) separately.
 2. Use [the version with source links](Description-with-source.bbcode) for the existing Workshop page. [The in-game text](In-game-with-source.txt) belongs in the description field of About.xml. Store its line breaks as literal `\n` and XML-escape the content. Rebuild and verify the package before updating it.
 3. Recheck both links from Steam and from RimWorld. Revisit the privacy labels in the repository and offline preview.
 

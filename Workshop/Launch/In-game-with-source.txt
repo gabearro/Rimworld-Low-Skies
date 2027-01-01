@@ -24,7 +24,9 @@ Weapons and ammo
 
 Park and open Customize to install a Rill, Rasp, Borer or Thistle directly on a compatible hardpoint. Use Load cargo and Fit weapons to put any reusable ranged weapon on a free hardpoint. The gun counts toward total payload. Single-use weapons cannot be fitted. Mount fire and Door fire let you choose targets separately. Each group can fire automatically. Order rockets, explosives and beams manually.
 
-Without CE, each Thistle shot uses one high-explosive shell. With CE ammo enabled, put rounds in cargo. Choose Ammo in Fit weapons or the Crew panel to set each mount separately. The gunner returns unused rounds to cargo on reload and waits if your chosen type runs out. Door shooters check their own inventory first. With CE ammo disabled, no spare ammunition is needed.
+Without CE, each Thistle shot uses one high-explosive shell. With CE ammo enabled, mounted guns draw from cargo. Choose Ammo in Fit weapons or the Crew panel to set each mount separately. The gunner returns unused rounds to cargo on reload and waits if your chosen type runs out. Door shooters check their own inventory first. With CE ammo disabled, no spare ammunition is needed.
+
+Open Ammo targets to set how much of each round to carry. Both mounts share one supply. Save and load sends haulers for what’s missing. Leave Top up after landing at home on to refill after a normal landing at your colony.
 
 Load Vanilla Vehicles Expanded before Low Skies if you use it. Load CE after Low Skies. Keep only one copy of Low Skies enabled.
 

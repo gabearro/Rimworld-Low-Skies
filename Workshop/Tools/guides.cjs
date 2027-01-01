@@ -374,7 +374,7 @@ guide(18,'Ammunition','What ammo do I need?',()=>{
     else left(1142,y+15,ammo,44,600,ink,421);
   });
   line(790,741,1556,741);
-  lines(790,801,['Choose Ammo in the Crew panel','to set each mount’s rounds.'],44,53,754,'start',600,dim);
+  lines(790,801,['Choose Ammo for each mount.','Set quantities in Ammo targets.'],44,53,754,'start',600,dim);
  });
 });
 if(output.some(row=>row.size>999999||row.overs.length))throw new Error('Review guide size or text bounds.');

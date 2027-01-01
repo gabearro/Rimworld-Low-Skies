@@ -1,4 +1,4 @@
-# Low Skies 1.6.0 · Research and equipment
+# Low Skies 1.7.0 · Research and equipment
 
 Search for **Lantern** in Research Tree or open the **Low Skies** tab in the standard interface. Build under **Architect → Vehicles**. Use **Workshop** in Hangar.html for a custom bill of materials.
 
@@ -159,10 +159,16 @@ Any reusable ranged weapon from your colony costs no extra materials to fit. Onl
 
 Work is shown at standard speed and rounded to the nearest displayed unit. Advanced means advanced components. The base totals exclude the work of producing ordinary resources like steel and components.
 
+### Ammunition and payload
+
+Set **Ammo targets** in **Fit weapons** or the airborne **Crew panel**. Each slider covers the entire aircraft and counts both cargo and mounted magazines. **Save and load** requests the difference while parked. A normal home landing does the same if **Top up after landing at home** is enabled. Requests stop at the available stock or remaining payload. An existing cargo job takes priority. Lowering a target leaves cargo aboard.
+
 ### Emergency landing
 
-You can still fly with a suspended load. Routine land and leave-map orders are blocked until the cable clears. A stale control reading is checked again. If the pilot briefly changes seats or flight control is uncertain, movement and the winch pause for up to 20 game ticks. Fuel still burns. Recovered control resumes the operation. Empty fuel, a downed or dead pilot, a pilot in a mental break or a disabled flight component immediately start an emergency descent. Sustained absence of a capable pilot or persistent loss of flight control also forces descent.
+You can fly with a suspended load. Routine landing and departure orders wait until the line is clear. If the combined flight control reading drops to zero, the pilot checks it again. The aircraft can hold the load in place for up to 20 game ticks while fuel continues to burn. If the pilot, engine, rotor and controls are working, the crew finishes the lift on the individual component readings. After the cable stows, the pilot checks again before descending if the combined reading is still zero.
 
-A patient or pod awaiting pickup stays on the ground. A patient or pod already secured stays aboard until an actual delivery. The aircraft seeks a clear site and retries if it becomes blocked. The message and inspection panel explain the cause. The game log records the flight mode, winch phase, fuel and control value.
+An empty tank, incapacitated or dead pilot, pilot mental break or disabled flight component still forces an immediate emergency descent. Losing a capable pilot from the seat for 20 ticks also forces a descent. The pilot looks for a clear landing site and tries another if it becomes blocked. Anyone or anything waiting for pickup stays on the ground. A secured passenger or pod stays aboard until an actual handoff.
+
+Select the aircraft to see the reason and the remaining HP of a failed component. The game log records the flight mode, winch phase, fuel, control reading and component health. It also lists the last impact within 60 ticks when available. A recent hit is a clue, and can involve a different part.
 
 Helicopters clear of the ground can hover above a surface fire. Direct hits, explosions and flames attached to the aircraft can still cause damage. Ground fire can reach a helicopter on the pad and near touchdown. Keep landing and delivery sites clear of flames and spilled CE incendiary fuel.
