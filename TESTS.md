@@ -1,6 +1,10 @@
-# Low Skies 1.9.1 game checks
+# Low Skies 1.9.2 game checks
 
 The game tests used a disposable RimWorld 1.7.5041 rev1065 installation and separate save data on macOS. Harmony 3.0.5.0 and Vehicle Framework 1.7.2537 rev31438 were present throughout. The test driver was a separate mod. The gameplay ZIP contains no driver, test profile, game binaries or Workshop dependencies.
+
+## Hostile animals
+
+Run `animal` with the Shrike’s belt gun and `animalfitted` with a colony rifle. Both use a door shooter with a personal rifle. Check that the crew ignores calm wildlife and livestock, accepts an enemy animal, and drops a target that recovers from manhunting. A roof must block both manual and automatic fire. Use the mount and door targeting controls to aim at two different animals and confirm each weapon fires. Append a model name and `orbit` for a moving pass, for example `animalKestrelorbit`. Repeat with Combat Extended and the different ammunition settings.
 
 ## Crew and equipment cards
 

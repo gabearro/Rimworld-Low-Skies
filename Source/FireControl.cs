@@ -263,7 +263,11 @@ public sealed partial class Helicopter
         }
         var t=aim.Thing;
         if(t==this || t.Destroyed || !t.Spawned || t.Map!=Map || t.Faction==Faction)return false;
-        if(t is Pawn pawn)return !pawn.Dead && !pawn.Downed && !pawn.IsPsychologicallyInvisible() && pawn.HostileTo(this);
+        // VF lets manhunters ignore the hull while they remain hostile to
+        // the crew's faction. Recheck hostility before each shot, including
+        // directed fire, so a recovered animal loses its target lock.
+        if(t is Pawn pawn)return !pawn.Dead && !pawn.Downed && !pawn.IsPsychologicallyInvisible() &&
+            (pawn.HostileTo(this) || (pawn.RaceProps.Animal && pawn.HostileTo(Faction)));
         return t is Building && (t.HostileTo(this) || (manual && t.Faction==null && t.def.useHitPoints));
     }
     private bool InSight(GunSpec gun,LocalTargetInfo aim,int slot)
@@ -337,19 +341,25 @@ public sealed partial class Helicopter
     {
         Thing best=null;
         int distance=int.MaxValue;
-        var candidates=Map.attackTargetsCache.GetPotentialTargetsFor(this);
-        for(int i=0;i<candidates.Count;i++){
-            var target=candidates[i];
+        void Consider(IAttackTarget target)
+        {
             var t=target.Thing;
-            if(t==null || !t.Spawned || t.Map!=Map)continue;
+            if(t==null || !t.Spawned || t.Map!=Map)return;
             int d2=Position.DistanceToSquared(t.Position);
             if(IsDoor(slot) && !InDoorArc(slot-MountCount,t.Position)){
-                if(!LoneRider)continue;
+                if(!LoneRider)return;
                 d2+=100000; // Prefer visible targets on this side before crossing.
             }
-            if(d2>=distance || !TargetAllowed(t,false) || target.ThreatDisabled(this) || !InSight(gun,t,slot))continue;
+            if(d2>=distance || !TargetAllowed(t,false) || target.ThreatDisabled(this) || !InSight(gun,t,slot))return;
             distance=d2;best=t;
         }
+        // As with VF turrets, include faction threats omitted from the
+        // vehicle's target list. Use both caches without modifying either.
+        var cache=Map.attackTargetsCache;
+        var candidates=cache.GetPotentialTargetsFor(this);
+        for(int i=0;i<candidates.Count;i++)Consider(candidates[i]);
+        foreach(var target in cache.TargetsHostileToFaction(Faction))
+            if(target is Pawn {RaceProps.Animal:true} animal && !animal.HostileTo(this))Consider(target);
         return best!=null?new LocalTargetInfo(best):LocalTargetInfo.Invalid;
     }
 

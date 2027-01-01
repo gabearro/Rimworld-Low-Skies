@@ -1,4 +1,4 @@
-# Low Skies 1.9.1 · Research and equipment
+# Low Skies 1.9.2 · Research and equipment
 
 Search for **Lantern** in Research Tree or open the **Low Skies** tab in the standard interface. Build under **Architect → Vehicles**. Use **Workshop** in Hangar.html for a custom bill of materials.
 

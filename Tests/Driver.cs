@@ -69,7 +69,7 @@ public sealed partial class Bench : GameComponent
             if(active)Advance(now-start);
         }catch(Exception ex){End("FAIL  "+ex);}
     }
-    bool IsolatedRange=>run.StartsWith("roster") || run.StartsWith("aircover") || run.StartsWith("reach") || run.StartsWith("controls") || run.StartsWith("crash") || run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
+    bool IsolatedRange=>run.StartsWith("animal") || run.StartsWith("roster") || run.StartsWith("aircover") || run.StartsWith("reach") || run.StartsWith("controls") || run.StartsWith("crash") || run.StartsWith("mount") || run.StartsWith("payload") || run.StartsWith("squad") || run.StartsWith("sling") || run.StartsWith("refits") || run.StartsWith("rigfleet") || run.StartsWith("guard") ||
         run.StartsWith("commission") || run.StartsWith("hardware") || run.StartsWith("mechanic") || run.StartsWith("scientist");
     bool clearedRange;
     void HoldBystanders()
@@ -172,6 +172,7 @@ public sealed partial class Bench : GameComponent
     VehiclePositionManager Claims => map.GetDetachedMapComponent<VehiclePositionManager>();
     void StartCase()
     {
+        if(run.StartsWith("animal")){SetupAnimals();return;}
         if(run.StartsWith("aircover")){SetupAirCover();return;}
         if(run.StartsWith("reach")){SetupReach();return;}
         if(run.StartsWith("controls")){SetupControlCheck();return;}
@@ -201,6 +202,7 @@ public sealed partial class Bench : GameComponent
     }
     void Advance(int elapsed)
     {
+        if(run.StartsWith("animal")){RunAnimals(elapsed);return;}
         if(run.StartsWith("aircover")){RunAirCover();return;}
         if(run.StartsWith("reach")){RunReach();return;}
         if(run.StartsWith("controls")){RunControlCheck();return;}

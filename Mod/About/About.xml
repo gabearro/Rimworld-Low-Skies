@@ -3,7 +3,7 @@
   <name>Low Skies</name>
   <author>Gabriel</author>
   <packageId>gabriel.lowskies</packageId>
-  <modVersion>1.9.1</modVersion>
+  <modVersion>1.9.2</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <url>https://github.com/gabearro/Rimworld-Low-Skies</url>
   <description>Five helicopters for Vehicle Framework. Door gunners cover troops as they descend by winch. Rescue crews can lift wounded colonists out of a firefight, and a heavy lifter carries up to 2,000 kg in a detachable freight pod.</description>

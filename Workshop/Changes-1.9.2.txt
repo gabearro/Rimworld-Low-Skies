@@ -1,0 +1,5 @@
+Low Skies 1.9.2 for RimWorld 1.7
+
+Mounted guns and door gunners can now target manhunters that ignore vehicles. Pick an animal yourself or let the crew fire automatically. If the animal calms down, the crew stops tracking it.
+
+You can keep your current Vehicle Framework settings.
