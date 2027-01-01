@@ -21,7 +21,32 @@ public sealed partial class Bench
     readonly int[] survivalCount=new int[4];
     readonly string[] bandNames={"engine","fast","hover","low"};
     int startBurn,impactTime;
-    int WaitAtHover=>run.Contains("waveB")?73:run.Contains("waveC")?239:run.Contains("waveD")?601:0;
+    int disabledPilotIndex=-1;
+    static Bench observing;
+    readonly int[] pilotCalls=new int[Total];
+    readonly bool[] lostControl=new bool[Total],contradiction=new bool[Total];
+
+    // A favorable roll still requires an able pilot through first contact.
+    // Read the original pawn at each decision, before an impact injury or
+    // disembarkation can change the evidence. Never alter the game result.
+    static void ObserveControl(Helicopter __instance,bool __result)
+    {
+        var test=observing;
+        if(test==null)return;
+        int i=test.line.IndexOf(__instance);
+        if(i<0)return;
+        var pilot=test.testPilots[i];
+        var seat=__instance.GetHandler("pilot");
+        bool seated=seat.thingOwner.Contains(pilot);
+        bool able=seated && !pilot.Dead && !pilot.Downed && !pilot.InMentalState && seat.CanOperateRole(pilot);
+        test.pilotCalls[i]++;
+        test.contradiction[i]|=able!=__result;
+        if(able)return;
+        test.lostControl[i]=true;
+        test.Write($"PILOT  {i} {__instance.ThingID} check={test.pilotCalls[i]} seated={seated} "+
+            $"dead={pilot.Dead} down={pilot.Downed} mental={pilot.InMentalState} able={able}");
+    }
+    int WaitAtHover=>run.Contains("fresh")?473:run.Contains("waveB")?73:run.Contains("waveC")?239:run.Contains("waveD")?601:0;
     IntVec3 GridCell(int i)=>map.Center+new IntVec3(i%4*40-74,0,14*(i/4)-77);
     int Band(int i)=>(i+i/4)%4;
     void CohortSetup()
@@ -35,6 +60,9 @@ public sealed partial class Bench
             testPilots[i]=Crew(c,"pilot");
             Check(c.Lift(),"crew launched "+i);
         }
+        observing=this;
+        new Harmony("gabriel.skytest.cohort").Patch(AccessTools.Method(typeof(Helicopter),"PilotAtControls"),
+            postfix:new HarmonyMethod(typeof(Bench),nameof(ObserveControl)));
         h=line[0];phase=1;
     }
     void CohortRun()
@@ -72,7 +100,17 @@ public sealed partial class Bench
                     }
                 }
                 phase=3;
+            }else if(phase==3 && run.Contains("interrupt") && now==impactTime+9){
+                // Separate control scenario. Do not select or change any
+                // hits or pilots during the ordinary natural-roll trials.
+                disabledPilotIndex=Enumerable.Range(0,Total).First(i=>Band(i)>0 && naturalRoll[i]<nominalChance[i] &&
+                    !lostControl[i] && !testPilots[i].Downed && line[i].Height>.1f);
+                HealthUtility.TryAnesthetize(testPilots[disabledPilotIndex]);
+                Check(testPilots[disabledPilotIndex].Downed,"pilot incapacitated during a favorable approach");
             }else if(phase==3 && line.All(c=>c.Destroyed || !c.Airborne)){
+                observing=null;
+                if(run.Contains("interrupt"))Check(disabledPilotIndex>=0 && pilotCalls[disabledPilotIndex]==2 &&
+                    lostControl[disabledPilotIndex] && line[disabledPilotIndex].Destroyed,"lost pilot recorded at first contact");
                 int wrecks=0;
                 for(int i=0;i<Total;i++){
                     int group=Band(i);
@@ -81,7 +119,11 @@ public sealed partial class Bench
                     if(saved)survivalCount[group]++;else wrecks++;
                     Write($"OBSERVED {i} {bandNames[group]} {c.ThingID} survived={saved} ground={c.LastImpact} pos={c.Position}");
                     Check(c.LastImpact==ImpactSurface.Ground && c.LastEmergency==(group==0?FlightFault.Engine:FlightFault.Airframe),"clear approach "+i);
-                    Check(saved==(group==0 || naturalRoll[i]<nominalChance[i]),"observed result agrees with input "+i);
+                    bool rolled=naturalRoll[i]<nominalChance[i];
+                    int expectedCalls=group==0?0:rolled?2:1;
+                    Check(!contradiction[i] && (pilotCalls[i]==expectedCalls ||
+                        (lostControl[i] && pilotCalls[i]==1)),"pilot state checked at decision "+i);
+                    Check(saved==(group==0 || (rolled && !lostControl[i])),"observed result agrees with input "+i);
                     Check(testPilots[i].Spawned || testPilots[i].Dead || c.AllPawnsAboard.Contains(testPilots[i]),"crew located "+i);
                     if(saved)Check(c.Spawned && Claims.ClaimedBy(c.Position)==c && c.statHandler.NeedsRepairs && c.LiftProblem()!=null,"actual repairable airframe "+i);
                 }

@@ -86,35 +86,80 @@ public sealed partial class Bench
         Check(h.statHandler.NeedsRepairs && map.GetComponent<ListerVehiclesRepairable>().RepairsForFaction(Faction.OfPlayer).Contains(h) &&
             !h.CompVehicleLauncher.CanLaunchWithCargoCapacity(out _) && !h.Lift(),"listed for repairs and both launch modes blocked");
     }
-    int lastRepair,repairs;
+    int lastRepair,repairs,shiftEnd,shiftCount;
+    float shiftIntegrity;
+    Thing foamPopper;
+    void ProtectRepairSite()
+    {
+        // Treat fuel fires like an actual recovery crew. Trigger a stock
+        // firefoam popper and let its normal effect reach the parking area.
+        var pad=GenRadial.RadialCellsAround(h.Position+IntVec3.South*3,3f,true)
+            .First(c=>c.InBounds(map) && c.Standable(map) && !c.Roofed(map) && c.GetEdifice(map)==null &&
+                c.GetFirstPawn(map)==null && Claims.ClaimedBy(c)==null && !c.GetThingList(map).Any(t=>t.def.category==ThingCategory.Item));
+        foamPopper=ThingMaker.MakeThing(ThingDef.Named("FirefoamPopper"));
+        foamPopper.SetFactionDirect(Faction.OfPlayer);
+        GenSpawn.Spawn(foamPopper,pad,map);
+        foamPopper.TryGetComp<CompExplosive>().StartWick();
+        Write($"FOAM  stock popper at {pad} fuel={h.CompFueledTravel.Fuel:0.00} leaking={h.CompFueledTravel.FuelLeaking} fire={h.IsBurning()}");
+    }
     void StartHelicopterRepair()
     {
+        // A Trestle can need most of a day. Hand off between ordinary
+        // repair jobs before a single builder is forced to work all night.
+        // Never set repair progress, pawn needs or component health here.
+        float integrity=h.GetStatValue(VehicleStatDefOf.BodyIntegrity);
+        if(shiftCount==0 && KeepPod && run.Contains("mechanic") && !run.Contains("nofoam"))ProtectRepairSite();
+        if(shiftCount>0){
+            Check(integrity>shiftIntegrity && worker.CurJobDef!=JobDefOf_Vehicles.RepairVehicle,
+                "outgoing builder made progress and finished the current repair job");
+            worker.workSettings.SetPriority(WorkTypeDefOf.Construction,0);
+        }
         HoldBystanders();
         for(int n=0;n<40;n++){
             worker=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPlayer);
-            if(!worker.WorkTypeIsDisabled(WorkTypeDefOf.Construction) && !worker.Downed && !worker.InMentalState)break;
+            if(!worker.WorkTypeIsDisabled(WorkTypeDefOf.Construction) &&
+                !worker.WorkTypeIsDisabled(DefDatabase<WorkTypeDef>.GetNamed("Firefighter")) && !worker.Downed && !worker.InMentalState)break;
             worker.Destroy();worker=null;
         }
         Check(worker!=null,"made mechanic");
         worker.skills.GetSkill(SkillDefOf.Construction).Level=20;
-        GenSpawn.Spawn(worker,h.Position+IntVec3.South*6,map);
+        var bench=GenRadial.RadialCellsAround(h.Position+IntVec3.South*6,4f,true)
+            .First(c=>c.InBounds(map) && c.Standable(map) && c.GetFirstPawn(map)==null &&
+                c.GetFirstThing<Fire>(map)==null && Claims.ClaimedBy(c)==null);
+        GenSpawn.Spawn(worker,bench,map);
         worker.workSettings.EnableAndInitialize();
         worker.workSettings.SetPriority(WorkTypeDefOf.Construction,1);
+        worker.workSettings.SetPriority(DefDatabase<WorkTypeDef>.GetNamed("Firefighter"),1);
         foreach(var c in CellRect.CenteredOn(h.Position,18,18))map.areaManager.Home[c]=true;
         Check(new WorkGiver_RepairVehicle().PotentialWorkThingsGlobal(worker).Contains(h),"vehicle available to the mechanic");
         lastRepair=Find.TickManager.TicksGame-59;
-        repairs=0;
+        shiftIntegrity=integrity;
+        shiftEnd=Find.TickManager.TicksGame+12000;
+        Write($"BUILDER  shift={++shiftCount} worker={worker.ThingID} frame={h.ThingID} integrity={integrity:0.000}");
         phase=5;
     }
     void RepairShift()
     {
         int now=Find.TickManager.TicksGame;
         if(!worker.Spawned || worker.Downed || worker.Dead || worker.InMentalState)
-            throw new Exception($"repairer unavailable {worker.CurJobDef}, {worker.health.summaryHealth.SummaryHealthPercent}");
+            throw new Exception($"repairer unavailable {worker.ThingID} job={worker.CurJobDef} health={worker.health.summaryHealth.SummaryHealthPercent} "+
+                $"spawned={worker.Spawned} down={worker.Downed} dead={worker.Dead} mental={worker.InMentalState} "+
+                $"conditions={string.Join(",",worker.health.hediffSet.hediffs.Select(k=>k.def.defName))}");
+        if(foamPopper!=null){
+            if(!foamPopper.Destroyed || now<start+180)return;
+            Check(CellRect.CenteredOn(h.Position,14,14).Any(c=>c.GetFirstThing(map,ThingDefOf.Filth_FireFoam)!=null),
+                "ordinary firefoam covered the repair site");
+            foamPopper=null;
+        }
         if(now%1000==0)Write($"SHOP {worker.CurJobDef} {worker.Position} health {h.GetStatValue(VehicleStatDefOf.BodyIntegrity):0.000} repair {h.GetStatValue(VehicleStatDefOf.RepairRate)} work {worker.GetStatValue(StatDefOf.ConstructionSpeed):0.00}");
         if(now==start+4000 && h.GetStatValue(VehicleStatDefOf.BodyIntegrity)<.04f)
             throw new Exception("no measurable repairs after two shifts");
-        if(worker.CurJobDef==JobDefOf_Vehicles.RepairVehicle || now-lastRepair<60 || !h.statHandler.NeedsRepairs)return;
+        if(worker.CurJobDef==JobDefOf_Vehicles.RepairVehicle || worker.CurJobDef==JobDefOf.BeatFire ||
+            h.IsBurning() || now-lastRepair<60 || !h.statHandler.NeedsRepairs)return;
+        if(now>=shiftEnd){
+            StartHelicopterRepair();
+            return;
+        }
         // The standard VF repair toil finishes after 2,000 ticks. Issue a
         // new ordinary job for each shift in this isolated work area.
         var giver=new WorkGiver_RepairVehicle();
@@ -256,16 +301,20 @@ public sealed partial class Bench
                 CheckPreserved();
                 if(run.Contains("save")){Reload();return;}
                 phase=4;return;
-            }else if(phase==5 && !h.statHandler.NeedsRepairs){
+            }else if(phase==5 && !h.statHandler.NeedsRepairs && !h.IsBurning()){
                 Check(h.GetStatValue(VehicleStatDefOf.BodyIntegrity)>.985f,"mechanic repaired original vehicle in "+repairs+" ordered jobs");
-                if(h.CompFueledTravel.EmptyTank)h.CompFueledTravel.Refuel(40f);
+                if(h.CompFueledTravel.Fuel<h.Spec.fuelPerSecond*8f)h.CompFueledTravel.Refuel(40f);
                 Crew(h,"pilot");
+                Write($"LAUNCH CHECK  fuel={h.CompFueledTravel.Fuel} fire={h.IsBurning()} attached={h.HasAttachment(ThingDefOf.Fire)} control={h.GetStatValue(VehicleStatDefOf.FlightControl)} issue={h.LiftProblem()}");
                 Check(h.Lift(),"repaired vehicle can lift off again");
                 phase=6;
             }else if(phase==6 && h.HoverReady){
                 Check(h.CanSteer && h.LastEmergency==FlightFault.None && h.ThingID==File.ReadAllLines(KeptFrame)[0] &&
                     h.inventory.innerContainer.TotalStackCountOfDef(ThingDefOf.MedicineIndustrial)==8,
                     "same helicopter returned to service with supplies and no stale emergency");
+                Check(File.ReadAllLines(KeptFrame).SequenceEqual(Carried()) &&
+                    (!KeepPod || h.Pod.Hold.innerContainer.TotalStackCountOfDef(ThingDefOf.Steel)==53),
+                    "original mounted rifle and any sealed freight still aboard after repairs");
                 End("COMPLETE");return;
             }
         }
