@@ -1,6 +1,6 @@
 # Low Skies on the Steam Workshop
 
-[Private Steam item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.8.0.txt) · [Private release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.0) · [Launch drafts](Launch/README.md)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.8.1.txt) · [GitHub release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.1) · [Publication checks](Launch/README.md)
 
 I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
 
@@ -63,21 +63,21 @@ Open [Ammo targets](Screens/Ammo-targets.png) to set how many rounds of each typ
 
 [![Ammo already aboard, target and number of rounds the haulers bring](Gallery/19-Ammo-targets.png)](Gallery/19-Ammo-targets.png)
 
-Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the onboard limits before upgrades, after cargo supports and with your chosen equipment. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Workshop.html) includes all the media and the current and future text for review.
+Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the onboard limits before upgrades, after cargo supports and with your chosen equipment. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Workshop.html) includes all the media and the current and future text for review.
 
 ## Updating the same item
 
-The item is **3867508148**. Keep the package ID `gabriel.lowskies`, the title **Low Skies** and tags **Mod** and **1.7**. The private page points players to the comments for support. Repository and issue links are prepared separately in [Launch](Launch/). Opening either service to the public is a separate decision.
+The item is **3867508148**. Keep the package ID `gabriel.lowskies`, the title **Low Skies** and tags **Mod** and **1.7**. The game and Workshop descriptions link to the [source code](https://github.com/gabearro/Rimworld-Low-Skies) and [issue tracker](https://github.com/gabearro/Rimworld-Low-Skies/issues). Players can also ask for help in the Workshop comments.
 
 Use the existing Workshop ID in `Mod/About/PublishedFileId.txt` only for the owner’s update. The manual installation ZIP deliberately omits the publishing ID. Only the game files in `Mod` belong in Steam’s content directory. The Workshop kit, source and test driver stay outside that upload.
 
-Check the dependency list, changelog, cover, text, all 19 gallery entries and private visibility on the existing item. Use a separate profile with one copy of the mod enabled for a subscription test. Keep a backup of the colony.
+Check the dependency list, changelog, cover, text, all 19 gallery entries and public visibility on the existing item. Use a separate profile with one copy of the mod enabled for a subscription test. Keep a backup of the colony.
 
 ## Artwork and recordings
 
 The vector helicopters, equipment, wordmark and control symbols come from this project. The cover uses a [separate dusk landscape](../Art/Briefing/Valley.png) produced with the built-in OpenAI image generator. The [prompt](../Art/Briefing/Background-prompt.md) and editable composition are included. The two pawns in the opening were captured in RimWorld. The maskable hulls in the game keep the neutral Vehicle Framework paint channels.
 
-The seven silent clips and interface crops are from in-game recordings on disposable maps. They show staged test flights, with changes to playback speed and captions for clarity. They include RimWorld and installed mod visuals. Game and dependency assets retain their respective ownership. Review the current terms and credits before public distribution. No game or dependency assemblies are bundled.
+The seven silent clips and interface crops are from in-game recordings on disposable maps. They show staged test flights, with changes to playback speed and captions for clarity. They include RimWorld and installed mod visuals. Game and dependency assets retain their respective ownership. No game or dependency assemblies are bundled.
 
 ### Regenerate the listing
 

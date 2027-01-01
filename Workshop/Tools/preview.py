@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from launch import active_text, launch_text, workshop
+from launch import active_text, repo, workshop
 
 root = workshop.parent
 about = root / 'Mod/About'
@@ -23,12 +23,11 @@ media = [{'file': cover.name, 'title':'Low Skies', 'description':'Shrike door gu
 media.extend(json.loads((workshop/'Gallery.json').read_text(encoding='utf-8')))
 paths = [cover]+[workshop / 'Gallery' / m['file'] for m in media[1:]]
 listing, ingame = active_text()
-copies = launch_text()
 
 
 def display(text):
     s = html.escape(text, quote=False).replace('[b]', '<strong>').replace('[/b]', '</strong>')
-    s = re.sub(r'\[url=(https://steamcommunity\.com/sharedfiles/filedetails/\?id=\d+)\](.+?)\[/url\]',
+    s = re.sub(r'\[url=(https://(?:steamcommunity\.com/sharedfiles/filedetails/\?id=\d+|github\.com/gabearro/Rimworld-Low-Skies(?:/issues)?))\](.+?)\[/url\]',
                r'<a target="_blank" rel="noopener noreferrer" href="\1">\2</a>', s)
     assert '[' not in s and ']' not in s, s
     return s.replace('\n','<br>')
@@ -103,7 +102,7 @@ def article_text(raw):
     lead, deck, compat = parts[0].strip().split('\n\n')
     article = []
     sections = list(zip(parts[1::2],parts[2::2]))
-    topics = [[8,16],[9],[3,4,13,12,14],[15],[2,10,11,17],[18]]
+    topics = [[8,16],[9],[3,4,13,12,14],[15],[2,10,11,17],[18],[]]
     assert len(sections)==len(topics)
     for (heading,body),tracks in zip(sections,topics):
         article.append('<section><h2>'+display(heading)+'</h2>')
@@ -129,16 +128,14 @@ def article_text(raw):
 
 
 body, lead, deck, compat = article_text(listing)
-assert 'github.com' not in body
+assert f'href="{repo}"' in body and f'href="{repo}/issues"' in body
 assert sorted(map(int,re.findall(r'data-show="(\d+)"',body))) == [i for i in range(1,len(media)) if i not in (1,6)]
 slots = dict(ICON=file_data(icon), LEAD=display(lead), DECK=display(deck),
              COMPAT=display(compat), FLEET=link(6), ARTICLE=body,
              TILES='\n'.join(tiles), MEDIA=json.dumps(assets,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'),
              VERSION=e(version), SIZE='%.2f MiB'%(sum(f.stat().st_size for f in (root/'Mod').rglob('*')
                    if f.is_file() and not f.name.startswith('.'))/1048576),
-             BBCODE=e(listing), INGAME=e(ingame),
-             FUTURE=e(copies['Description-with-source.bbcode'].strip()),
-             LATER=e(copies['In-game-with-source.txt'].strip()))
+             BBCODE=e(listing), INGAME=e(ingame))
 template = Path(__file__).with_name('template.html').read_text(encoding='utf-8')
 assert set(re.findall(r'@@([A-Z]+)@@',template))==set(slots)
 page = re.sub(r'@@([A-Z]+)@@',lambda m:slots[m.group(1)],template)

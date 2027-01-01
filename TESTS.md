@@ -1,4 +1,4 @@
-# Low Skies 1.8.0 game checks
+# Low Skies 1.8.1 game checks
 
 The game tests used a disposable RimWorld 1.7.5041 rev1065 installation and separate save data on macOS. Harmony 3.0.5.0 and Vehicle Framework 1.7.2537 rev31438 were present throughout. The test driver was a separate mod. The gameplay ZIP contains no driver, test profile, game binaries or Workshop dependencies.
 
@@ -141,7 +141,7 @@ The two installed CE builds used here were 17.8.0.0 (cd924e57da-dev) and 17.0 (6
 
 ### Art and package checks
 
-`node Art/check.cjs` verifies 20 directional hulls, 20 wrecks, 20 VF masks, the five rotor designs, sixteen intact and damaged freight views, eight winch layers, 38 icons, seven cabin layers three downwash textures and two skid marks. At each of the four lock positions it compares the shape and placement of the hanging pod with the pod in the cargo bay. The offline Hangar was checked on desktop and narrow mobile layouts, including paint, rotation, cargo visibility, controls and SVG export. The source archive can be rebuilt with the game and Workshop references listed in the README. The packaging script parses XML, guards against case-only path collisions, limits the runtime DLL list and verifies ZIP integrity.
+`node Art/check.cjs` verifies 20 directional hulls, 20 wrecks, 20 VF masks, the five rotor designs, sixteen intact and damaged freight views, eight winch layers, 38 icons, seven cabin layers, three downwash textures and two skid marks. At each of the four lock positions it compares the shape and placement of the hanging pod with the pod in the cargo bay. The offline Hangar was checked on desktop and narrow mobile layouts, including paint, rotation, cargo visibility, controls and SVG export. The source archive can be rebuilt with the game and Workshop references listed in the README. The packaging script parses XML, guards against case-only path collisions, limits the runtime DLL list and verifies ZIP integrity.
 
 
-From a repository checkout, run `python3 Workshop/Tools/check.py --vectors` after building the gallery. The checks cover text and label bounds, section order, dependencies, BBCode, weapon research, ammunition, image sizes, the duration and decoding of each clip, and the separate drafts for a future public repository. See [the Workshop guide](https://github.com/gabearro/Rimworld-Low-Skies/tree/main/Workshop) for the full commands.
+From a repository checkout, run `python3 Workshop/Tools/check.py --vectors` after building the gallery. The checks cover text and label bounds, section order, dependencies, BBCode, weapon research, ammunition, image sizes, the duration and decoding of each clip, and the source and issue links in both descriptions. See [the Workshop guide](https://github.com/gabearro/Rimworld-Low-Skies/tree/main/Workshop) for the full commands.

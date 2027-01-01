@@ -1,4 +1,4 @@
-# Low Skies 1.8.0
+# Low Skies 1.8.1
 
 **RimWorld 1.7 · Compatible with Combat Extended**
 
@@ -10,9 +10,13 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 
 Low Skies adds five original helicopters. Fly over the map, circle a raid, let your crew shoot through the open doors, drop off a squad, recover the wounded or bring a loaded cargo pod home. Paint all five with Vehicle Framework.
 
-[Private Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Low-Skies-Gameplay.mp4) · [Crash landings](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Crash-Landings.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.0)
+[Subscribe on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Low-Skies-Gameplay.mp4) · [Crash landings](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Crash-Landings.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.8.1) · [Report a bug](https://github.com/gabearro/Rimworld-Low-Skies/issues)
 
 [Install](#install) · [Fleet](#fleet) · [Research and prices](Research-and-costs.md) · [Raids](#raiding-without-a-landing) · [Weapons](#weapons) · [Squad orders](#squad-orders) · [Freight](#rescue-and-freight) · [Build](#build-from-this-source) · [Testing](TESTS.md)
+
+## What changed in 1.8.1
+
+The Steam and in-game descriptions now link to the [source code](https://github.com/gabearro/Rimworld-Low-Skies) and [bug reports](https://github.com/gabearro/Rimworld-Low-Skies/issues). Flight, combat, crash recovery and cargo work as in 1.8.0. If you switch from a local installation to Steam, keep only one copy enabled.
 
 ## What changed in 1.8.0
 
@@ -21,7 +25,7 @@ Low Skies adds five original helicopters. Fly over the map, circle a raid, let y
 * Follow the skid marks back to scattered supplies. A damaged pod can be picked up with its contents still inside.
 * Running out of fuel between maps opens a crash site. Rescue the crew or get the aircraft flying again. Hostile scavengers may arrive after a warning.
 * The Trestle has a **150 kg onboard hold** and a separate **2,000 kg freight pod**. The braced load frame increases onboard space to **250 kg**. The helicopter keeps its weapons, ammunition and supplies when you drop off the pod.
-* In **Fit weapons** or the airborne **Crew panel**, check each load separately. Open **Pod contents** for an itemized list. The [Hangar](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Hangar.html) planner also shows both capacities.
+* In **Fit weapons** or the airborne **Crew panel**, check each load separately. Open **Pod contents** for an itemized list. The [Hangar](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Hangar.html) planner also shows both capacities.
 * **Updating an existing colony** keeps every item in its original location. A Trestle with more onboard than the new limit can still land. Unload the excess from the aircraft before the next flight. Detaching the pod only removes the freight.
 
 ### Changes in 1.7.0
@@ -79,7 +83,7 @@ To preview the hardware, open **Hangar.html** from the release or rebuild it usi
 
 ## Install
 
-Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
+Choose one installation. For Steam, subscribe to [Low Skies on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.8.1/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
 
 1. Extract **Low-Skies.zip** into the game's **Mods** directory. Check for `Mods/LowSkies/About/About.xml` and avoid a second nested LowSkies directory. The source archive is for development.
 2. Enable Harmony, Core, the expansions you use, Vehicle Framework and then Low Skies. If you have Vanilla Vehicles Expanded, load it and its requirements before Low Skies. If you play with Combat Extended, enable one CE installation after Low Skies. The CE assembly and armor patch load automatically. Vanilla Vehicles Expanded is optional.

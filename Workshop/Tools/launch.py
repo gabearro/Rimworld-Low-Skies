@@ -1,4 +1,4 @@
-"""Prepare the two alternative descriptions offline. No upload or visibility changes."""
+"""Prepare plain copies of the live Steam and game descriptions for offline review."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -14,20 +14,11 @@ def active_text():
 
 def launch_text():
     page, game = active_text()
-    intro, sep, _ = page.partition('[b]Found a bug?[/b]')
-    if not sep or 'github.com' in (page + game).lower():
-        raise ValueError('Check the support section and active source links before generating launch copies.')
-    support = f'''[h1]Source code and bug reports[/h1]
-You can [url={repo}]browse the source on GitHub[/url] or [url={repo}/issues]report a bug[/url]. Workshop comments are welcome too.
-
-Please include the helicopter, the order you gave it and what happened. Your game version, vehicle mods and CE settings help me reproduce the problem.'''
-    footer = f'''Source code
-{repo}
-
-Bug reports
-{repo}/issues'''
-    return {'Description-with-source.bbcode': intro + support + '\n',
-            'In-game-with-source.txt': game + '\n\n' + footer + '\n'}
+    for text in (page, game):
+        if text.count(repo) != 2 or text.count(repo + '/issues') != 1:
+            raise ValueError('Check the source and issue links before exporting the descriptions.')
+    return {'Description-with-source.bbcode': page + '\n',
+            'In-game-with-source.txt': game + '\n'}
 
 
 if __name__ == '__main__':

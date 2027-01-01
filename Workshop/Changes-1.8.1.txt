@@ -1,0 +1,5 @@
+Low Skies 1.8.1 for RimWorld 1.7
+
+Low Skies is now available on the Steam Workshop and GitHub. The in-game description and Workshop page link to the source code and bug reports.
+
+This release keeps the flight, combat, crash recovery and cargo systems from 1.8.0. If you already play with a local copy, enable only one copy when switching to Steam. Your existing helicopters use the same package ID.

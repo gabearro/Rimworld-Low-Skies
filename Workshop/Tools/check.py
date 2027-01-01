@@ -1,4 +1,4 @@
-"""Check the exact gallery, links, game data and labels before a private upload."""
+"""Check the exact gallery, links, game data and labels before a Workshop update."""
 import hashlib
 import json
 import re
@@ -52,9 +52,11 @@ def check_text():
     deps = [r.text.rsplit('/',1)[1] for r in metadata.findall('modDependencies/li/steamWorkshopUrl')]
     assert deps == ['2009463077', '3014915404']
     assert re.findall(r'\[url=https://steamcommunity.com/sharedfiles/filedetails/\?id=(\d+)\]',listing) == deps
-    assert 'github.com' not in (listing + ingame).lower()
+    assert re.findall(r'\[url=(https://github\.com/[^\]]+)\]', listing) == [repo, repo + '/issues']
+    assert [s for s in ingame.splitlines() if s.startswith('https://github.com/')] == [repo, repo + '/issues']
     bbcode(listing)
-    assert listing.count('[h1]') == 6 and len(listing.split()) < 725
+    assert listing.count('[h1]') == 7 and len(listing.split('[h1]Source code and bug reports[/h1]')[0].split()) < 725
+    assert listing.endswith('help me reproduce the problem.') and len(listing.split()) < 770
     assert listing.startswith('I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.')
     assert 'Combat Extended is optional.' in listing.split('[h1]',1)[0]
     assert 'Compatible with Combat Extended (CE).' in ingame.splitlines()[0]
@@ -102,7 +104,7 @@ def check_text():
                   'Insert squad', 'Extract squad', 'Stop squad', 'Customize', 'Load cargo', 'Fit weapons', 'Ammo', 'Ammo targets', 'Save and load', 'Top up after landing at home', 'Use available ammunition', 'Fire rocket', 'Hoist pawn', 'Lower pawn',
                   'Pack freight', 'Hook pod', 'Lower pod', 'Unload freight', 'Hold winch', 'Crew panel'):
         assert title in code and (title in manual or '[b]'+title+'[/b]' in listing), title
-    print(version, '• Game descriptions, dependencies, BBCode, controls and launch drafts verified.')
+    print(version, '• Game descriptions, dependencies, BBCode, controls and public support links verified.')
 
 
 def png(file, dims):
