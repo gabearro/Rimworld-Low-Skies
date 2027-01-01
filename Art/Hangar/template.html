@@ -73,7 +73,7 @@
     </div>
   </div>
   <dialog id="cargoChart" aria-labelledby="chartTitle">
-    <div class="chartHead"><h2 id="chartTitle">Cargo by aircraft</h2>
+    <div class="chartHead"><h2 id="chartTitle">Onboard cargo</h2>
       <button id="closeChart" aria-label="Close cargo comparison" autofocus>×</button>
     </div>
     <div class="modes" role="group" aria-label="Compare loads">
@@ -86,6 +86,7 @@
       <tbody id="cargoRows"></tbody>
     </table>
     <p id="cargoNotes" aria-live="polite"></p>
+    <p>The Trestle can also carry a detachable pod with <b>2,000 kg</b> of freight. Attaching it leaves the onboard space shown here unchanged.</p>
     <p>Seats include pilots, gunners and litters. The blue rows show stock helicopters from Vanilla Vehicles Expanded and Tier 3 for RimWorld 1.7.</p>
   </dialog>
   <div id="benchFleet" aria-label="Choose an aircraft"></div>
@@ -134,7 +135,7 @@
     <h2>Arm the crew</h2>
     <p><b>Aircraft weapons.</b> Park and open <b>Customize</b>. Research Lantern for the Rill, Gannet for the Rasp, Shrike for the Borer and Aircraft rockets for the Thistle. Choose the weapon on a compatible hardpoint. A mechanic brings the parts and installs it. The Kestrel’s two wings are independent.</p>
     <p><b>Colony guns.</b> Use <b>Load cargo</b> for any reusable ranged weapon. A launcher that you can reload qualifies. A single-use launcher does not. Wait for hauling to finish. Choose <b>Fit weapons</b> and a free hardpoint while parked. The gun stays in cargo. Remove an installed upgrade through Customize to free that hardpoint.</p>
-    <p>Both kinds count toward total payload. A colony gun has no separate weight limit. One mount gunner operates the fitted guns. Door shooters use their own equipped firearms.</p>
+    <p>Both kinds of gun use onboard cargo space. A colony gun has no separate weight limit. One mount gunner operates the fitted guns. Door shooters use their own equipped firearms.</p>
     <p>Click a fire command for a manual target. A hostile can be tracked. A ground cell gets one burst. Give direct orders for explosive, overhead and beam attacks. The two automatic switches are independent. <b>Cease fire</b> clears orders and switches both off.</p>
     <p><b>Fire rocket</b> turns the aircraft to line up the selected target without changing its flight path. The short yellow line points along the pod and turns red when lined up. A Thistle fires straight out of its center tube. A Kestrel carrying two pods lines them up in sequence. Check the blast area before each order.</p>
     <h2>Door shooters</h2>
@@ -143,6 +144,7 @@
     <h2>Ammunition</h2>
     <p>Without CE, each Thistle shot consumes one high-explosive shell from cargo. The other three aircraft guns need no loose ammunition. Door shooters with CE use their magazines and personal supply before shared cargo.</p>
     <p>With CE ammo on, click <b>Ammo</b> beside a mount in <b>Fit weapons</b> or the airborne <b>Crew panel</b>. Pick a supported round or let the gunner use available ammunition. Each wing remembers its choice. Changing types clears the current order. On reload, unused rounds return to cargo. A mount waits when the selected type runs out.</p>
+    <p>Open <b>Ammo targets</b> and set the total you want to carry for each type. Both mounts share the same supply. If you have 45 FMJ rounds and set the slider to 120, <b>Save and load</b> sends haulers for 75 more. Rounds in mounted guns count toward the total. Enable <b>Top up after landing at home</b> to repeat that check after each normal landing at your colony.</p>
     <p>If CE’s ammunition system is disabled, the crew still needs time to reload. You can leave loose cartridges and rockets at home.</p>
     <h2>Insert and extract a squad</h2>
     <p>Hover within six cells in a Shrike or Lantern, or nine in a Gannet. The Lantern and Gannet can extend their reach by two cells with a long hoist.</p>
@@ -150,9 +152,16 @@
     <p>Use <b>Extract squad</b> to pick up the team. Keep each pawn on their pickup cell until the harness arrives. The pilot skips anyone who moves away. <b>Stop squad</b> cancels the remaining trips and reels in the cable.</p>
     <p>For one pawn, use <b>Lower pawn</b> or <b>Hoist pawn</b>. A downed colonist travels on a litter and needs a free litter space or cabin seat. You still need to tend injuries.</p>
     <p>Landing orders are blocked while the winch is out. A brief pilot or control check holds the load still. If the tank empties, the pilot is lost or the aircraft loses flight control, an alert explains the emergency descent. The load stays on the ground or aboard according to the last completed handoff.</p>
+    <h2>Crash landings</h2>
+    <p>A broken engine, rotor or flight control system can bring you down. So can airframe integrity below 15%. The helicopter keeps moving in the direction it was flying, even if it was aiming elsewhere. A hovering aircraft comes straight down.</p>
+    <p>Open ground gives you room to slide. Hitting a building or a mountainside can wreck the helicopter and seriously injure the crew. Check for survivors first. A damaged aircraft can be repaired. A wreck can be stripped for scrap.</p>
+    <p>Even after a hit that would normally destroy the helicopter, a conscious pilot can sometimes save it on open ground. A lower, slower approach improves the odds. If the pilot pulls it off, your cargo stays aboard. Have a builder repair the helicopter before flying it again.</p>
+    <p>Follow the skid marks back to the scattered cargo. If a Trestle breaks apart, look for a dented pod farther back. Another Trestle can pick it up with the freight still inside. A builder can repair the pod in your home area.</p>
+    <p>If you run out of chemfuel between maps, send help to the crash site. Bring fuel and medicine, pick up survivors by air or leave by caravan. If hostile scavengers are on their way, the site shows how long you have. They stay away on Peaceful.</p>
     <h2>Freight</h2>
-    <p>Pack a Trestle pod, let haulers finish and hover within seven cells, or nine with a long sling. The pilot turns to match the four lifting eyes. The pod holds 2,000 kg and weighs 100 kg empty. Its bare metal finish stays the same when you paint the helicopter.</p>
-    <p>Use <b>Lower pod</b> to choose a 3 × 4 or 4 × 3 pad. Look for a green border. If the border is red, an amber square marks the first blocked cell. Click to see the reason. Existing pods in older saves keep their 2 × 3 footprint.</p>
+    <p>The Trestle carries <b>150 kg onboard</b>, or <b>250 kg</b> with the cargo upgrade. Mounted guns, ammo and supplies share this space. The detachable pod carries another <b>2,000 kg</b> of freight. Its 100 kg frame takes up no cargo space.</p>
+    <p>Build a pod under <b>Architect → Vehicles</b>. Select <b>Pack freight</b> on the pod and let the haulers finish. Hover within seven cells, or nine with a long sling. Choose <b>Hook pod</b>. The pilot turns to line up the four cables.</p>
+    <p>Use <b>Lower pod</b> to choose a 3 × 4 or 4 × 3 pad. Look for a green border. If the border is red, an amber square marks the first blocked cell. Click to see the reason. Once the pod touches down, select it and choose <b>Unload freight</b>. Existing pods in older saves keep their 2 × 3 footprint.</p>
     <p>Switch on <b>Hold winch</b> during pickup to keep the line out. Choose <b>Fly to</b> or <b>Orbit</b>. The pilot waits for ground clearance. The load trails under acceleration and swings ahead as you brake. Choose <b>Hover</b> to let it settle. Turn off <b>Hold winch</b> to reel in.</p>
     <p>The pilot can fly sideways or backwards with the nose steady. Select the aircraft to see the direction of motion beside its shadow. The crew reels in near obstacles. With no new flight order the pilot returns to the original hover.</p>
     <p>Use <b>Stop lift</b> before pickup to leave the load in place. During delivery, stopping or diverting brings it back aboard.</p>

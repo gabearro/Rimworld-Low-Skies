@@ -63,10 +63,10 @@ function showSpecs(){
   const f=aircraft;
   $('name').textContent=f.name;
   $('role').textContent=f.code+'  ·  '+f.role;
-  $('description').textContent=f.name==='Trestle'?'Four cables lift a detachable freight pod into the bay between the landing legs.':f.line;
+  $('description').textContent=f.name==='Trestle'?'A detachable freight pod hangs between the landing legs. Supplies for the crew travel in a separate onboard hold.':f.line;
   const facts=[
    ['Seats',(2+f.doors+f.cabin+f.litter)+' total · '+f.doors+' door '+(f.doors===1?'shooter':'shooters')],
-   ['Cargo',f.cargo.toLocaleString('en-US')+' kg'],
+   ['Onboard cargo',f.cargo.toLocaleString('en-US')+' kg'],
    ['Weapon mounts',f.mounts===2?'2 independent':'1'],
    ['Landing site',f.foot[0]+' × '+f.foot[1]+' cells']
   ];
@@ -223,7 +223,7 @@ const rows=[
  ]],
  ['Crew and doors','Riders in open doors are exposed to ground fire.',[
   ['Fit','Fit weapons','Use Load cargo for any reusable ranged weapon. Choose a free mount, then the gun. For aircraft weapons, park and open Customize.'],
-  ['Panel','Crew panel','Choose the round for each mount under Ammo. Use Ammo targets to set how much to carry and refill at home.'],
+  ['Panel','Crew panel','Choose a round for each mount under Ammo. In Ammo targets, set the total number of rounds to carry for each type.'],
   ['Open','Open doors','Reveal the cabin without a fire order. Ground fire from that side can hit the actual rider. Their worn armor still applies.'],
   ['Seal','Close doors','Pull riders inside and cancel door orders. Mounted weapons retain their targets.']
  ]],
@@ -238,7 +238,7 @@ const rows=[
  ['Freight','The Trestle can carry a packed or empty container.',[
   ['Freight','Pack freight','Select the pod on the ground, choose goods and let haulers finish packing. The empty frame weighs '+number(podSpec.frameMass)+' kg.'],
   ['CancelPack','Cancel packing','Cancel the hauling order and unload any items already packed.'],
-  ['Hook','Hook pod','Hover within seven cells, or nine with a long sling. The standard Trestle can carry '+number(trestle.cargo)+' kg including the pod. Bracing raises this to '+number(bracedCapacity)+' kg.'],
+  ['Hook','Hook pod','Hover within seven cells, or nine with a long sling. The pod has its own '+number(podSpec.capacity)+' kg limit. You can still carry '+number(trestle.cargo)+' kg onboard, or '+number(bracedCapacity)+' kg with bracing.'],
   ['Release','Lower pod','Choose a 3 × 4 or 4 × 3 pad within reach. Green means clear. An amber square marks the first blocked cell. Click to see why.'],
   ['Unpack','Unload freight','Select a grounded pod to place its contents beside it. Reuse the empty pod.']
  ]],
@@ -292,7 +292,7 @@ for(const f of fleet){
 }
 function jobRows(f=aircraft){
  const rows=bench.kits[f.name].refits.map((d,i)=>({...d,id:'kit'+i,project:i?'LS_FieldRefits':f.project}));
- if(f.name==='Trestle')rows.push({...bench.pod,icon:'FreightPod',id:'pod',name:'Freight pod',desc:'Build one reusable container. Its '+number(podSpec.frameMass)+' kg frame can hold '+number(podSpec.capacity)+' kg of freight.'});
+ if(f.name==='Trestle')rows.push({...bench.pod,icon:'FreightPod',id:'pod',name:'Freight pod',desc:'Add '+number(podSpec.capacity)+' kg of separate storage. Even a full pod leaves the onboard hold free.'});
  loadouts[f.name].forEach((gun,index)=>{
    if(!gun)return;
    const d=bench.guns[gun];
@@ -347,9 +347,11 @@ function updateBill(){
     ' Flight fuel and ammunition are separate.</p>'+
     section('Work',number(Math.round(work/60)))+
     (vve?'<dl>'+line('Assembly and equipment',Math.round(assembly/60))+line('Vehicle parts',Math.round(work/60)-Math.round(assembly/60))+'</dl>':'');
- const {payload,podMass}=freeCargo(f,extras);
- $('bill').innerHTML+=section('Cargo left',number(payload)+' kg')+
-    '<p class="fine">After the selected upgrades'+(podMass?' and a full '+number(podMass)+' kg pod':'')+'. Allow room for ammunition and any guns loaded from the colony.</p>';
+ const {payload,podCapacity}=freeCargo(f,extras);
+ $('bill').innerHTML+=section('Onboard space left',number(payload)+' kg')+
+    '<p class="fine">After the selected upgrades. Leave room for ammunition and guns loaded from the colony.</p>'+
+    (podCapacity?section('Freight pod',number(podCapacity)+' kg')+
+    '<p class="fine">The detachable pod has its own storage. Its '+number(podSpec.frameMass)+' kg frame takes up no cargo space.</p>':'');
  const projectList=Array.from(projects);
  $('path').innerHTML=section('Low Skies research',number(total)+' RP')+
     '<dl>'+projectList.map(id=>line(capFirst(bench.research[id].name),bench.research[id].rp)).join('')+'</dl>'+
@@ -360,8 +362,8 @@ $('costView').onchange=updateBill;
 function freeCargo(f,extras){
  const support=extras.find(d=>d.id==='kit0')?.amount||0;
  const gunMass=extras.reduce((n,d)=>n+(d.mass||0),0);
- const podMass=extras.some(d=>d.id==='pod')?podSpec.capacity+podSpec.frameMass:0;
- return {payload:f.cargo+support-gunMass-podMass,podMass};
+ const podCapacity=extras.some(d=>d.id==='pod')?podSpec.capacity:0;
+ return {payload:f.cargo+support-gunMass,podCapacity};
 }
 const cargoChart=$('cargoChart');
 let cargoMode='stock';
@@ -379,8 +381,8 @@ function compareHolds(mode){
  $('cargoMetric').textContent=mode==='plan'?'Cargo left':'Capacity';
  $('cargoNotes').textContent={
    stock:'Empty holds before installing weapons or cargo supports.',
-   rack:'Cargo supports installed on each Low Skies helicopter. The Trestle pod still holds '+number(podSpec.capacity)+' kg.',
-   plan:'Space left after your Workshop selections. A selected pod counts as full, including its '+number(podSpec.frameMass)+' kg frame. Allow room for ammunition and loose weapons.'
+   rack:'Onboard storage with cargo supports fitted to each Low Skies helicopter.',
+   plan:'Onboard space after your selected upgrades. Allow room for ammunition and any colony guns.'
  }[mode];
  $('cargoRows').innerHTML=entries.sort((a,b)=>a.cargo-b.cargo).map(f=>
    '<tr data-model="'+f.name+'" class="'+(f.ref?'reference':f.name===aircraft.name?'chosen':'')+'">'+

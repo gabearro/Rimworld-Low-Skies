@@ -23,6 +23,15 @@ function image(id) {
 }
 assert.equal(fleet.length,5);
 const views=['north','east','south','west'];
+assert.equal(paths('Wrecks').length,20);
+for(const id of ['Gouge','Scrape']){
+ const mark=image('Effects/'+id);assert(mark.pad>0 && mark.visible>5000 && mark.h>2*mark.w,id);
+}
+for(const f of fleet)for(const view of views){
+ const wreck=image('Wrecks/'+f.name+'_'+view);
+ const original=image('Hulls/'+f.name+'/'+f.name+'_'+view);
+ assert(wreck.w===original.w && wreck.h===original.h && wreck.pad>0 && wreck.visible>original.visible*.42,'Check '+wreck.id);
+}
 const guns={Swivel:[1.12,241.75],Belt:[1.32,246.75],Hammer:[1.32,248],Lance:[1.32,250.5],Salvo:[1.44,243]};
 const readPart=id=>PNG.sync.read(fs.readFileSync(path.join(root,id+'.png')));
 const gunArt=Object.fromEntries([...Object.keys(guns),'Socket'].map(n=>[n,readPart('Equipment/'+n)]));
@@ -130,7 +139,7 @@ for(const name of ['Puff','Foam','Debris']){
  container(box,4);
  const bounds=(nodes,axis)=>{
    const coords=nodes.flatMap(node=>node.vertices.map(v=>v[axis]));
-   return [Math.min(...coords),Math.max(...coords)];
+   return coords.reduce(([lo,hi],x)=>[Math.min(lo,x),Math.max(hi,x)],[Infinity,-Infinity]);
  };
  const center=(node,axis)=>bounds([node],axis).reduce((a,b)=>a+b)/2;
  const legs=hull.nodes.filter(n=>n.name==='support-leg');
@@ -153,6 +162,10 @@ for(const name of ['Puff','Foam','Debris']){
    const [lo,hi]=bounds(box.nodes,axis);
    assert(Math.abs(hi-lo-geo.Trestle.freight.span[i])<.001,'Wrong sling clearance');
  }
+ const damaged=require('./impact-pod.cjs').damaged(hull.f,4);
+ const anchors=m=>m.nodes.filter(n=>n.name==='pod-eye').map(n=>n.vertices);
+ assert.deepEqual(anchors(damaged),anchors(box),'The dents have displaced a lifting eye');
+ for(const i of [0,1])assert.deepEqual(bounds(damaged.nodes,i),bounds(box.nodes,i),'Damaged pod no longer clears the hooks');
  const {render}=require('./Model/project.cjs');
  const combined=new Scene(hull.f);
  combined.nodes=[...hull.nodes,...box.nodes];
@@ -166,9 +179,9 @@ for(const name of ['Puff','Foam','Debris']){
 }
 // The last millimetres of a lift switch from a free-standing pod to the
 // regular VF cargo layer. Compare the projected silhouettes in cell units.
-for(const v of views){
+for(const prefix of ["","Damaged"])for(const v of views){
  const crane=geo.Trestle,across=v==='east'||v==='west';
- const [locked,loose]=['Sling','Pod'].map(n=>readPart('Cargo/'+n+'_'+v));
+ const [locked,loose]=['Sling','Pod'].map(n=>readPart('Cargo/'+prefix+n+'_'+v));
  const [x,z]=crane.views[v].podCenter;
  const [w,h]=across?crane.draw.slice().reverse():crane.draw;
  const [bw,bh]=across?crane.freight.canvas.slice().reverse():crane.freight.canvas;
@@ -181,7 +194,7 @@ for(const v of views){
     if(a||b)count++;
     if(a&&b)same++;
  }
- assert(same/count>.99,'Pod changes size or position at the '+v+' locks');
+ assert(same/count>.99,prefix+' pod changes size or position at the '+v+' locks');
  const hook=crane.views[v].hook;
  assert(Math.abs(hook[0]-x)<.00025 && Math.abs(hook[1]-z-32*.62*crane.craneUnit)<.0005,'Incorrect crane elevation');
 }
@@ -195,4 +208,4 @@ for(const kind of ['Single','Double'])for(const name of ['Bay','Sill','Slide']){
 assert(image('Equipment/Flash').pad>0,'Check muzzle flash edge');
 assert(image('Equipment/Exhaust').extent>140,'Check rocket motor plume');
 assert(image('Cabin/RescueBay').hue===0,'Rescue doorway should stay neutral');
-console.log('Verified 20 hulls, 20 Vehicle Framework masks, 5 rotors, 8 cargo views, 8 winch layers, 38 icons, 7 cabin layers, 17 shadow masks and 3 downwash textures.');
+console.log('Verified 20 hulls, 20 wrecks, 20 Vehicle Framework masks, 5 rotors, 16 cargo views, 8 winch layers, 38 icons, 7 cabin layers, 17 shadow masks and 3 downwash textures plus 2 skid marks.');
