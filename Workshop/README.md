@@ -1,6 +1,6 @@
 # Low Skies on the Steam Workshop
 
-[Private Steam item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.5.0.txt) · [Private release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.5.0) · [Launch drafts](Launch/README.md)
+[Private Steam item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Workshop text](Description.bbcode) · [Change notes](Changes-1.6.0.txt) · [Private release](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.6.0) · [Launch drafts](Launch/README.md)
 
 I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.
 
@@ -25,7 +25,7 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 | ![Shrike shooting through its side door](Gallery/05-Shrike-door-fire.gif) | ![Kestrel launching a rocket](Gallery/06-Kestrel-rocket.gif) |
 | [![Weapon and aircraft compatibility](Gallery/07-Weapons.png)](Gallery/07-Weapons.png) | [![Colony guns and aircraft upgrades](Gallery/08-Hardpoints.png)](Gallery/08-Hardpoints.png) |
 
-**Customize** installs a dedicated weapon on a parked helicopter. **Load cargo → Fit weapons** still works for a compatible colony gun. [See a Kestrel carrying both](Screens/Mixed.png).
+**Customize** installs a dedicated weapon on a parked helicopter. **Load cargo → Fit weapons** accepts any reusable ranged weapon. [See a Kestrel carrying both](Screens/Mixed.png).
 
 ## Insertion and extraction
 
@@ -52,7 +52,9 @@ Shrike and Lantern reach 6 cells. Gannet reaches 9. Troops arrive drafted. Keep 
 
 [![Standard play and Combat Extended ammunition](Gallery/18-Ammunition.png)](Gallery/18-Ammunition.png)
 
-Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the factory limits, capacities with supports and weight left in each plan. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Workshop.html) includes all the media and the current and future text for review.
+Open **Ammo** beside a mount to use the [CE ammunition picker](Screens/Ammo.png). See [both wings](Screens/Selected-ammo.png) with one gun set to switch on reload and the other waiting for its selected round.
+
+Download [Hangar.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Hangar.html) and open it locally to turn, paint and arm each model. The Workshop tab calculates parts, work, research and cargo space for the selected installations. Choose [Compare cargo](Screens/Cargo.png) for the factory limits, capacities with supports and weight left in each plan. [Workshop.html](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Workshop.html) includes all the media and the current and future text for review.
 
 ## Updating the same item
 

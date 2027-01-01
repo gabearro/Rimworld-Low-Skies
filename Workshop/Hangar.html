@@ -443,15 +443,16 @@ body:has(#cargoChart[open]){overflow:hidden}
    <div>
     <h2>Arm the crew</h2>
     <p><b>Aircraft weapons.</b> Park and open <b>Customize</b>. Research Lantern for the Rill, Gannet for the Rasp, Shrike for the Borer and Aircraft rockets for the Thistle. Choose the weapon on a compatible hardpoint. A mechanic brings the parts and installs it. The Kestrel’s two wings are independent.</p>
-    <p><b>Colony guns.</b> Use <b>Load cargo</b> for a compatible repeating direct-fire gun. Wait for hauling to finish. Choose <b>Fit weapons</b> and a free hardpoint while parked. The gun stays in cargo. Remove an installed upgrade through Customize to free that hardpoint.</p>
-    <p>Both kinds count toward payload. One mount gunner operates the fitted guns. Door shooters use their own equipped firearms.</p>
-    <p>Click a fire command for a manual target. A hostile can be tracked. A ground cell gets one burst. The two automatic switches are independent. <b>Cease fire</b> clears orders and switches both off.</p>
+    <p><b>Colony guns.</b> Use <b>Load cargo</b> for any reusable ranged weapon. A launcher that you can reload qualifies. A single-use launcher does not. Wait for hauling to finish. Choose <b>Fit weapons</b> and a free hardpoint while parked. The gun stays in cargo. Remove an installed upgrade through Customize to free that hardpoint.</p>
+    <p>Both kinds count toward total payload. A colony gun has no separate weight limit. One mount gunner operates the fitted guns. Door shooters use their own equipped firearms.</p>
+    <p>Click a fire command for a manual target. A hostile can be tracked. A ground cell gets one burst. Give direct orders for explosive, overhead and beam attacks. The two automatic switches are independent. <b>Cease fire</b> clears orders and switches both off.</p>
     <p><b>Fire rocket</b> turns the aircraft to line up the selected target without changing its flight path. The short yellow line points along the pod and turns red when lined up. A Thistle fires straight out of its center tube. A Kestrel carrying two pods lines them up in sequence. Check the blast area before each order.</p>
     <h2>Door shooters</h2>
     <p><b>Open doors</b> reveals the cabin. <b>Door fire</b> and <b>Auto doors</b> open it too. A ground shot hitting the aircraft from the side can wound a rider in that opening. The crew panel marks exposed seats. <b>Close doors</b> brings the riders inside and leaves the mounted guns active.</p>
     <p>Hover for steadier aim. Follow each aim line back to the barrel that will fire. A lone shooter can cross to the other door. Crews with riders on both sides use the openings facing their targets.</p>
     <h2>Ammunition</h2>
-    <p>Without CE, each Thistle shot consumes one high-explosive shell from cargo. The other guns need no loose ammunition. With CE ammunition active, check the panel for matching rounds. Door shooters use their magazines and personal supply before shared cargo. Fitted guns reload from cargo.</p>
+    <p>Without CE, each Thistle shot consumes one high-explosive shell from cargo. The other three aircraft guns need no loose ammunition. Door shooters with CE use their magazines and personal supply before shared cargo.</p>
+    <p>With CE ammo on, click <b>Ammo</b> beside a mount in <b>Fit weapons</b> or the airborne <b>Crew panel</b>. Pick a supported round or let the gunner use available ammunition. Each wing remembers its choice. Changing types clears the current order. On reload, unused rounds return to cargo. A mount waits when the selected type runs out.</p>
     <p>If CE’s ammunition system is disabled, the crew still needs time to reload. You can leave loose cartridges and rockets at home.</p>
     <h2>Insert and extract a squad</h2>
     <p>Hover within six cells in a Shrike or Lantern, or nine in a Gannet. The Lantern and Gannet can extend their reach by two cells with a long hoist.</p>
@@ -1304,7 +1305,7 @@ function showSpecs(){
   const facts=[
    ['Seats',(2+f.doors+f.cabin+f.litter)+' total · '+f.doors+' door '+(f.doors===1?'shooter':'shooters')],
    ['Cargo',f.cargo.toLocaleString('en-US')+' kg'],
-   ['Weapon mounts',f.mounts+' × '+f.massLimit+' kg'],
+   ['Weapon mounts',f.mounts===2?'2 independent':'1'],
    ['Landing site',f.foot[0]+' × '+f.foot[1]+' cells']
   ];
   if(f.winch)facts.push(['Squad winch',f.winch+' cells'+(f.litter?' · '+f.litter+(f.litter===1?' litter':' litters'):'')]);
@@ -1451,7 +1452,7 @@ const rows=[
   ['Depart','Leave map','Fly directly to another world tile. Only the crew and cargo aboard will leave. You can fly over the next map or choose an ordinary landing.']
  ]],
  ['Fire orders','A red sight assigns a target. A muzzle flash toggles automatic fire.',[
-  ['Mount','Mount fire','The mount gunner uses fitted direct-fire guns. Select a hostile to track it, or a cell for one burst.'],
+  ['Mount','Mount fire','The mount gunner uses fitted weapons. Order explosives and beams manually. Select a hostile to track it, or a cell for one burst.'],
   ['AutoMount','Auto mounts','Fitted guns engage visible hostiles automatically when free. Explosive rounds require a direct order.'],
   ['Doors','Door fire','Open the doors and have riders fire their equipped guns. Only riders with a clear shot can fire.'],
   ['AutoDoors','Auto doors','Open the doors and engage visible hostiles between manual orders. Use Close doors to end exposure.'],
@@ -1459,8 +1460,8 @@ const rows=[
   ['Cease','Cease fire','Close the doors, cancel targets and reloads, and switch off automatic fire.']
  ]],
  ['Crew and doors','Riders in open doors are exposed to ground fire.',[
-  ['Fit','Fit weapons','Use Load cargo for a colony gun. Choose a free mount, then the gun. For aircraft weapons, park and open Customize.'],
-  ['Panel','Crew panel','Check assigned crew, which side they occupy, exposure, ammunition and shots fired.'],
+  ['Fit','Fit weapons','Use Load cargo for any reusable ranged weapon. Choose a free mount, then the gun. For aircraft weapons, park and open Customize.'],
+  ['Panel','Crew panel','Check crew, exposure and shots fired. Choose Ammo for each mount to set a specific CE round in flight.'],
   ['Open','Open doors','Reveal the cabin without a fire order. Ground fire from that side can hit the actual rider. Their worn armor still applies.'],
   ['Seal','Close doors','Pull riders inside and cancel door orders. Mounted weapons retain their targets.']
  ]],

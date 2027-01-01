@@ -60,6 +60,9 @@ def check_text():
         assert f"{craft['cargo']:,} kg" in section, header
     for text in [listing, ingame]:
         assert 'Compatible with Combat Extended (CE).' in text.splitlines()[0]
+        assert 'any reusable ranged weapon' in text.lower() and 'total payload' in text.lower()
+        assert 'limit per mount' not in text and 'Most repeating guns' not in text
+        assert 'unused rounds' in text and 'Ammo' in text
         assert 'I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.' in text
         for craft in fleet.values():
             assert craft['code']+' '+craft['name'] in text
@@ -73,7 +76,7 @@ def check_text():
     code += (root / 'Mod/1.7/Languages/English/Keyed/FlightOrders.xml').read_text()
     for title in ('Stay airborne', 'Fly to', 'Orbit', 'Hover', 'Leave map', 'Lift off',
                   'Door fire', 'Mount fire', 'Auto doors', 'Auto mounts', 'Close doors',
-                  'Insert squad', 'Extract squad', 'Stop squad', 'Customize', 'Load cargo', 'Fit weapons', 'Fire rocket', 'Hoist pawn', 'Lower pawn',
+                  'Insert squad', 'Extract squad', 'Stop squad', 'Customize', 'Load cargo', 'Fit weapons', 'Ammo', 'Use available ammunition', 'Fire rocket', 'Hoist pawn', 'Lower pawn',
                   'Pack freight', 'Hook pod', 'Lower pod', 'Unload freight', 'Hold winch', 'Crew panel'):
         assert '[b]'+title+'[/b]' in listing and title in code, title
     print(version, '• Game descriptions, dependencies, BBCode, controls and launch drafts verified.')
@@ -152,7 +155,6 @@ def check_vectors():
         assert model in groups[1][name]
         section = 11 if name in ('Gannet','Lantern') else 14 if name == 'Trestle' else 4
         assert model in groups[section][name]
-        assert str(motor['massLimit'])+' kg' in listing
         parts = data['kits'][name]['refits']
         assert len(parts) == 3
         labels = groups[17][name]
@@ -177,6 +179,8 @@ def check_vectors():
         assert data['research'][weapon['project']]['name'].startswith(labels[-1])
         assert ' '.join(groups[18]['Ammo'+key]) == labels[0]+' '+rounds[node.findtext('.//ammoSet')]
     assert {'NoCE','Disabled','Enabled'} <= set(groups[18])
+    assert 'reusable ranged weapon' in ' '.join(groups[8]['ColonyGun'])
+    assert 'Choose Ammo' in ' '.join(groups[18]['Enabled'])
     print(count, 'labels checked against layout bounds, flight equipment, research, 15 airframe upgrades, 17 hardpoint choices and CE ammunition.')
 
 

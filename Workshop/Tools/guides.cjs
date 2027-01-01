@@ -230,7 +230,7 @@ guide(8,'Hardpoints','Two ways to fit a gun',()=>{
  group('ColonyGun',()=>{
   icon('UI/Fit',986,608,125);
   left(1083,622,'Colony gun',54,700,ink,467);
-  lines(929,719,['Use Load cargo. Then pick','a free hardpoint and a','gun in Fit weapons.'],49,57,622,'start');
+  lines(929,719,['Load any reusable ranged','weapon into cargo. Pick a','mount in Fit weapons.'],49,57,622,'start');
  });
 });
 guide(9,'Tactics','Insert and extract a squad',()=>{
@@ -374,7 +374,7 @@ guide(18,'Ammunition','What ammo do I need?',()=>{
     else left(1142,y+15,ammo,44,600,ink,421);
   });
   line(790,741,1556,741);
-  lines(790,801,['Using generic ammo? Check the','Crew panel for the right rounds.'],44,53,754,'start',600,dim);
+  lines(790,801,['Choose Ammo in the Crew panel','to set each mount’s rounds.'],44,53,754,'start',600,dim);
  });
 });
 if(output.some(row=>row.size>999999||row.overs.length))throw new Error('Review guide size or text bounds.');

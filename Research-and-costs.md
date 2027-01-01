@@ -1,4 +1,4 @@
-# Low Skies 1.5.0 · Research and equipment
+# Low Skies 1.6.0 · Research and equipment
 
 Search for **Lantern** in Research Tree or open the **Low Skies** tab in the standard interface. Build under **Architect → Vehicles**. Use **Workshop** in Hangar.html for a custom bill of materials.
 
@@ -155,7 +155,7 @@ Either combat system uses the same installation costs. Rill fits every model, Ra
 
 A Kestrel with a Borer and a Thistle uses 57 kg for its guns and has 143 kg free, or 183 kg with ammunition lockers. A Trestle with a full pod and a Rasp has 38 kg free, or 438 kg with bracing. Reserve space for ammunition and any loose guns.
 
-An existing colony gun costs no additional construction materials to fit. Use **Load cargo** and **Fit weapons** on a free hardpoint. The gun still occupies cargo space. This also applies to loose aircraft weapons made before 1.5.0.
+Any reusable ranged weapon from your colony costs no extra materials to fit. Only the aircraft’s total payload limits the weight of a colony gun. Use **Load cargo** and **Fit weapons** on a free hardpoint. The gun still occupies cargo space. This also applies to loose aircraft weapons made before 1.5.0.
 
 Work is shown at standard speed and rounded to the nearest displayed unit. Advanced means advanced components. The base totals exclude the work of producing ordinary resources like steel and components.
 

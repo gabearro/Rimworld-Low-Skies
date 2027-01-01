@@ -1,4 +1,4 @@
-# Low Skies 1.5.0
+# Low Skies 1.6.0
 
 **RimWorld 1.7 · Compatible with Combat Extended**
 
@@ -10,11 +10,18 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 
 Low Skies adds five original helicopters. Fly over the map, circle a raid, let your crew shoot through the open doors, drop off a squad, recover the wounded or bring a loaded cargo pod home. Paint all five with Vehicle Framework.
 
-[Private Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Low-Skies-Gameplay.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.5.0)
+[Private Workshop item](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Low-Skies-Gameplay.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.6.0)
 
 [Install](#install) · [Fleet](#fleet) · [Research and prices](Research-and-costs.md) · [Raids](#raiding-without-a-landing) · [Weapons](#weapons) · [Squad orders](#squad-orders) · [Freight](#rescue-and-freight) · [Build](#build-from-this-source) · [Testing](TESTS.md)
 
-## What changed in 1.5.0
+## What changed in 1.6.0
+
+* Fit any reusable ranged weapon from cargo on any free hardpoint. A bow, a beam graser and a heavy autocannon all qualify. The aircraft’s total payload limit still matters.
+* With Combat Extended ammunition enabled, use **Ammo** to [choose rounds for each mount](Workshop/Screens/Ammo.png). Carry both FMJ and AP and you can give each Kestrel wing a different job.
+* If you select a round that runs out, that gun waits for more. Choose **Use available ammunition** to let the gunner pick from compatible stock again.
+* A ground fire underneath a high hover no longer blocks **Leave map**. Fire on the airframe, a burning launch pad and attached explosives still prevent takeoff.
+
+### Changes in 1.5.0
 
 * **Insert squad** and **Extract squad** move selected colonists one by one on the Shrike, Lantern and Gannet. Soldiers arrive drafted on separate cells. Single lifts and casualty recovery are still available.
 * **Customize** installs the Rill, Rasp, Borer and Thistle directly on compatible aircraft. The Kestrel has two independent hardpoints. **Load cargo → Fit weapons** still works for ordinary guns and loose aircraft weapons from an older colony.
@@ -56,7 +63,7 @@ To preview the hardware, open **Hangar.html** from the release or rebuild it usi
 
 ## Install
 
-Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.5.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
+Choose one installation. For Steam, subscribe to the private Workshop item and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.6.0/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
 
 1. Extract **Low-Skies.zip** into the game's **Mods** directory. Check for `Mods/LowSkies/About/About.xml` and avoid a second nested LowSkies directory. The source archive is for development.
 2. Enable Harmony, Core, the expansions you use, Vehicle Framework and then Low Skies. If you have Vanilla Vehicles Expanded, load it and its requirements before Low Skies. If you play with Combat Extended, enable one CE installation after Low Skies. The CE assembly and armor patch load automatically. Vanilla Vehicles Expanded is optional.
@@ -120,11 +127,11 @@ Every aircraft has a pilot seat and a separate mount gunner seat. The seat count
 
 | Aircraft | Seats | Door shooters | Cargo | Mounts | Pad | Specialty |
 | --- | ---: | ---: | ---: | --- | --- | --- |
-| L-3 Lantern | 7 | 1 | 225 kg | 1 × 8 kg | 3 × 5 | 6-cell hoist and two litters |
-| G-8 Gannet | 10 | 2 | 600 kg | 1 × 13 kg | 3 × 7 | 9-cell hoist, one litter and shallow water landings |
-| T-12 Trestle | 5 | 1 | 2,150 kg | 1 × 13 kg | 3 × 9 | 7-cell hook for a detachable freight pod |
-| S-14 Shrike | 9 | 4 | 450 kg | 1 × 32 kg | 3 × 7 | Armored transport with a 6-cell troop winch |
-| K-22 Kestrel | 3 | 1 | 200 kg | 2 × 32 kg | 3 × 7 | Coaxial attack aircraft with two hardpoints |
+| L-3 Lantern | 7 | 1 | 225 kg | 1 | 3 × 5 | 6-cell hoist and two litters |
+| G-8 Gannet | 10 | 2 | 600 kg | 1 | 3 × 7 | 9-cell hoist, one litter and shallow water landings |
+| T-12 Trestle | 5 | 1 | 2,150 kg | 1 | 3 × 9 | 7-cell hook for a detachable freight pod |
+| S-14 Shrike | 9 | 4 | 450 kg | 1 | 3 × 7 | Armored transport with a 6-cell troop winch |
+| K-22 Kestrel | 3 | 1 | 200 kg | 2 | 3 × 7 | Coaxial attack aircraft with two hardpoints |
 
 ## On the map
 
@@ -169,7 +176,19 @@ A weapon reduces the available payload by its mass. The game accounts for the ou
 
 Load a gun through **Load cargo** and wait for a hauler. While parked, open **Fit weapons**, choose an empty mount and pick the item. The physical weapon stays in cargo and counts toward the limit. Unfitting it leaves the gun aboard. Unloading it frees the mount. A mount gunner can operate both Kestrel hardpoints. A door shooter uses their own equipped weapon. Unoccupied stations cannot fire.
 
-Ordinary repeating direct-fire guns use the standard shooting verb for the active combat system. Single-use weapons, artillery, thrown weapons, special abilities, beams and custom firing verbs are excluded. Check the fit menu for the particular item. The per-mount limits are 8 kg on Lantern, 13 kg on Gannet and Trestle, and 32 kg on Shrike and Kestrel.
+Every free hardpoint accepts any reusable ranged weapon in cargo. There is no separate weight limit for a colony gun. A reloadable launcher with a one-round magazine qualifies. A launcher that destroys itself when fired does not. Reusable grenades qualify in the base game. A mod that turns them into single-use items changes their eligibility.
+
+The gunner uses the regular attack. Secondary abilities stay with the gun. Give **Mount fire** orders for explosives, overhead shots, beams and other special attacks. Check the crew panel for the range and **Manual** flag. CE’s binocular radio marks a target for a friendly mortar on the same map. It cannot shoot ammunition. Door shooters need personal direct-fire guns.
+
+### Choose ammunition
+
+Open **Fit weapons** on the ground or **Crew panel** in local flight. Click **Ammo** beside the mount. The list shows what the weapon takes with your CE settings, how many of each type are in cargo and what is in the magazine. Click an info button to compare rounds. Each mount remembers its own choice through saving, loading and travel.
+
+* **Use available ammunition** is the default. The gunner uses the loaded magazine first and can reload from other compatible stock.
+* **Pick a specific round** to use that type exclusively. Changing types clears that mount’s current fire order. Give a new order or enable automatic fire for an eligible weapon. The gunner exchanges rounds during the next reload. Unused rounds go back into the helicopter’s cargo. If the chosen type is missing, the current magazine stays aboard and the gun waits.
+* **Unfit** leaves the weapon and its magazine in cargo and clears the mount’s choice. A replacement starts on automatic ammunition selection. Target selection is controlled separately.
+
+[See both Kestrel mounts](Workshop/Screens/Selected-ammo.png). The left gun has AP loaded and FMJ selected for the next reload. The right gun is waiting for AP.
 
 **Upgrading an existing save.** Existing loose guns stay usable and keep their original cargo identity. Old production orders still refer to the correct weapon. New installations start in Customize. Remove any older production orders you no longer want.
 
@@ -188,10 +207,10 @@ Hovering gives the crew steadier aim. Movement increases spread and aiming time.
 
 **Mount fire** and **Door fire** issue independent orders. Select a visible hostile to track it, or a cell for one burst. Each group has an automatic switch. **Cease fire** clears orders and switches both off. Range, line of sight and roofs matter. A gun waits if its view is blocked during an orbit. The helicopter remains visible over unrevealed ground and cannot shoot through the ridge.
 
-**Fire rocket** orders one shot per ready pod. The pilot turns the nose to bring the rail onto the target while keeping your hover, route or orbit. With two pods, the pilot lines up the two tubes in succession. Watch for **Lining up** in the crew panel. The selected helicopter shows a short yellow line along the tube until it can draw a red line to the target. Turning changes which door shooters can see their target. Once launched, a rocket is unguided. Dispersion and CE ballistics still apply. Automatic targeting skips explosive rounds. Keep the flight path and blast area clear.
+**Fire rocket** orders one shot per ready pod. The pilot turns the nose to bring the rail onto the target while keeping your hover, route or orbit. With two pods, the pilot lines up the two tubes in succession. Watch for **Lining up** in the crew panel. The selected helicopter shows a short yellow line along the tube until it can draw a red line to the target. Turning changes which door shooters can see their target. Once launched, a rocket is unguided. Dispersion and CE ballistics still apply. Automatic targeting skips explosives, overhead rounds and special attacks. Keep the flight path and blast area clear.
 
 * **Without CE** the guns use standard game projectiles. Each Thistle shot consumes one high-explosive shell from cargo.
-* **With CE ammunition enabled** the crew uses CE projectiles and the current ammunition sets. Aircraft equipment draws from cargo. A personal weapon uses its actual magazine. Door shooters draw loose ammunition from their own inventory first, then cargo. Check **Crew panel** and the **Ammo** menu to see what the current settings accept. Loaded magazines retain their cartridge type until emptied.
+* **With CE ammunition enabled** use the [per-mount picker](#choose-ammunition) to see the current sets. Fitted weapons feed from cargo. Door shooters use their equipped magazines, then personal stock, then cargo.
 * **With CE ammunition disabled** no loose rounds or warheads are required. Magazine reloads still take time. Generic ammunition follows CE’s current sets.
 
 ## Squad orders

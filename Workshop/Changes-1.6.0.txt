@@ -1,0 +1,10 @@
+Low Skies 1.6.0 for RimWorld 1.7
+
+• Fit any reusable ranged weapon from cargo on any free hardpoint. The helicopter’s total payload still applies. Reloadable launchers qualify, single-use weapons stay in cargo.
+• With CE ammunition enabled, choose Ammo beside each mount. See supported rounds, cargo counts and the loaded magazine. Set the two Kestrel wings independently, even in flight.
+• A mount waits if its selected type runs out. Changing types clears that mount’s fire order. The gunner returns unused rounds to cargo on the next reload. Choose Use available ammunition for automatic selection.
+• Your ammunition choices survive a save and reload. Unfitting a weapon leaves it and its magazine in cargo.
+• Keep using Customize for the Rill, Rasp, Borer and Thistle. Order explosives, overhead attacks and beams manually.
+• A ground fire beneath a hovering helicopter no longer blocks Leave map. A burning pad, an attached fire or an onboard explosive still prevents takeoff.
+
+Requires Harmony and Vehicle Framework. Combat Extended is optional.

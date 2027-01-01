@@ -1,10 +1,10 @@
-# Low Skies 1.5.0 game checks
+# Low Skies 1.6.0 game checks
 
 The game tests used a disposable RimWorld 1.7.5041 rev1065 installation and separate save data on macOS. Harmony 3.0.5.0 and Vehicle Framework 1.7.2537 rev31438 were present throughout. The test driver was a separate mod. The gameplay ZIP contains no driver, test profile, game binaries or Workshop dependencies.
 
 ## Coverage
 
-Version 1.5.0 uses the same four weapon profiles for paid VF upgrades and existing loose guns. Keep the two paths under test. Exercise both one- and two-hardpoint aircraft, the three winch-equipped models, and the remaining models with their original roles. The test driver runs only with the explicit Quicktest arguments below.
+Since 1.5.0 Low Skies has used the same four weapon profiles for paid VF upgrades and existing loose guns. Keep the two paths under test. Exercise both one- and two-hardpoint aircraft, the three winch-equipped models, and the remaining models with their original roles. The test driver runs only with the explicit Quicktest arguments below.
 
 When the crew is airborne, test the controls before issuing an order, partway through a lift and after the last handoff. Confirm one owner per person and item, the original crew and weapons, draft state, timing, ground position, cable direction, free seats, automatic landing locks and the actual emergency reason. In particular, a hovering helicopter can overlap the ground cell of a drafted pawn without pushing them off the pickup point.
 
@@ -16,6 +16,13 @@ The scenarios below use a fresh colony or an explicit reload of that scenario’
 
 | Test family | Checks |
 | --- | --- |
+| `mountpacks` | Use a temporary charge component in vanilla and a four-shot pack definition with and without loose returns in CE. Check every charge and spare item. With CE enabled, use `mountpackscalibers` to verify a variable-caliber weapon, per-verb exclusions and the balance when changing sets. |
+| `mounthazard` | Compare takeoff on a burning pad, departure above a surface fire and attached hazards. Replay a previous airborne raid above fire with `raidmenusaveworldstoresrefitintegratedreplayoverfire`. |
+| `mountlist` | Create each carried ranged weapon and fit and unfit it on every airframe. Reject consumables, duplicates and incompatible rounds. Compare choices to each real CE component and exercise every offered selection. |
+| `mountswitch` | Load two rifles, change from a partly full magazine, request the last stack from both wings and verify physical ammunition balance. Open the picker, save during reload, resume, fire, land and unfit. Test vanilla and ammo off separately. |
+| `mountrange` | Give real in-flight fire orders to a mixed fleet. Check the gun remains aboard and count every round. Use `alternate` for alternate ammunition. Trace hits and abort on a flight emergency. |
+| `mountsweep` | Fire each weapon and available cartridge on a component test range. Use a parked helicopter, a simulated muzzle at flight height, real inventory, ammunition and projectile launches. No targeting or crew scheduler runs in this test. |
+| `arsenal` | Inventory the active firing verbs, ownership, range, projectile types and components without consuming anything. |
 | `catalog` | Test initial designator locks and recipe visibility, follow the seven research projects, complete five paid frames, check installed VVE part recipes and open VF Customize. Look up the actual nodes when Research Tree is active. |
 | `commission` | Supply five frames and a freight pod using normal stack sizes. Withhold the last unit, reject a worker one level below each skill threshold, then start the real frame job at the threshold. Only the remaining labor is accelerated. Keep developer god mode off. |
 | `refits` | Order all 15 nodes through VF, pay each ingredient, exercise launch interlocks, reload all five airborne and another mid-refit, verify range and stat gains, then remove in reverse order. Test a delivery of extra cargo during removal and another attempt while fully loaded. |
@@ -42,12 +49,12 @@ The scenarios below use a fresh colony or an explicit reload of that scenario’
 | `guardemergency` | Actually empty a tank, destroy each critical component, hold controls at zero or remove a pilot. Verify immediate or confirmed descent with a reason and a safe handoff. `guardsavecheck` and `guardemergencysavefuel` reload during a pilot check and a real emergency. The `death`, `savedeath` and `mental` cases exercise specific pilot failures. `guardrelief` moves another crew member into the empty seat before the next flight tick. |
 | `raidmenu` | Select a generated settlement through VF’s actual targeting menu. Verify one new choice, matching punctuation, the original landing options, a crewed hover at the map edge, manual orders during orbit, direct departure and a return in a hover. |
 | `raidmenusaveworld` | Save and reload during the initial takeoff animation, in world flight and during a raid orbit. Compare each crew member and weapon by unique ID. |
-| `raidmenusaveworldstores` | Check fuel at all three reloads and on landing. Count carried ammunition, rounds in magazines and rounds fired at each checkpoint. The pilot must return with fuel spent and all rounds accounted for. Add `refit` to install all three Kestrel upgrades and check them at each reload and arrival. |
+| `raidmenusaveworldstores` | Check fuel at all three reloads and on landing. Append `pinned` for a rifle, a rocket and two explicit cartridge choices. Test shared CE rifle ammunition first, then append `pinnedseparate` instead to give the door shooter and mount different rounds. For each type, count the physical stacks in the hold and the shooter's inventory once, then add rounds in both magazines and rounds fired. The pilot must return with fuel spent and all rounds accounted for. Add `refit` to install all three Kestrel upgrades and check them at each reload and arrival. |
 | `raidmenuairlast` | Depart from local flight with all remaining colonists aboard. Check that the colony continues, the destination stays loaded during flight and the returning aircraft claims its chosen pad only at touchdown. |
 | `raidmenuridge` | Block both muzzles over a ridge, then clear the sight lines. Check that each gun keeps its manual order, fires only after the obstruction clears and leaves the rocket loaded. |
 | `raidmenusitedirect` | Enter a bandit camp in a hover and use the standard VF landing picker to return directly to the chosen home pad. |
 | `raidsiteexpire` | Remove the destination site during world travel. Confirm the crew and equipment transfer to a VF caravan and can fly home again. |
-| `fire` | Craftable weapons, colony guns, direct orders, optional fire, gunner requirement, a single rocket, shared ammunition, collision checks and save continuity. |
+| `fire` | Legacy aircraft weapons, colony guns, direct orders, optional fire, gunner requirement, a single rocket, shared ammunition, collision checks and save continuity. |
 | `cabinsave` | Five crewed aircraft. Verify open and close command art, partial travel, VF exposure, actual seats on reload and separate controls on each ship. Add `north`, `south` or `west` for the other views. |
 | `projection`, `projectionstock` | Tick the game one step at a time. Sample each live round before it advances and compare its displayed start with the actual flash location to within 0.001 cells. Test both mounts, the rocket and the door rifle in a hover and in an orbit. The stock variant fits a colony rifle in place of the cannon. Use a rendered window. |
 | `rail`, `railshrikesweep`, `railtwinsweep` | Fire through the real targeting command. Compare each rocket with the edge of its center tube on the rendered equipment quad. Verify the layer, pilot bearing, forward travel, gradual turns, stationary hover, ammunition use and sequential releases from paired pods. The sweep variants cover eight directions, including behind the helicopter and near a cardinal view change. Use a rendered window. |
