@@ -21,12 +21,14 @@ public sealed class WinchTrip : IExposable
     internal FlightMode order=FlightMode.Hover;
     internal IntVec3 goal=IntVec3.Invalid;
     internal int approach,down,dwell,up,waitId=-1;
-    internal bool pod,litter,picking,attached,reverse;
-    internal int FirstLine=>approach+(pod?12:38);
+    internal bool pod,litter,picking,attached,reverse,fastRope;
+    internal Vector3 ropeFoot;
+    internal const int StepOut=12;
+    internal int FirstLine=>approach+(pod?12:fastRope?24:38);
     internal int Contact=>FirstLine+down;
     internal int Haul=>Contact+dwell;
     internal int Top=>Haul+up;
-    internal int Return=>Top+(pod?12:38);
+    internal int Return=>Top+(pod?12:fastRope?16:38);
     internal int Duration=>Return+approach;
     internal int Transfer=>picking?Contact:Haul;
     public void ExposeData()
@@ -62,6 +64,8 @@ public sealed class WinchTrip : IExposable
         Scribe_Values.Look(ref picking,"picking");
         Scribe_Values.Look(ref attached,"handedOff");
         Scribe_Values.Look(ref reverse,"reverse");
+        Scribe_Values.Look(ref fastRope,"fastRope");
+        if(fastRope)Scribe_Values.Look(ref ropeFoot,"ropeFoot");
     }
 }
 
@@ -82,7 +86,7 @@ public sealed partial class Helicopter
         PayOut((lineTicks-trip.FirstLine)/(float)trip.down) :
         1f-PayOut((lineTicks+trip.spoolFraction-trip.Haul)/trip.up);
     private float HandOff=>trip==null || trip.pod ? 0f : trip.picking ?
-        Ease(1f-(lineTicks-trip.Top)/29f) : Ease(1f+(lineTicks-trip.FirstLine)/29f);
+        Ease(1f-(lineTicks-trip.Top)/29f) : Ease(1f+(lineTicks-trip.FirstLine)/(trip.fastRope?WinchTrip.StepOut:29f));
     private float Boom=>trip==null || trip.pod ? 0f :
         Ease(Math.Min(lineTicks-trip.approach+17,trip.Return-lineTicks+17)/24f);
     private bool LoadOnWire=>trip!=null && (trip.picking?trip.attached:!trip.attached);
@@ -92,6 +96,8 @@ public sealed partial class Helicopter
         trip.clearanceStop?"Reeling in for clearance":
         trip.order!=FlightMode.Hover?"Waiting for lift clearance":
         LinePaused?"Winch held · "+TravelStatus:trip.reverse?"Reeling back":
+        trip.fastRope ? (lineTicks<trip.approach?"Lining up":trip.attached?"Stowing rope":
+            lineTicks<trip.FirstLine?"At the door":"Fast-roping") :
         lineTicks<trip.approach?"Lining up":lineTicks<trip.FirstLine?"Preparing lift":
         lineTicks<trip.Contact?(trip.picking?"Lowering cable":"Lowering load"):
         lineTicks<trip.Haul?(trip.picking?"Securing load":"Unhooking"):
@@ -128,7 +134,7 @@ public sealed partial class Helicopter
         return best<float.MaxValue;
     }
 
-    private bool StartTrip(LiftJob job)
+    private bool StartTrip(LiftJob job,bool fastRope=false)
     {
         line=job;
         lineTicks=0;
@@ -152,6 +158,12 @@ public sealed partial class Helicopter
         trip=new WinchTrip{origin=GroundCenter,station=station,foot=foot,startYaw=yaw,finalYaw=heading,
             pod=pod,picking=picking,litter=!pod && rider.Downed,approach=Math.Max(25,move+10),
             down=picking?empty:loaded,up=picking?loaded:empty,dwell=pod?23:21};
+        if(fastRope){
+            // The rope stays deployed between standing soldiers. Each
+            // descends for 41 ticks, steps clear and frees the line.
+            trip.fastRope=true;trip.ropeFoot=foot;
+            trip.down=41;trip.dwell=1;trip.up=16;
+        }
         if(!pod)SetGroundPose();
         if(job==LiftJob.Rescue && !rider.Downed && rider.jobs!=null){
             // A conscious volunteer waits for the harness. A subsequent
@@ -168,7 +180,7 @@ public sealed partial class Helicopter
     private void SetGroundPose()
     {
         trip.litter=rider.Downed;
-        // A litter seat does not have a VF seat renderer. BodyAngle would
+        // A stretcher seat does not have a VF seat renderer. BodyAngle would
         // ask that renderer for a seated pose when the pawn is inside. Use
         // the pawn's own persistent prone angle for the transition instead.
         trip.groundRoll=trip.litter?rider.Drawer.renderer.wiggler.downedAngle:0f;
@@ -205,7 +217,7 @@ public sealed partial class Helicopter
         if(line==LiftJob.Rescue)return CanHoist(rider) && rider.Position==lineCell &&
             (trip.waitId<0 || rider.Downed || rider.CurJob?.loadID==trip.waitId);
         if(line==LiftJob.Hook)return CanHook(pickup) && pickup.Position==lineCell && pickup.Rotation==podFacing;
-        if(line==LiftJob.Lower)return CanLower(rider,lineCell);
+        if(line==LiftJob.Lower)return trip.fastRope?CanFastRope(rider,lineCell):CanLower(rider,lineCell);
         return line==LiftJob.Release && CanRelease(lineCell,podFacing);
     }
     private bool HandOver()
@@ -256,10 +268,12 @@ public sealed partial class Helicopter
                 Reject(problem!=null?"Reeling in. "+problem:"Lift stopped. The load, landing site or cable path changed.");
             }else if(lineTicks==trip.Transfer){
                 trip.attached=true;
+                if(trip.fastRope)NextOnRope();
             }
         }
+        if(trip.fastRope && trip.reverse && lineTicks==trip.FirstLine-WinchTrip.StepOut)NextOnRope();
         if(trip.order!=FlightMode.Hover && CanLeaveSite)LeaveLiftSite();
-        SwingTick();
+        if(!trip.fastRope)SwingTick();
         if(trip.free){
             // A new flight order replaces the automatic return leg. Keep
             // enough time for the rail and door to retract at either end.

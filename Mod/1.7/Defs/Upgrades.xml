@@ -5,7 +5,7 @@
     <nodes>
       <li>
         <key>LS_Lantern_Rails</key>
-        <label>Litter racks</label>
+        <label>Stretcher racks</label>
         <description>Increases cargo capacity from 225 to 270 kg.</description>
         <icon>LowSkies/Refits/Rack</icon>
         <work>10000</work>

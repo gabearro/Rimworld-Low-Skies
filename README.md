@@ -1,4 +1,4 @@
-# Low Skies 1.9.2
+# Low Skies 1.9.3
 
 **RimWorld 1.7 · Compatible with Combat Extended**
 
@@ -10,9 +10,18 @@ I wanted to fly over a raid and have my pawns shoot out of the helicopter instea
 
 Low Skies adds five original helicopters. Fly over the map, circle a raid, let your crew shoot through the open doors, drop off a squad, recover the wounded or bring a loaded cargo pod home. Paint all five with Vehicle Framework.
 
-[Subscribe on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.2/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.2/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.2/Low-Skies-Gameplay.mp4) · [Crash landings](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.2/Crash-Landings.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.9.2) · [Report a bug](https://github.com/gabearro/Rimworld-Low-Skies/issues)
+[Subscribe on Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) · [Download the mod](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.3/Low-Skies.zip) · [Hangar and cost planner](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.3/Hangar.html) · [Gameplay reel](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.3/Low-Skies-Gameplay.mp4) · [Crash landings](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.3/Crash-Landings.mp4) · [All release files](https://github.com/gabearro/Rimworld-Low-Skies/releases/tag/v1.9.3) · [Report a bug](https://github.com/gabearro/Rimworld-Low-Skies/issues)
 
 [Install](#install) · [Fleet](#fleet) · [Research and prices](Research-and-costs.md) · [Raids](#raiding-without-a-landing) · [Weapons](#weapons) · [Squad orders](#squad-orders) · [Freight](#rescue-and-freight) · [Build](#build-from-this-source) · [Testing](TESTS.md)
+
+## What changed in 1.9.3
+
+* **Seating** now reflects the size of the cabin. The Kestrel seats 3, the Trestle 4, the Lantern 5, the Shrike 10 and the Gannet 13. Everyone aboard an older aircraft keeps their place until they get out.
+* **Passengers** with suitable guns cover the open doors automatically. Use **Door fire** or **Auto doors** to start shooting. There’s no separate seat to assign.
+* **Orbit** takes you to a distant circle at cruise speed. The pilot slows just before the turn and keeps the radius and direction you picked.
+* **Insert squad** uses one fast rope. The pilot holds over the drop zone while soldiers slide down about a second apart. Each lands drafted on a separate cell.
+* **Hoists** now show a winch drum, a steel cable and a canvas harness for standing pawns. A blue cross marks the padded stretcher for the wounded.
+* **Automatic fire** on the Kestrel favors separate targets. Both guns can still engage the same enemy when there’s only one clear shot.
 
 ## What changed in 1.9.2
 
@@ -49,7 +58,7 @@ The Steam and in-game descriptions now link to the [source code](https://github.
 * Follow the skid marks back to scattered supplies. A damaged pod can be picked up with its contents still inside.
 * Running out of fuel between maps opens a crash site. Rescue the crew or get the aircraft flying again. Hostile scavengers may arrive after a warning.
 * The Trestle has a **150 kg onboard hold** and a separate **2,000 kg freight pod**. The braced load frame increases onboard space to **250 kg**. The helicopter keeps its weapons, ammunition and supplies when you drop off the pod.
-* The **Cargo** tab lists the attached pod separately from the onboard hold. The [Hangar](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.2/Hangar.html) planner also shows both capacities.
+* The **Cargo** tab lists the attached pod separately from the onboard hold. The [Hangar](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.3/Hangar.html) planner also shows both capacities.
 * **Updating an existing colony** keeps every item in its original location. A Trestle with more onboard than the new limit can still land. Unload the excess from the aircraft before the next flight. Detaching the pod only removes the freight.
 
 ### Changes in 1.7.0
@@ -87,7 +96,7 @@ The winch takes precedence over stale landing orders. Zero world travel speed al
 
 ### Rescue equipment
 
-The Lantern and Gannet lift colonists through the rescue hatch in a harness or a horizontal litter. The Trestle turns to line up four cables with the lifting eyes on its freight pod. Heavy cargo takes longer to winch aboard.
+The Lantern and Gannet lift colonists through the rescue hatch in a harness or a horizontal stretcher. The Trestle turns to line up four cables with the lifting eyes on its freight pod. Heavy cargo takes longer to winch aboard.
 
 The Trestle’s larger freight pod fills the bay between the landing legs. New pods occupy 3 × 4 cells. Pods and blueprints from older saves keep their original 2 × 3 cells, with the larger shell overhanging the old pad. The placement guide follows the size of the selected pod. Capacity and mass are unchanged.
 
@@ -107,7 +116,7 @@ To preview the hardware, open **Hangar.html** from the release or rebuild it usi
 
 ## Install
 
-Choose one installation. For Steam, subscribe to [Low Skies on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.2/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
+Choose one installation. For Steam, subscribe to [Low Skies on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867508148) and its two dependencies, then follow steps 2–4. For a manual install, use the [gameplay ZIP](https://github.com/gabearro/Rimworld-Low-Skies/releases/download/v1.9.3/Low-Skies.zip). A checkout of the repository also contains a ready-to-play `Mod` folder. Copy that folder as `Mods/LowSkies` if you prefer a local development copy.
 
 1. Extract **Low-Skies.zip** into the game's **Mods** directory. Check for `Mods/LowSkies/About/About.xml` and avoid a second nested LowSkies directory. The source archive is for development.
 2. Enable Harmony, Core, the expansions you use, Vehicle Framework and then Low Skies. If you have Vanilla Vehicles Expanded, load it and its requirements before Low Skies. If you play with Combat Extended, enable one CE installation after Low Skies. The CE assembly and armor patch load automatically. Vanilla Vehicles Expanded is optional.
@@ -157,7 +166,7 @@ Park, open **Customize**, select the supports on the left and choose **Upgrade**
 
 | Aircraft | Supports | Reserve tank | Specialist equipment |
 | --- | --- | --- | --- |
-| Lantern | Litter racks, +45 kg | +30 fuel | Long hoist, 6 to 8 cells |
+| Lantern | Stretcher racks, +45 kg | +30 fuel | Long hoist, 6 to 8 cells |
 | Gannet | Hull braces, +120 kg | +45 fuel | Long hoist, 9 to 11 cells |
 | Trestle | Braced load frame, +100 kg onboard | +60 fuel | Long sling, 7 to 9 cells |
 | Shrike | Armored racks, +90 kg | +50 fuel | Stabilized sight, 20% shorter mounted weapon aim time |
@@ -167,14 +176,14 @@ Park, open **Customize**, select the supports on the left and choose **Upgrade**
 
 ## Fleet
 
-Every aircraft has a pilot seat and a separate mount gunner seat. The seat count below includes both. Clearance is the unrotated ground footprint. Blades and tails overhang it.
+The totals include the pilot, mount gunner and any stretcher spaces. The door gunner count shows how many passengers can fire at once. The pad is the unrotated ground footprint. Blades and tails overhang it.
 
-| Aircraft | Seats | Door shooters | Onboard cargo | Mounts | Pad | Specialty |
+| Aircraft | Seats | Max door gunners | Onboard cargo | Mounts | Pad | Specialty |
 | --- | ---: | ---: | ---: | --- | --- | --- |
-| L-3 Lantern | 7 | 1 | 225 kg | 1 | 3 × 5 | 6-cell hoist and two litters |
-| G-8 Gannet | 10 | 2 | 600 kg | 1 | 3 × 7 | 9-cell hoist, one litter and shallow water landings |
-| T-12 Trestle | 5 | 1 | 150 kg | 1 | 3 × 9 | 7-cell hook for a separate 2,000 kg pod |
-| S-14 Shrike | 9 | 4 | 450 kg | 1 | 3 × 7 | Armored transport with a 6-cell troop winch |
+| L-3 Lantern | 5 | 1 | 225 kg | 1 | 3 × 5 | 6-cell hoist and two stretchers |
+| G-8 Gannet | 13 | 2 | 600 kg | 1 | 3 × 7 | 9-cell hoist, one stretcher and shallow water landings |
+| T-12 Trestle | 4 | 1 | 150 kg | 1 | 3 × 9 | 7-cell hook for a separate 2,000 kg pod |
+| S-14 Shrike | 10 | 4 | 450 kg | 1 | 3 × 7 | Armored transport with a 6-cell troop winch |
 | K-22 Kestrel | 3 | 1 | 200 kg | 2 | 3 × 7 | Coaxial attack aircraft with two hardpoints |
 
 ## On the map
@@ -184,7 +193,7 @@ Every aircraft has a pilot seat and a separate mount gunner seat. The seat count
 * The engine button changes to **Stop** while moving or orbiting. Press it to clear the route and brake to a hover. The engine stays on. The default shortcut is **R**.
 * When stationary, the same button becomes **Turn off**. Press it to land where you’re hovering. A north, east, south or west heading carries through to touchdown. A diagonal heading rounds to a cardinal direction. The engine stays on until touchdown. If a pawn walks onto the pad, the pilot holds position. Stow the winch before landing.
 * To change facing without moving, right-drag from your current tile. Keep the whole footprint clear of roofs, structures, trees, vehicles and pawns. Only Gannet can land on passable shallow water. Deep water is unsuitable for every aircraft. See [emergency landings](#emergency-landing) for pilot loss, fuel exhaustion and critical damage.
-* **Orbit** lets you drag from the center to the rim or click those two points in sequence. The circle shows the actual route. Change direction with the rotation buttons or keys (Q and E by default). Right-click to cancel the preview. Radius ranges from 6 to 25 cells and shrinks near the map edge.
+* **Orbit** lets you drag from the center to the rim or click those two points in sequence. The pilot flies to the nearest part of the circle at cruise speed, then slows for the turn. Change direction with the rotation buttons or keys (Q and E by default). Right-click to cancel the preview. Radius ranges from 6 to 25 cells and shrinks near the map edge.
 * With multiple helicopters selected, a click keeps their spacing. A right-drag spreads them along a line. Use the rotation keys during the drag to set a common heading.
 * **Fuel** uses Vehicle Framework’s gauge and automatic refueling switch. Set the target while flying. Land to refuel from cargo or let a worker fill the tank. The crew warns you at 10% remaining. The world targeter shows the cost of each trip. Leave fuel for the return and any time spent on station.
 * The hull rises about 4½ cells on screen in a hover and just over five at speed. Click the hull to select the helicopter. Use the shadow and wash to judge the ground position for a pickup. The wash trails behind in forward flight.
@@ -194,7 +203,7 @@ Every aircraft has a pilot seat and a separate mount gunner seat. The seat count
 
 1. Use **Launch** on the ground or in flight. Choose a destination with Vehicle Framework’s world targeter and check the route’s fuel cost. Allow time for combat and the journey home.
 2. Select **Attack …: Stay airborne** at a settlement. This is a real attack and can turn a neutral faction hostile. Use **Stay airborne over …** to enter an existing map or a supported site. Empty tiles and maps with no valid arrival option have no flyover order. If a site expires in transit, Vehicle Framework forms a caravan with the helicopter and crew. You can launch again from there. The regular landing choices remain available.
-3. The helicopter looks for an open approach near the map edge and arrives in a hover facing inward. A northern approach leaves room for the raised tail and rotor. If every edge is obstructed, the pilot looks farther inland. The same pilot, gunner, riders and weapons come with you. You can move and target immediately. Use **Orbit** for close support. Set automatic fire separately for each eligible gun and for the door shooters. Aim rocket pods manually.
+3. The helicopter looks for an open approach near the map edge and arrives in a hover facing inward. A northern approach leaves room for the raised tail and rotor. If every edge is obstructed, the pilot looks farther inland. The same pilot, gunner, riders and weapons come with you. You can move and target immediately. Use **Orbit** for close support. Set automatic fire separately for each eligible gun and for the door gunners. Aim rocket pods manually.
 4. Choose **Launch** again to fly home, or **Turn off** while hovering to land locally. Only the crew and cargo aboard travel with you. Anyone who disembarked or was lowered stays on the map. Use the normal landing option at home or arrive in another hover and choose your own pad.
 
 ## Weapons
@@ -225,11 +234,11 @@ A weapon reduces the available payload by its mass. The game accounts for the ou
 
 ### Fit a colony gun
 
-Load a gun through **Load cargo** and wait for a hauler. While parked, open **Fit weapons**, click **Fit** beside an empty mount and pick the item. The physical weapon stays in cargo and counts toward the limit. Use **Change** then **Unfit** to leave the gun aboard. Removing the gun from cargo also frees the mount. A mount gunner can operate both Kestrel hardpoints. A door shooter uses their own equipped weapon. Unoccupied stations cannot fire.
+Load a gun through **Load cargo** and wait for a hauler. While parked, open **Fit weapons**, click **Fit** beside an empty mount and pick the item. The physical weapon stays in cargo and counts toward the limit. Use **Change** then **Unfit** to leave the gun aboard. Removing the gun from cargo also frees the mount. A mount gunner can operate both Kestrel hardpoints. A door gunner uses their own equipped weapon. Unoccupied stations cannot fire.
 
 Every free hardpoint accepts any reusable ranged weapon in cargo. There is no separate weight limit for a colony gun. A reloadable launcher with a one-round magazine qualifies. A launcher that destroys itself when fired does not. Reusable grenades qualify in the base game. A mod that turns them into single-use items changes their eligibility.
 
-The gunner uses the regular attack. Secondary abilities stay with the gun. Aim explosives, overhead shots, beams and other special attacks manually. **Fit weapons** shows the range and marks manual attacks. In flight, hover over a weapon under **Pawns** to see its range and gunner. CE’s binocular radio marks a target for a friendly mortar on the same map. It cannot shoot ammunition. Door shooters need personal direct-fire guns.
+The gunner uses the regular attack. Secondary abilities stay with the gun. Aim explosives, overhead shots, beams and other special attacks manually. **Fit weapons** shows the range and marks manual attacks. In flight, hover over a weapon under **Pawns** to see its range and gunner. CE’s binocular radio marks a target for a friendly mortar on the same map. It cannot shoot ammunition. Door gunners need personal direct-fire guns.
 
 ### Choose ammunition
 
@@ -242,7 +251,7 @@ The bar below a weapon shows the magazine count and capacity. The number beside 
 
 **Without CE**, the Rill, Rasp and Borer use steel. The Thistle takes 10 chemfuel from cargo or one high-explosive shell per rocket. Keep rocket fuel in the hold, separate from the flight tank. [Compare costs and reload times](Research-and-costs.md#ammunition-and-payload).
 
-**With CE ammunition enabled**, use the picker to see the rounds your current settings support. Door shooters use their loaded magazines, then personal stock, then cargo. **With CE ammunition disabled**, aircraft magazines still take time to reload, but you can leave spare rounds and rockets at home.
+**With CE ammunition enabled**, use the picker to see the rounds your current settings support. Door gunners use their loaded magazines, then personal stock, then cargo. **With CE ammunition disabled**, aircraft magazines still take time to reload, but you can leave spare rounds and rockets at home.
 
 ### Set ammo targets
 
@@ -263,16 +272,16 @@ The bar below a weapon shows the magazine count and capacity. The number beside 
 
 ### Door positions and ground fire
 
-* **Open doors** slides the panels away over 24 game ticks. Door shooters lean out with their own apparel, headgear and guns. **Door fire** and **Auto doors** open the doors for you. The crew waits for full travel before shooting. The pilot, gunner, passengers and litter patients stay inside.
+* **Open doors** slides the panels away over 24 game ticks. Armed passengers take the available positions. They keep their own guns, armor and ammunition. **Door fire** and **Auto doors** open the doors for you. The crew waits for full travel before shooting. Everyone else stays inside. The **Pawns** tab marks each exposed **Door gunner** and their side in amber.
 * A lone rider can use either opening. Changing sides takes 18 ticks under cover. Crews on both sides can fire along the nose or tail. A broadside shot uses the opening facing the target. During a turn a rider can wait for a tracked target to come back into view.
-* Ground shooters target the aircraft. A direct ranged hit from the side can reach a rider in the corresponding opening. The incident angle, door travel and impact position matter. A hit on a rider uses the pawn’s own health and apparel and consumes the hit once. Downed riders stop shooting. The shooters remain in the original VF seats throughout flight.
+* Ground shooters target the aircraft. A direct ranged hit from the side can reach a rider in the corresponding opening. The incident angle, door travel and impact position matter. A hit on a rider uses the pawn’s own health and apparel and consumes the hit once. If a gunner goes down, another armed passenger can take that opening. Everyone keeps their original seat.
 * **Close doors** immediately ends door orders and automatic door fire. Riders withdraw as the panels close. Once the doors are less than halfway open, direct exposure ends. Normal vehicle armor and penetration rules still apply. The mounted guns keep their orders. **Cease fire** stops every weapon and closes the cabin.
 
 ### Shooting over cover
 
 Once the skids clear the ground, a melee attacker cannot reach the aircraft. Ground fire can still hit the hull and exposed riders. Melee attacks become possible again on touchdown.
 
-The gunner and door shooters check the path from each barrel to the target. A shot can pass over a low wall or a building and reach open ground beyond it. A wall close to the target can still block the descending shot. Flank it or try a steeper angle. A roof directly over the target protects it from direct fire. Thin rock needs more clearance than a built roof. Overhead mountain blocks the shot. These rules apply to automatic fire and manual orders, with or without CE.
+The mount gunner and door gunners check the path from each barrel to the target. A shot can pass over a low wall or a building and reach open ground beyond it. A wall close to the target can still block the descending shot. Flank it or try a steeper angle. A roof directly over the target protects it from direct fire. Thin rock needs more clearance than a built roof. Overhead mountain blocks the shot. These rules apply to automatic fire and manual orders, with or without CE.
 
 ### Accuracy
 
@@ -284,27 +293,29 @@ Both mounts and door gunners can engage animals that threaten your faction, incl
 
 * **Aim one weapon.** Click its picture and choose a visible hostile to track it, or a cell for one burst. Each mount can have its own target. The fire-mode icon shows single shots or a burst. The gun waits if the pilot’s turn briefly blocks its view.
 * **Aim both together.** On a Kestrel with two guns, open either reload menu and choose **Target with both mounts…**. With two pods, choose **Fire both rocket pods…**. A gun and a rocket pod take separate orders.
-* **Automatic fire.** Tick the targeting box on an eligible mount to engage visible hostiles automatically. Manual orders take priority. **Door fire** and **Auto doors** control riders separately. Explosives, overhead rounds and special attacks require direct orders.
+* **Automatic fire.** Tick the targeting box on a gun to engage visible hostiles. On a Kestrel, each gun looks for an enemy the other gun isn’t covering. If only one target is clear, both guns engage it. They check for new openings between bursts. Manual orders take priority. **Door fire** and **Auto doors** control riders separately. Explosives, overhead rounds and special attacks require direct orders.
 * **Stop shooting.** Click the halt symbol on a weapon to clear its current target. Untick automatic targeting to prevent it from finding another. **Cease fire** cancels all targets and reloads, turns off automatic fire and closes the doors.
 
-**Rocket pods.** Select the pod and choose a target for one unguided shot. The pilot turns to line up the tube while keeping your hover, route or orbit. Paired pods line up in succession. Watch for **Lining up** beside the rocket pod in **Pawns**. A yellow line shows the tube direction and a red line marks alignment. Turning also changes the door shooters’ view. Keep the blast area clear.
+**Rocket pods.** Select the pod and choose a target for one unguided shot. The pilot turns to line up the tube while keeping your hover, route or orbit. Paired pods line up in succession. Watch for **Lining up** beside the rocket pod in **Pawns**. A yellow line shows the tube direction and a red line marks alignment. Turning also changes the door gunners’ view. Keep the blast area clear.
 
 ## Squad orders
 
-| Aircraft | Standard reach | Long hoist | Cabin seats | Door shooters | Litter spaces |
+| Aircraft | Standard reach | Long hoist | Passenger seats | Max door gunners | Stretcher spaces |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| S-14 Shrike | 6 cells | Fixed | 3 | 4 | 0 |
-| L-3 Lantern | 6 cells | 8 cells | 2 | 1 | 2 |
-| G-8 Gannet | 9 cells | 11 cells | 5 | 2 | 1 |
+| S-14 Shrike | 6 cells | Fixed | 8 | 4 | 0 |
+| L-3 Lantern | 6 cells | 8 cells | 1 | 1 | 2 |
+| G-8 Gannet | 9 cells | 11 cells | 10 | 2 | 1 |
+
+Door gunners come from the passenger roster. A standing passenger can also use a stretcher space. With both crew aboard, the Lantern can drop three troops, the Shrike eight and the Gannet eleven. Reserve a place for each patient you plan to pick up.
 
 1. Hover near the drop zone. Open **Insert squad**, review the roster and click **Choose drop zone**. The gunner stays behind unless you select them. The pilot always stays aboard.
-2. Pick dry, visible ground with an open path for the cable. The first pawn goes to the marked cell. The others take their own cells within 2.5 tiles. Troops arrive drafted. You can give them orders immediately.
+2. Pick dry, visible ground with an open path for the cable. The pilot lines up once and keeps the rope down. The first pawn goes to the marked cell. The others take their own cells within 2.5 tiles. Troops arrive drafted. You can give them orders immediately.
 3. For **Extract squad**, position the team within reach, choose the roster and select **Begin extraction**. The picker prioritizes casualties. Drafted troops keep their own orders until the cable reaches them. Keep them on their pickup cells. A pawn who moves away is skipped. A second helicopter cannot take a pawn already assigned to a winch.
 4. **Stop squad** clears the remaining trips. A soldier still being lowered comes back up. If the harness is already attached during a pickup, the crew brings that pawn aboard. Anyone already dropped stays on the ground. A new flight order during the lift also clears the queue.
 
-The pilot returns to the original hover between trips. The crew pauses fire during the winch operation. Save and reload to resume midway through a lift. If a target becomes unsafe, check the remaining seats and troops before ordering another pickup.
+The pilot returns to the original hover after the last insertion or after each pickup. The crew pauses fire during the winch operation. Save and reload to resume midway through a lift. If a target becomes unsafe, check the remaining seats and troops before ordering another pickup.
 
-**Lower pawn** and **Hoist pawn** handle individual trips. A standing colonist wears a harness. A downed colonist travels on a litter and needs a free litter space or cabin seat. The winch can use a door seat for a pawn able to operate it. The crew cannot lift a pawn who is on fire, in a mental state, carrying something or under a roof. Patients still need tending.
+**Lower pawn** and **Hoist pawn** handle individual trips. A standing colonist wears a harness. A downed colonist travels on a stretcher and needs a free stretcher space or cabin seat. The crew cannot lift a pawn who is on fire, in a mental state, carrying something or under a roof. Patients still need tending.
 
 ## Rescue and freight
 

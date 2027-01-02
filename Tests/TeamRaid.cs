@@ -18,7 +18,7 @@ public sealed partial class Bench
         InstallGun(h,0,"Belt");
         Crew(h,"pilot");Crew(h,"gunner",true);
         for(int i=0;i<4;i++){
-            var p=Crew(h,i==3?"doors":"passenger",true);
+            var p=Crew(h,"passenger",true);
             p.equipment.DestroyAllEquipment();
             p.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
             if(i<3)troops.Add(p);

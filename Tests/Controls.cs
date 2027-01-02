@@ -132,6 +132,7 @@ public sealed partial class Bench
         if(run.StartsWith("controlsbrake")){SetupBrakes();return;}
         if(run.StartsWith("controlsfuel")){SetupConsumption();return;}
         if(run.StartsWith("controlspace")){SetupPace();return;}
+        if(run.StartsWith("controlsapproach")){SetupOrbitApproach();return;}
         if(run.StartsWith("controlsorbit")){SetupCircle();return;}
         if(run.StartsWith("controlsfleet")){SetupFormation();return;}
         if(reloaded){
@@ -200,6 +201,7 @@ public sealed partial class Bench
         if(run.StartsWith("controlsbrake")){RunBrakes();return;}
         if(run.StartsWith("controlsfuel")){RunConsumption();return;}
         if(run.StartsWith("controlspace")){RunPace();return;}
+        if(run.StartsWith("controlsapproach")){RunOrbitApproach();return;}
         if(run.StartsWith("controlsorbit")){RunCircle();return;}
         if(run.StartsWith("controlsfleet")){RunFormation();return;}
         if(phase==1 && h.HoverReady){

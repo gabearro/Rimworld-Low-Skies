@@ -20,28 +20,101 @@ public sealed partial class Helicopter
     public bool DoorsExposed => Airborne && slide>=SlideTicks/2 && crossing==0;
     public string CabinState => slide==0 && !wantDoors ? "Doors closed" :
         crossing>0 && wantDoors ? "Changing sides" : DoorsOpen && wantDoors ? "Doors open" : wantDoors ? "Doors opening" : "Doors closing";
-    private int DoorSeats => GetHandler("doors")?.role.Slots ?? 0;
-    // A VF ThingOwner compacts its list after a death or a hoist exit.
-    // Remember physical places while the doors are open so other riders
-    // cannot jump to the opposite side halfway through an incoming burst.
+    public int DoorSeats=>Spec.doorPositions;
+    // The cabin is a single VF passenger role. An opening is a firing
+    // position, never another passenger slot. Keep identities stable across
+    // a casualty, a change of seats or a save in the middle of a burst.
     private List<int> doorPlaces;
+    private Pawn[] doorCrew;
+    private readonly List<Pawn> availableGunners=new();
+    private readonly List<Pawn> dryGunners=new();
+    private int checkDoorsAt,solePosition=-1;
+    private void CrewChanged()=>checkDoorsAt=0;
+
+    private bool CanWorkDoor(Pawn p)=>p is {Destroyed:false,Dead:false,Downed:false} &&
+        p.ParentHolder is VehicleRoleHandler {role.key:"passenger" or "rescue"} holder &&
+        holder.vehicle==this && p.Faction==Faction && VehicleRoleHandler.CanOperateRole(p,HandlingType.Turret) &&
+        p.equipment?.Primary?.def.IsRangedWeapon==true && !(p==rider && WinchSlide>0);
+
     private void RememberPlaces()
     {
+        int now=Find.TickManager.TicksGame;
+        bool known=doorCrew!=null;
+        if(known && now<checkDoorsAt)return;
+        checkDoorsAt=now+30;
+        doorCrew??=new Pawn[DoorSeats];
         doorPlaces??=new List<int>(DoorSeats);
-        doorPlaces.Clear();
-        var crew=GetHandler("doors")?.thingOwner;
-        if(crew!=null)for(int i=0;i<crew.Count;i++)doorPlaces.Add(crew[i].thingIDNumber);
+        availableGunners.Clear();
+        dryGunners.Clear();
+        // Keep a passenger with a usable weapon ahead of someone who is
+        // out of ammunition. Inventory and reloads stay with the shooter.
+        foreach(var seat in handlers){
+            if(seat.role.key is not ("passenger" or "rescue"))continue;
+            foreach(var pawn in seat.thingOwner.InnerListForReading){
+                if(!CanWorkDoor(pawn))continue;
+                var gun=GunSpec.For(pawn.equipment.Primary,false);
+                if(gun==null || gun.Rocket)continue;
+                var feed=Ballistics.Current.Inspect(new FiringContext(this,gun,pawn,true,null));
+                (feed.CanFire || feed.CanLoad?availableGunners:dryGunners).Add(pawn);
+            }
+        }
+        foreach(var dry in dryGunners){
+            if(availableGunners.Count>=DoorSeats)break;
+            availableGunners.Add(dry);
+        }
+        Array.Clear(doorCrew,0,doorCrew.Length);
+        // Keep an occupied opening on the same side even if VF compacts
+        // the passenger list when another person leaves the helicopter.
+        for(int i=0;i<Math.Min(doorPlaces.Count,DoorSeats);i++){
+            int id=doorPlaces[i];
+            for(int j=0;j<availableGunners.Count;j++){
+                if(availableGunners[j].thingIDNumber!=id)continue;
+                doorCrew[i]=availableGunners[j];
+                availableGunners.RemoveAt(j);
+                break;
+            }
+        }
+        int next=0,occupied=0,position=-1;
+        for(int i=0;i<DoorSeats;i++){
+            if(doorCrew[i]==null && next<availableGunners.Count)doorCrew[i]=availableGunners[next++];
+            if(doorCrew[i]==null && i>=doorPlaces.Count)break;
+            int id=doorCrew[i]?.thingIDNumber??-1;
+            if(id>=0){occupied++;position=i;}
+            if(i<doorPlaces.Count)doorPlaces[i]=id;
+            else doorPlaces.Add(id);
+        }
+        // If only one gunner remains, let them cross the cabin without
+        // first snapping them to the opposite side or another row.
+        if(occupied==1 && solePosition!=position && known)
+            soloSide=position%2==0?1:-1;
+        solePosition=occupied==1?position:-1;
+        availableGunners.Clear();
+        dryGunners.Clear();
     }
-    private int PlaceNumber(int seat)
+    private Pawn DoorGunner(int seat)
     {
-        if(doorPlaces is not {Count:>0})return seat;
-        var crew=GetHandler("doors")?.thingOwner;
-        if(crew==null || seat<0 || seat>=crew.Count)return seat;
-        int place=doorPlaces.IndexOf(crew[seat].thingIDNumber);
-        return place<0?seat:place;
+        if(seat<0 || seat>=DoorSeats)return null;
+        RememberPlaces();
+        var pawn=doorCrew[seat];
+        if(pawn==null || CanWorkDoor(pawn))return pawn;
+        CrewChanged();
+        RememberPlaces();
+        return doorCrew[seat];
     }
-    private bool LoneRider => doorPlaces is {Count:>0}?doorPlaces.Count==1:GetHandler("doors")?.thingOwner.Count==1;
-    internal int DoorSide(int seat) => seat==0 && LoneRider ? soloSide : PlaceNumber(seat)%2==0?1:-1;
+    internal int GunnerPosition(Pawn pawn)
+    {
+        if(pawn==null || !CanWorkDoor(pawn))return -1;
+        RememberPlaces();
+        return Array.IndexOf(doorCrew,pawn);
+    }
+    internal bool ExposedGunner(Pawn pawn)
+    {
+        if(!DoorsExposed)return false;
+        int seat=GunnerPosition(pawn);
+        return seat>=0 && !(DoorSide(seat)>0 && WinchSlide>0);
+    }
+    private bool LoneRider=>solePosition>=0;
+    internal int DoorSide(int seat)=>seat==solePosition ? soloSide : seat%2==0?1:-1;
     // Allow fire along either side of the nose or tail. A broadside order
     // must use the opening facing the target, never the opposite bulkhead.
     internal bool InDoorArc(int seat,IntVec3 cell)
@@ -55,7 +128,7 @@ public sealed partial class Helicopter
         crossing=CrossTicks;
         RefreshExposure();
     }
-    internal float SeatAlong(int seat) => DoorSeats<=2 ? 0f : PlaceNumber(seat)<2?.51f:-.51f;
+    internal float SeatAlong(int seat) => DoorSeats<=2 ? 0f : seat<2?.51f:-.51f;
     internal Vector3 SeatLocal(int seat,Rot4 view)
     {
         int side=DoorSide(seat);
@@ -65,7 +138,7 @@ public sealed partial class Helicopter
     public bool OpenDoors(LocalTargetInfo? facing=null)
     {
         if(!CombatReady || DoorSeats<1)return false;
-        if(!wantDoors && slide==0)RememberPlaces();
+        if(!wantDoors && slide==0){CrewChanged();RememberPlaces();}
         if(!wantDoors && slide==0 && LoneRider){
             // A lone shooter can use either opening. Choose the visible one
             // initially, or the opening toward a directed target.
@@ -88,30 +161,37 @@ public sealed partial class Helicopter
     private void ShutCabin()
     {
         CloseDoors();
-        slide=crossing=0;doorPlaces?.Clear();
+        slide=crossing=0;doorPlaces?.Clear();CrewChanged();
         RefreshExposure();
     }
-    // Temporarily replace VF's random passenger roll with the directional
-    // intercept. Removing the modifier restores this seat's own armor upgrades.
+    // VF exposure is a role-wide flag. Never expose an entire cabin.
+    // While open, directional interception handles only the visible riders
+    // and the temporary modifier suppresses the extra random VF hit.
     private static readonly VehicleUpgrade.RoleUpgrade OpenDoorRole=new(){
-        key="doors",editKey="doors",exposed=true,chanceToHit=0f
+        key="passenger",editKey="passenger",exposed=false,chanceToHit=0f
     };
-    private VehicleRole exposedRole;
+    private VehicleRole exposedRole,stretcherRole;
     private void RefreshExposure()
     {
-        var next=DoorsExposed?GetHandler("doors")?.role:null;
-        if(next==exposedRole)return;
-        exposedRole?.RemoveUpgrade(OpenDoorRole);
-        exposedRole=next;
-        exposedRole?.AddUpgrade(OpenDoorRole);
+        void Update(ref VehicleRole old,string key)
+        {
+            var next=DoorsExposed?GetHandler(key)?.role:null;
+            if(old==next)return;
+            old?.RemoveUpgrade(OpenDoorRole);
+            old=next;
+            old?.AddUpgrade(OpenDoorRole);
+        }
+        Update(ref exposedRole,"passenger");
+        Update(ref stretcherRole,"rescue");
     }
     private void TickCabin()
     {
         if(wantDoors && (forced || !InFlightControl))CloseDoors();
+        if(wantDoors || slide>0)RememberPlaces();
         int step=Math.Sign((wantDoors?SlideTicks:0)-slide);
         if(step==0 && crossing==0)return;
         slide+=step;
-        if(slide==0){crossing=0;doorPlaces?.Clear();}
+        if(slide==0){crossing=0;doorPlaces?.Clear();CrewChanged();}
         if(crossing>0 && --crossing==0 && wantDoors && LoneRider)soloSide=-soloSide;
         RefreshExposure();
     }
@@ -131,7 +211,7 @@ public sealed partial class Helicopter
             }
             slide=Mathf.Clamp(slide,0,SlideTicks);
             crossing=Mathf.Clamp(crossing,0,CrossTicks);
-            if(!Airborne){wantDoors=false;slide=crossing=0;doorPlaces?.Clear();}
+            if(!Airborne){wantDoors=false;slide=crossing=0;doorPlaces?.Clear();CrewChanged();}
             else if((slide>0 || wantDoors) && doorPlaces is not {Count:>0})RememberPlaces();
             RefreshExposure();
         }
@@ -144,8 +224,6 @@ public sealed partial class Helicopter
         if(!DoorsExposed || !Spawned || hit.Amount<=0 || !hit.Def.harmsHealth || !hit.Def.isRanged || hit.Def.isExplosive ||
            hit.Instigator is not {Spawned:true} from || from==this || from.Map!=Map ||
            from is Helicopter {Airborne:true})return null;
-        var seats=GetHandler("doors")?.thingOwner;
-        if(seats==null || seats.Count==0)return null;
         var incoming=from.Position.ToVector3Shifted()-GroundCenter;
         incoming.y=0f;
         float broadside=Vector3.Dot(incoming.normalized,Quaternion.AngleAxis(Heading,Vector3.up)*Vector3.right);
@@ -160,12 +238,13 @@ public sealed partial class Helicopter
         if(!center && distance>Spec.doorSpan*.5f+.72f)return null;
         Pawn chosen=null;
         float best=999f;
-        for(int i=0;i<seats.Count;i++){
-            if(DoorSide(i)!=side || seats[i].Dead || seats[i].Downed || (seats[i]==rider && WinchSlide>0))continue;
+        for(int i=0;i<DoorSeats;i++){
+            var pawn=DoorGunner(i);
+            if(pawn==null || DoorSide(i)!=side)continue;
             float diff=Mathf.Abs(local.z-along-SeatAlong(i));
             if(DoorSeats>2 && !center && diff>1.08f)continue;
             if(diff>best+.09f || (Mathf.Abs(diff-best)<.09f && Rand.Bool))continue;
-            chosen=seats[i];best=diff;
+            chosen=pawn;best=diff;
         }
         if(chosen==null)return null;
         float chance=.42f*Mathf.Abs(broadside)*DoorTravel*Mathf.Lerp(1f,.42f,Mathf.Clamp01(best-.45f));
@@ -232,7 +311,7 @@ internal static class AirHitVisual
         }else if(__0.Thing is Pawn {ParentHolder:VehicleRoleHandler role} rider &&
            role.vehicle is Helicopter {DoorsExposed:true,Spawned:true} h &&
            (rider.health?.woundedEffecter==__instance || rider.health?.deflectionEffecter==__instance) &&
-           h.GetHandler("doors")==role)point=h.RiderPoint(rider);
+           h.ExposedGunner(rider))point=h.RiderPoint(rider);
         else return;
         if(!point.InBounds(__0.Map))return;
         __state=__instance.offset;

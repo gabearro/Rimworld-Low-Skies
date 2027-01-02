@@ -39,6 +39,7 @@ public sealed partial class Bench : GameComponent
     public override void StartedNewGame()
     {
         if(!Safe)return;
+        PrepareBackgroundCapture();
         active=true;Write("NEW GAME  "+run);
         Write("GUNS  "+Ballistics.Current.Description+" activation="+!Ballistics.Unavailable);
     }
@@ -172,11 +173,13 @@ public sealed partial class Bench : GameComponent
     VehiclePositionManager Claims => map.GetDetachedMapComponent<VehiclePositionManager>();
     void StartCase()
     {
+        if(run.StartsWith("payloadshared")){SetupSharedCabin();return;}
         if(run.StartsWith("animal")){SetupAnimals();return;}
         if(run.StartsWith("aircover")){SetupAirCover();return;}
         if(run.StartsWith("reach")){SetupReach();return;}
         if(run.StartsWith("controls")){SetupControlCheck();return;}
         if(run.StartsWith("guardtrace")){SetupForensic();return;}
+        if(run.StartsWith("mountsplit")){SetupSplitFire();return;}
         if(run.StartsWith("mountpair")){SetupUnmeteredPair();return;}
         if(run.StartsWith("mountreserve")){SetupReserve();return;}
         if(run.StartsWith("roster")){SetupRoster();return;}
@@ -202,11 +205,13 @@ public sealed partial class Bench : GameComponent
     }
     void Advance(int elapsed)
     {
+        if(run.StartsWith("payloadshared")){RunSharedCabin();return;}
         if(run.StartsWith("animal")){RunAnimals(elapsed);return;}
         if(run.StartsWith("aircover")){RunAirCover();return;}
         if(run.StartsWith("reach")){RunReach();return;}
         if(run.StartsWith("controls")){RunControlCheck();return;}
         if(run.StartsWith("guardtrace")){RunForensic(elapsed);return;}
+        if(run.StartsWith("mountsplit")){RunSplitFire();return;}
         if(run.StartsWith("mountpair")){RunUnmeteredPair();return;}
         if(run.StartsWith("mountreserve")){RunReserve();return;}
         if(run.StartsWith("roster")){RunRoster();return;}

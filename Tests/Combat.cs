@@ -157,7 +157,7 @@ public sealed partial class Bench
             }
         }
         h=Make("Kestrel",Relative(-2,0));Crew(h,"pilot");Crew(h,"gunner",true).skills.GetSkill(SkillDefOf.Shooting).Level=17;
-        rifleman=Crew(h,"doors",true);
+        rifleman=Crew(h,"passenger",true);
         rifleman.skills.GetSkill(SkillDefOf.Shooting).Level=17;
         rifleman.equipment.DestroyAllEquipment();
         var personal=(ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle"));

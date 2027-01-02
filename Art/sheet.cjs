@@ -30,7 +30,7 @@ function sheet(){
   svg+='<path d="M67 '+start+'h62" stroke="#ebb962" stroke-width="5"/>';
   svg+=t(68,y+57,21,f.code+'      /      '+f.role.toUpperCase(),'e8b569',600,'letter-spacing="1.1"');
   svg+=t(65,y+128,61,f.name,'f1eadb',700);
-  let crew='Pilot   +   gunner   +   '+f.doors+(f.doors>1?' shooters':' shooter');
+  const crew=(2+f.cabin+f.stretchers)+' seats   ·   up to '+f.doors+(f.doors>1?' door gunners':' door gunner');
   svg+=t(68,y+171,23,crew,'cfdbd6');
   svg+=t(68,y+209,21,f.cargo.toLocaleString('en-US')+' kg     /     '+f.mounts+(f.mounts===1?' mount':' mounts')+(f.winch?'     /     hoist':'')+'     /     '+f.art[1]+' cells','a9bfc2');
   const scale=22,topw=geo[f.name].draw[0]*scale,toph=geo[f.name].draw[1]*scale;

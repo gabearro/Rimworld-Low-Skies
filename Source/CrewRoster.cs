@@ -71,11 +71,11 @@ internal sealed class CrewRoster
     {
         public VehicleRoleHandler Seat=>Holder as VehicleRoleHandler;
         public string Key=>Seat?.role.key;
-        public bool Exposed(Helicopter h)=>Key=="doors" && h.DoorsExposed && Person is {Downed:false,Dead:false};
-        public string Title(Helicopter h)=>Key switch{
+        public bool Exposed(Helicopter h)=>h.ExposedGunner(Person);
+        public string Title(Helicopter h)=>Exposed(h)?"Door gunner":Key switch{
             "pilot"=>"Pilot", "gunner"=>"Gunner",
-            "doors"=>Person==null || !h.DoorsExposed?"Door shooter":h.DoorSide(Index)>0?"Right door":"Left door",
-            "passenger"=>"Cabin","rescue"=>"Litter",null=>"Cargo",_=>Seat.role.label.CapitalizeFirst()
+            "passenger"=>"Passenger",
+            "rescue"=>"Stretcher",null=>"Cargo",_=>Seat.role.label.CapitalizeFirst()
         };
     }
 
@@ -227,7 +227,7 @@ internal sealed class CrewRoster
     private string WeaponState(FiringContext shot,Feed feed,Station station)
     {
         if(shot.Shooter==null)return "No gunner";
-        if(!ship.GetHandler(shot.Door?"doors":"gunner").CanOperateRole(shot.Shooter))return "Cannot fire";
+        if(!ship.GetHandler("gunner").CanOperateRole(shot.Shooter))return "Cannot fire";
         if(station.Reloading)return "Reloading";
         if(feed.BlockReason!=null || (!feed.Native && feed.Projectile==null))return "Unavailable";
         if(!feed.CanFire)return feed.CanLoad?(feed.Switching?"Change ammo":"Empty"):"No ammo";
@@ -250,16 +250,28 @@ internal sealed class CrewRoster
         string status=vacant?null:p.Dead?"Dead":p.Downed?"Downed":p.InMentalState?"Mental break":
             row.Key=="pilot" && !row.Seat.CanOperateRole(p)?"Unable to fly":null;
         bool exposed=row.Exposed(ship);
+        bool side=exposed && status==null;
+        if(side)status=ship.DoorSide(ship.GunnerPosition(p))>0?"Right door":"Left door";
         var role=new Rect(c.Role,y-(status==null?12:20),c.Gun-c.Role-3,23);
-        Label(role,row.Title(ship),vacant?SkyUI.Muted:exposed?SkyUI.Amber:Color.white);
+        string title=row.Title(ship);
+        var face=title.GetWidthCached()>role.width?GameFont.Tiny:GameFont.Small;
+        Label(role,title,vacant?SkyUI.Muted:exposed?SkyUI.Amber:Color.white,face);
         if(exposed && held==null && Mouse.IsOver(role))
             TooltipHandler.TipRegion(role,p.LabelShortCap+" is exposed to ground fire.");
-        if(status!=null)Label(new Rect(c.Role,y,c.Gun-c.Role-3,19),status,Bad,GameFont.Tiny);
+        if(row.Key=="passenger" && !exposed && held==null && Mouse.IsOver(role))
+            TooltipHandler.TipRegion(role,"Passengers with suitable weapons can act as door gunners when the doors open.");
+        if(status!=null)Label(new Rect(c.Role,y,c.Gun-c.Role-3,19),status,side?SkyUI.Amber:Bad,GameFont.Tiny);
         if(row.Key=="gunner"){
             bool twin=ship.MountCount==2;
             for(int i=0;i<ship.MountCount;i++)Gun(i,c,y+(twin?(i==0?-21:21):0),twin);
-        }else if(!vacant && row.Key=="doors" && ship.MountCount+row.Index<ship.StationCount)
-            Gun(ship.MountCount+row.Index,c,y,false);
+        }else if(!vacant && row.Key is "passenger" or "rescue"){
+            int position=ship.GunnerPosition(p);
+            if(position>=0)Gun(ship.MountCount+position,c,y,false);
+            else if(p.equipment?.Primary is {} weapon){
+                Widgets.ThingIcon(new Rect(c.Gun,y-15,30,30),weapon);
+                Label(new Rect(c.Gun+35,y-12,c.Needs-c.Gun-35,24),weapon.LabelCap,SkyUI.Muted);
+            }
+        }
     }
 
     private void Hand(CursorSettings.Type? next)

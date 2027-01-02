@@ -148,33 +148,49 @@ function hook(x=64,y=62,scale=1){
 }
 icon('Abort',()=>{hook(55,60,.88);cross(75,70,1.15)});
 icon('Winch',()=>{
-  hook(43,60,.85);layer();
-  r(71,58,16,50,blue,true,2);r(97,58,16,50,blue,true,2);
-  r(73,60,12,5,'#a4e7ef');r(99,60,12,5,'#a4e7ef');
+  // Same drum and brake housings as the deployed winch. Leave the top
+  // right corner empty for the game's Hold winch check mark.
+  l('M42 45V82Q24 96 34 107Q48 118 56 96',9,silver,true);
+  r(12,21,62,38,dark,true,6);r(19,26,48,25,'#868781',false,2);
+  for(const x of [32,43,54])l('M'+x+' 27V49',5,'#bab9af');
+  for(const x of [8,61]){
+    r(x,16,16,47,'#777773',true,4);
+    r(x,16,16,10,silver,false,3);
+    r(x+3,31,10,12,'#bc905c',false,2);
+  }
+  layer();r(32,61,20,19,'#b38852',true,3);circle(42,70,4,dark);
+  layer();r(73,60,15,51,blue,true,2);r(99,60,15,51,blue,true,2);
 });
+const strap='#c39961';
 function harness(){
   // Two visible suspension lines run outside the head to the hip belt.
   // Keep the air gap under the spreader at the smallest gizmo size.
   l('M37 9V21',6,silver,true);
-  l('M13 24L10 75L18 95M61 24L64 75L56 95',5,silver,true);
+  l('M13 24L10 75L18 95M61 24L64 75L56 95',5,strap,true);
   layer();
-  r(10,18,54,10,gold,true,2);r(13,19,48,3,orange);
+  r(9,18,56,10,silver,true,2);r(25,18,24,10,strap);
   layer();person(37,80,1.1);
+  hipBelt();
+}
+function hipBelt(){
   // Over-shoulder webbing, wide waist belt, seat sling and clasp.
-  l('M24 67L34 95M50 67L40 95',11,dark);
-  l('M24 67L34 95M50 67L40 95',6,gold);
-  l('M20 97L27 114H47L54 97',9,dark);
-  l('M20 97L27 114H47L54 97',5,gold);
+  layer();l('M24 70L35 95M50 70L39 95',7,strap,true);
+  l('M20 97L27 114H47L54 97',6,'#797858',true);
   layer();
-  r(15,90,44,11,gold,true,2);r(30,89,14,13,dark);r(33,92,8,7,white);
+  r(15,90,44,11,strap,true,2);r(30,89,14,13,dark);r(33,92,8,7,white);
 }
 icon('Hoist',()=>{harness();arrow(96,53,0,.91)});
 icon('Lower',()=>{harness();arrow(96,77,180,.91)});
-// Group orders use the same wide harness as single lifts. The two
-// companions at the back make the squad readable at gizmo size.
+// The descent uses a side rope. Extraction uses the rescue harness.
 function squad(extract){
   person(53,45,.85);person(75,54,.74);layer();
-  group('translate(2 10) scale(.93)',harness);
+  group('translate(2 10) scale(.93)',()=>{
+    if(extract){harness();return;}
+    l('M11 3V115',9,strap,true);
+    for(let y=10;y<116;y+=17)l('M7 '+y+'l8 5',3,'#765537');
+    r(9,90,17,9,silver,true,2);
+    layer();person(37,80,1.1);hipBelt();
+  });
   arrow(101,extract?48:82,extract?0:180,.73);
 }
 icon('Insert',()=>squad(false));

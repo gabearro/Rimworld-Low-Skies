@@ -22,6 +22,7 @@ public sealed partial class Helicopter
     public bool CableBusy => line!=LiftJob.Idle;
     public bool HoverReady => mode==FlightMode.Hover && !Braking && !forced && !CheckingFlight && !CableBusy;
     public float Progress => !CableBusy || trip==null ? 0f :
+        trip.fastRope ? Mathf.Clamp01((lineTicks-trip.FirstLine)/(float)trip.down) :
         Mathf.Clamp01((float)lineTicks/(trip.free?trip.Return+17:trip.Duration));
     partial void SaveCable()
     {
@@ -35,13 +36,14 @@ public sealed partial class Helicopter
         Scribe_Deep.Look(ref trip,"lsWinchTrip");
         Scribe_Deep.Look(ref squad,"lsSquad");
     }
-    private bool CableClear(IntVec3 c,int reach,FreightPod target=null)
+    private bool CableClear(IntVec3 c,int reach,FreightPod target=null)=>CableClearFrom(Position,c,reach,target);
+    private bool CableClearFrom(IntVec3 from,IntVec3 c,int reach,FreightPod target=null)
     {
         if(!Spawned || reach<=0 || !c.IsValid || !c.InBounds(Map) || c.Fogged(Map) || c.Roofed(Map) ||
-           Position.Roofed(Map) || !Position.InHorDistOf(c,reach))return false;
-        if(Position==c)return true;
-        if(target!=null)return GenSight.LineOfSight(Position,c,Map,CellRect.SingleCell(Position),target.OccupiedRect(),x=>!x.Roofed(Map));
-        return GenSight.LineOfSight(Position,c,Map,true,x=>!x.Roofed(Map));
+           from.Roofed(Map) || !from.InHorDistOf(c,reach))return false;
+        if(from==c)return true;
+        if(target!=null)return GenSight.LineOfSight(from,c,Map,CellRect.SingleCell(from),target.OccupiedRect(),x=>!x.Roofed(Map));
+        return GenSight.LineOfSight(from,c,Map,true,x=>!x.Roofed(Map));
     }
     public bool CanHoist(Pawn p) =>
         p!=null && p.Spawned && p.Map==Map && p.Faction==Faction && p.RaceProps.Humanlike &&
@@ -51,7 +53,7 @@ public sealed partial class Helicopter
     // GenGrid.Standable rejects the VF pawn's entire occupied rectangle,
     // including the airframe that just moved over the delivery. Keep its
     // normal ground and obstacle tests, excluding only our own airframe.
-    private string FloorProblem(IntVec3 c,bool freight)
+    private string FloorProblem(IntVec3 c,bool freight,bool allowTroops=false)
     {
         if(c.GetTerrain(Map).IsWater)return "Choose dry ground for the load.";
         var things=c.GetThingList(Map);
@@ -60,6 +62,7 @@ public sealed partial class Helicopter
             // The targeter checks the site before a trip exists. A load
             // may also be lowered directly under a stationary hover.
             if(t==this && (HoverReady || CableBusy))continue;
+            if(allowTroops && t is Pawn {RaceProps.Humanlike:true} soldier && soldier.Faction==Faction)continue;
             if(t is Pawn)return "Wait for the pawn or vehicle to leave the pad.";
             if(SurfaceFire.OnPad(t,this))return "There is a fire on the pad.";
             if(freight && t.def.category==ThingCategory.Item)return "Move loose items off the pad.";
@@ -81,10 +84,11 @@ public sealed partial class Helicopter
         if(!HoverReady || !CanHoist(who) || BookedElsewhere(who))return false;
         rider=who;lineCell=who.Position;return StartTrip(LiftJob.Rescue);
     }
-    public bool Lower(Pawn who,IntVec3 c)
+    public bool Lower(Pawn who,IntVec3 c)=>BeginLower(who,c,false);
+    private bool BeginLower(Pawn who,IntVec3 c,bool fastRope)
     {
         if(!HoverReady || !CanLower(who,c))return false;
-        rider=who;lineCell=c;return StartTrip(LiftJob.Lower);
+        rider=who;lineCell=c;return StartTrip(LiftJob.Lower,fastRope);
     }
     public bool LiftPod(FreightPod pod)
     {

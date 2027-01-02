@@ -63,7 +63,7 @@ internal sealed class SquadWindow : Window
         Widgets.DrawHighlightIfMouseover(row);
         Widgets.ThingIcon(new Rect(8,y+5,41,41),pawn);
         string role=extracting?(pawn.Downed?"Downed":"Standing"):
-            ship.FlightCrew(pawn)?"Mount gunner":ship.GetHandler("doors").thingOwner.Contains(pawn)?"Door shooter":"Passenger";
+            ship.FlightCrew(pawn)?"Mount gunner":ship.ExposedGunner(pawn)?"Door gunner":"Passenger";
         if(extracting)role+="  ·  "+pawn.Position.DistanceTo(ship.Position).ToString("0.#")+" cells";
         string gear=pawn.equipment?.Primary?.LabelCap.ToString()??"Unarmed";
         Label(new Rect(58,y+4,w-111,25),pawn.LabelShortCap,GameFont.Small,Color.white);
@@ -81,7 +81,7 @@ internal sealed class SquadWindow : Window
         Label(new Rect(1,38,w,24),ship.LabelShortCap+"  ·  "+ship.RescueRadius+"-cell winch",GameFont.Small,SkyUI.Amber);
         Widgets.Label(new Rect(0,66,w,48),extracting?
             "Keep each pawn in position until the harness arrives. Anyone who leaves their pickup cell will be skipped.":
-            "Choose a drop zone for the team. Troops land one at a time on separate cells, drafted and ready. The pilot stays aboard.");
+            "The pilot holds over the drop zone. Troops slide down one rope and land drafted on separate cells.");
         var clip=new Rect(0,118,w,bottom-208);
         if(roster.Count==0)
             Widgets.Label(clip,extracting?"No eligible colonists within reach. Check for empty seats, roofs and walls.":

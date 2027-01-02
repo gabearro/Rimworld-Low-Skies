@@ -1,0 +1,13 @@
+Low Skies 1.9.3 for RimWorld 1.7
+
+The Kestrel seats 3, the Trestle 4, the Lantern 5, the Shrike 10 and the Gannet 13, including crew and stretchers. Existing passengers keep their places until they leave.
+
+Armed passengers take the open doors. You can board the whole squad as passengers and choose Door fire or Auto doors when you want them to shoot. The Pawns tab shows which door gunners are exposed. A spare gunner can take over if someone goes down.
+
+All five helicopters now fly to a distant orbit at cruise speed and slow down just before they turn. The pilot keeps your chosen radius and direction.
+
+Insert squad now uses one fast rope on the Shrike, Lantern and Gannet. The helicopter holds position while troops slide down about a second apart. They land drafted on separate cells. Stop squad brings the current rider back aboard and leaves anyone who has landed in place.
+
+Individual lifts, extractions, stretcher rescues and freight still use the winch. Look for the canvas harness on standing pawns and the blue cross on the rescue stretcher. The thick rope for squad drops is easy to tell apart from the steel winch cable.
+
+On automatic fire, the Kestrel’s two guns prefer separate enemies. Both can fire at the same enemy when there’s only one clear shot. To concentrate fire, choose Target with both mounts from either gun’s reload menu.

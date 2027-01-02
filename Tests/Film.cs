@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using HarmonyLib;
 using LowSkies;
 using RimWorld;
 using Verse;
@@ -10,6 +11,20 @@ namespace SkyTest;
 // Controlled, in-engine footage. Only the test colony has this component.
 public sealed partial class Bench
 {
+    // macOS stops rendering a covered window. Keep this isolated test
+    // camera drawing without bringing it in front of the player's game.
+    private static bool FilmInBackground(ref bool __result){__result=true;return false;}
+    void PrepareBackgroundCapture()
+    {
+        if(!Safe || !OperatingSystem.IsMacOS() ||
+            Environment.GetEnvironmentVariable("LOW_SKIES_BACKGROUND_CAPTURE")!="1")return;
+        var type=AccessTools.TypeByName("Waylith.Windowing.Backends.MacOS.MacOSWindow");
+        var getter=type==null?null:AccessTools.PropertyGetter(type,"PresentsWhileOccludedCore");
+        if(getter==null)return;
+        new Harmony("lowskies.tests.camera").Patch(getter,prefix:new HarmonyMethod(typeof(Bench),nameof(FilmInBackground)));
+        Write("CAMERA  keep recording in the covered quicktest window");
+    }
+
     string Still(int frame)=>Path.Combine(folder,run,frame.ToString("D4")+".png");
     int frameCount,flightTick;
     void SetupFilm(ref bool handled)

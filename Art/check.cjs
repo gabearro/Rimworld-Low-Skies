@@ -198,14 +198,30 @@ for(const prefix of ["","Damaged"])for(const v of views){
  const hook=crane.views[v].hook;
  assert(Math.abs(hook[0]-x)<.00025 && Math.abs(hook[1]-z-32*.62*crane.craneUnit)<.0005,'Incorrect crane elevation');
 }
-for(const id of ['SlingSeat','Harness','Spreader','Litter','LitterBelts','Roller','Block','Shadow']){
+for(const id of ['Winch','SlingSeat','Harness','Spreader','Litter','LitterBelts','Roller','Block','Shadow']){
  const part=image('Rig/'+id);
  assert(part.pad>0 && part.visible>500,'Check '+part.id);
 }
+// Every vertical crop needs a continuous core, two ink edges and clear
+// gutters. The four strips share one texture and never share color.
+const strips=readPart('Rig/Lines');
+assert.equal(strips.width,256);assert.equal(strips.height,2048);
+for(let y=0;y<strips.height;y++)for(let x=0;x<256;x+=64){
+ const at=(u,c=3)=>strips.data[4*(y*256+x+u)+c];
+ assert(at(1)===0 && at(62)===0 && at(32)===255 && at(32,0)>40);
+ for(const edge of [12,51])assert(at(edge)===255 && at(edge,0)<12);
+}
+const belts=readPart('Rig/LitterBelts');
+const fabric=(x,y)=>Array.from(belts.data.subarray(4*(y*belts.width+x),4*(y*belts.width+x)+4));
+assert.deepEqual(fabric(76,96),[36,117,140,255],'medical cross');
+for(const x of [38,378])for(const y of [30,174])assert(fabric(x,y)[0]>140,'missing litter attachment');
+for(const x of [124,212])assert(fabric(x,70)[0]>135 && fabric(x,70)[3]===255,'dark or missing restraint');
+const harness=readPart('Rig/Harness');
+for(let y=0;y<120;y++)for(let x=38;x<162;x++)assert(harness.data[4*(y*harness.width+x)+3]===0,'harness crosses the face');
 for(const kind of ['Single','Double'])for(const name of ['Bay','Sill','Slide']){
  const part=image('Cabin/'+kind+name);assert(part.hue===0 && part.pad>0,'Check '+part.id);
 }
 assert(image('Equipment/Flash').pad>0,'Check muzzle flash edge');
 assert(image('Equipment/Exhaust').extent>140,'Check rocket motor plume');
 assert(image('Cabin/RescueBay').hue===0,'Rescue doorway should stay neutral');
-console.log('Verified 20 hulls, 20 wrecks, 20 Vehicle Framework masks, 5 rotors, 16 cargo views, 8 winch layers, 31 icons, 7 cabin layers, 17 shadow masks and 3 downwash textures plus 2 skid marks.');
+console.log('Verified 20 hulls, 20 wrecks, 20 Vehicle Framework masks, 5 rotors, 16 cargo views, 10 winch textures, 31 icons, 7 cabin layers, 17 shadow masks and 3 downwash textures plus 2 skid marks.');

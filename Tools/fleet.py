@@ -20,20 +20,18 @@ def protocols(parent):
         curve(e,'shadowAlphaVerticalCurve',[(0,.2),(1,.65)] if land else [(0,.65),(1,.2)])
 def roles(parent,f,half):
     e=add(parent,'roles')
-    def role(key,label,slots,cells,handling='',exposed=False):
+    def role(key,label,slots,cells,handling=''):
         if not slots:return
         r=add(e,'li')
         fields(r,key=key,label=label,slots=slots,slotsToOperate=1 if handling=='Movement' else 0)
         if handling:listing(r,'handlingTypes',[handling])
         if handling=='Turret':listing(r,'turretIds',['LS_'+key])
-        if exposed:fields(r,exposed='false',chanceToHit=0.14,comfort=0.25)
         if key=='rescue':fields(r,comfort=0.95)
         listing(add(r,'hitbox'),'cells',[point(*pair) for pair in cells])
     role('pilot','pilot',1,[(0,half),(0,half-1)],'Movement')
     role('gunner','mount gunner',1,[(1,half-1),(-1,half-1)],'Turret')
-    role('doors','door shooter',f['doors'],[(-1,1),(1,1),(-1,0),(1,0)],'Turret',True)
-    role('passenger','cabin passenger',f['cabin'],[(0,0),(0,1),(1,0),(-1,0)])
-    role('rescue','rescue litter',f['litter'],[(-1,-1),(0,-1),(1,-1)])
+    role('passenger','passenger',f['cabin'],[(0,0),(0,1),(1,0),(-1,0)])
+    role('rescue','stretcher',f['stretchers'],[(-1,-1),(0,-1),(1,-1)])
 def components(parent,f,h):
     e=add(parent,'components')
     def part(key,label,mult,cells,internal=False,flight=False,tank=False):
@@ -69,7 +67,7 @@ def overlay(parent,f):
 def generate(f,patch):
     tree=ET.Element('Defs')
     n=f['name'];key='LS_'+n
-    count=f['cabin']+2+f['doors']+f['litter']
+    count=f['cabin']+2+f['stretchers']
     desc=f['flavor']+'\\n\\n'+str(count)+' seats including crew'
     desc+=' · '+('1 weapon mount' if f['mounts']==1 else '2 weapon mounts')+' · Chemfuel'
     v=add(tree,'Vehicles.VehicleDef',ParentName='BaseVehiclePawn')
@@ -107,7 +105,7 @@ def generate(f,patch):
     protocols(comps)
     add(add(comps,'li',Class='Vehicles.CompProperties_UpgradeTree'),'def',key+'_Upgrades')
     extension=add(add(v,'modExtensions'),'li',Class='LowSkies.Airframe')
-    fields(extension,rotorSound=sound,mounts=f['mounts'],rescueRadius=f['winch'],
+    fields(extension,rotorSound=sound,mounts=f['mounts'],rescueRadius=f['winch'],doorPositions=f['doors'],
         amphibious=str(f['water']).lower(),freightHook=str(n=='Trestle').lower(),maxGunMass=f['massLimit'],mapSpeed=f['transit'],maneuverSpeed=f['tactical'])
     views=geometry[n]['views']
     if n=='Trestle':

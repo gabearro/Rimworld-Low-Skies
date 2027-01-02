@@ -9,7 +9,7 @@
   <ResearchProjectDef>
     <defName>LS_RotaryFlight</defName>
     <label>Lantern rescue helicopter</label>
-    <description>The Lantern carries two patients on litters and can lift troops by winch. A Rill light belt gun provides covering fire.</description>
+    <description>The Lantern carries two patients on stretchers and can lift troops by winch. A Rill light belt gun provides covering fire.</description>
     <tab>LS_Rotorcraft</tab>
     <baseCost>1800</baseCost>
     <techLevel>Industrial</techLevel>

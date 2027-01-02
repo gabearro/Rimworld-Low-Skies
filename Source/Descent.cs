@@ -320,7 +320,7 @@ public sealed partial class Helicopter
     private static void HitOccupant(Pawn pawn,float force)
     {
         if(pawn==null || pawn.Dead || pawn.Destroyed || force<.15f)return;
-        // A gentle touchdown should not finish off a patient on a litter.
+        // A gentle touchdown should not finish off a patient on a stretcher.
         if(force<.56f && (pawn.Downed || !Rand.Chance(Mathf.Clamp01(force*1.6f))))return;
         var parts=pawn.health.hediffSet.GetNotMissingParts()
             .Where(p=>p.def==BodyPartDefOf.Arm || p.def==BodyPartDefOf.Leg).ToList();

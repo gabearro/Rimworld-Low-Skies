@@ -1,8 +1,8 @@
-# Low Skies 1.9.2 · Research and equipment
+# Low Skies 1.9.3 · Research and equipment
 
 Search for **Lantern** in Research Tree or open the **Low Skies** tab in the standard interface. Build under **Architect → Vehicles**. Use **Workshop** in Hangar.html for a custom bill of materials.
 
-For a rescue fleet, research Lantern first. It comes with a six-cell hoist and two litters. Gannet adds water landings and a nine-cell hoist. If reach is the only issue, a long hoist on an existing Lantern gets you to eight cells. A Trestle starts with a working hook. Build the reusable freight pod separately.
+For a rescue fleet, research Lantern first. It comes with a six-cell hoist and two stretchers. Gannet adds water landings and a nine-cell hoist. If reach is the only issue, a long hoist on an existing Lantern gets you to eight cells. A Trestle starts with a working hook. Build the reusable freight pod separately.
 
 The Shrike, Lantern and Gannet include their squad winches in the base price. One order can lower or recover a full team. The long hoist adds two cells on the Lantern or Gannet. The Shrike keeps its six-cell winch and stabilized sight option.
 
@@ -27,15 +27,15 @@ Installing all three airframe upgrades adds **30–33% of the original steel and
 | Aircraft | Onboard | Onboard with supports | Seats including crew | World flight speed |
 | --- | ---: | ---: | ---: | ---: |
 | Mosquito | 100 kg | — | 4 | 10.5 |
-| T-12 Trestle | 150 kg | 250 kg | 5 | 8.4 |
+| T-12 Trestle | 150 kg | 250 kg | 4 | 8.4 |
 | K-22 Kestrel | 200 kg | 240 kg | 3 | 14.1 |
-| L-3 Lantern | 225 kg | 270 kg | 7 | 12.5 |
-| S-14 Shrike | 450 kg | 540 kg | 9 | 11.2 |
-| G-8 Gannet | 600 kg | 720 kg | 10 | 10.2 |
+| L-3 Lantern | 225 kg | 270 kg | 5 | 12.5 |
+| S-14 Shrike | 450 kg | 540 kg | 10 | 11.2 |
+| G-8 Gannet | 600 kg | 720 kg | 13 | 10.2 |
 | Louie | 780 kg | — | 6 | 9.95 |
 | Cherokee | 4,600 kg | — | 2 | 4.5 |
 
-The Mosquito comes from Vanilla Vehicles Expanded. Louie and Cherokee come from its Tier 3 expansion. The figures use Vehicle Framework’s world flight speed and the stock cargo stat before weapons. Seats include all pilots, gunners and litters.
+The Mosquito comes from Vanilla Vehicles Expanded. Louie and Cherokee come from its Tier 3 expansion. The figures use Vehicle Framework’s world flight speed and the stock cargo stat before weapons. Seats include pilots, gunners and stretchers. With a pilot and mount gunner aboard, the Lantern has room for 3 riders, the Shrike 8 and the Gannet 11. The Trestle carries a small work crew in the cab. The pod holds freight only.
 
 The Louie has the largest hold among the medium transports. The Gannet gives up 180 kg for extra seats, a winch and water landings. The Shrike gives up another 150 kg for armor and heavy weapon options. The Kestrel’s small hold has to feed two mounts.
 
@@ -55,7 +55,7 @@ Right-click a destination to fly at cruising speed. All five stock helicopters o
 | L-3 Lantern | 22 | 4.85 s | 7.6 |
 | K-22 Kestrel | 23.5 | 4.57 s | 8.8 |
 
-The times include acceleration and braking at normal game speed with a pilot aboard. Damage and upgrades can change the figures. Orbits and landing approaches use a slower speed for control. Flying with a load hanging from a winch is slower again. A Trestle with a pod locked in place can cruise normally. World travel still uses the separate flight speed in the cargo table.
+The times include acceleration and braking at normal game speed with a pilot aboard. Damage and upgrades can change the figures. The pilot cruises to a distant orbit, then slows to the speed in the last column for the turn. Landing approaches also use the slower speed. Flying with a load hanging from a winch is slower again. A Trestle with a pod locked in place can cruise normally. World travel still uses the separate flight speed in the cargo table.
 
 ### Comparing material costs
 
@@ -124,7 +124,7 @@ Park, open **Customize**, select the supports on the left and choose **Upgrade**
 
 | Aircraft | Supports | Reserve tank | Specialist equipment |
 | --- | --- | --- | --- |
-| Lantern | Litter racks, +45 kg | +30 fuel | Long hoist, 6 to 8 cells |
+| Lantern | Stretcher racks, +45 kg | +30 fuel | Long hoist, 6 to 8 cells |
 | Gannet | Hull braces, +120 kg | +45 fuel | Long hoist, 9 to 11 cells |
 | Trestle | Braced load frame, +100 kg onboard | +60 fuel | Long sling, 7 to 9 cells |
 | Shrike | Armored racks, +90 kg | +50 fuel | Stabilized sight, 20% shorter mounted weapon aim time |
@@ -136,7 +136,7 @@ Park, open **Customize**, select the supports on the left and choose **Upgrade**
 
 | Item | Aircraft | Steel | Components | Advanced | Plasteel | Silver | Gold | Chemfuel | Work |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Litter racks | Lantern | 125 | 6 | 0 | 10 | 2 | 0 | 0 | 167 |
+| Stretcher racks | Lantern | 125 | 6 | 0 | 10 | 2 | 0 | 0 | 167 |
 | Reserve tank | Lantern | 95 | 5 | 0 | 5 | 0 | 0 | 30 | 167 |
 | Long hoist | Lantern | 110 | 6 | 1 | 15 | 0 | 1 | 0 | 197 |
 | Hull braces | Gannet | 175 | 9 | 0 | 15 | 3 | 0 | 0 | 225 |

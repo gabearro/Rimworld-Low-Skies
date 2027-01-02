@@ -65,12 +65,15 @@ function showSpecs(){
   $('role').textContent=f.code+'  ·  '+f.role;
   $('description').textContent=f.name==='Trestle'?'A detachable freight pod hangs between the landing legs. Supplies for the crew travel in a separate onboard hold.':f.line;
   const facts=[
-   ['Seats',(2+f.doors+f.cabin+f.litter)+' total · '+f.doors+' door '+(f.doors===1?'shooter':'shooters')],
+   ['Seats',(2+f.cabin+f.stretchers)+' total · up to '+f.doors+' door '+(f.doors===1?'gunner':'gunners')],
    ['Onboard cargo',f.cargo.toLocaleString('en-US')+' kg'],
    ['Weapon mounts',f.mounts===2?'2 independent':'1'],
    ['Landing site',f.foot[0]+' × '+f.foot[1]+' cells']
   ];
-  if(f.winch)facts.push(['Squad winch',f.winch+' cells'+(f.litter?' · '+f.litter+(f.litter===1?' litter':' litters'):'')]);
+  if(f.winch){
+    const beds=f.stretchers;
+    facts.push(['Squad winch',f.winch+' cells'+(beds?' · '+beds+(beds===1?' stretcher':' stretchers'):'')]);
+  }
   else if(f.name==='Trestle')facts.push(['Freight pod','3 × 4 cells · '+number(podSpec.capacity)+' kg']);
   else facts.push(['Rotor span',f.rotor.toFixed(2)+' cells']);
   $('specs').innerHTML=facts.map(([term,value])=>'<div><dt>'+term+'</dt><dd>'+value+'</dd></div>').join('');
@@ -222,15 +225,15 @@ const rows=[
  ]],
  ['Crew and doors','In flight, open Pawns to check your gunners. Cargo shows ammo targets and attached freight.',[
   ['Fit','Fit weapons','While parked, use Load cargo for a reusable ranged weapon. Choose Fit on a free mount and select the gun. Install aircraft weapons through Customize.'],
-  ['Open','Open doors','Expose the door seats without giving a fire order. A ground shot from that side can hit the rider. Their armor still applies.'],
+  ['Open','Open doors','Armed passengers move to the open doors and wait for orders. Ground fire can hit them. Their armor still applies.'],
   ['Seal','Close doors','Pull riders inside and cancel door orders. Mounted weapons retain their targets.']
  ]],
  ['Squad winch','Hover within six cells in a Shrike or Lantern, or nine in a Gannet.',[
   ['Insert','Insert squad','Choose who leaves the cabin, then mark the drop zone. Each soldier arrives drafted on a separate cell. The pilot stays aboard.'],
   ['Extract','Extract squad','Choose nearby colonists. Hold each pickup cell until the harness arrives. The winch brings them back one at a time.'],
-  ['Hoist','Hoist pawn','Pick up one colonist. Downed pawns travel on a litter and need a litter space or cabin seat. Other pawns wear a harness.'],
+  ['Hoist','Hoist pawn','Pick up one colonist. Downed pawns need a free stretcher or cabin seat. Other pawns wear a harness.'],
   ['Lower','Lower pawn','Choose a passenger and a dry, unroofed site. The pilot lines up the winch, then returns to the original hover.'],
-  ['Winch','Hold winch','Hold a harness, litter or freight pod above the ground. Right-click a destination or choose Orbit. Use Stop to steady the load. Switch off to reel in.'],
+  ['Winch','Hold winch','Hold a harness, stretcher or freight pod above the ground. Right-click a destination or choose Orbit. Use Stop to steady the load. Switch off to reel in.'],
   ['Abort','Stop lift / Stop squad','Clear the queue and reel in. A completed handoff stands. Anyone already picked up comes aboard safely.']
  ]],
  ['Freight','The Trestle can carry a packed or empty container.',[
@@ -373,7 +376,7 @@ function compareHolds(mode){
  for(const f of fleet){
    const parts=jobRows(f).filter(d=>plans[f.name].has(d.id));
    const value=mode==='stock'?f.cargo:mode==='rack'?f.cargo+bench.kits[f.name].refits[0].amount:freeCargo(f,parts).payload;
-   entries.push({name:f.name,seats:2+f.doors+f.cabin+f.litter,cargo:f.cargo,value});
+   entries.push({name:f.name,seats:2+f.cabin+f.stretchers,cargo:f.cargo,value});
  }
  for(const b of cargoChart.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',String(b.dataset.case===mode));
  $('cargoMetric').textContent=mode==='plan'?'Cargo left':'Capacity';

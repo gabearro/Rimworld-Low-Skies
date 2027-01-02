@@ -18,6 +18,10 @@ def check_cabins():
     for craft in fleet:
         name=craft['name']
         tree=ET.parse(mod/'1.7/Defs/VehicleDefs'/(name+'.xml'))
+        seats={'pilot':1,'gunner':1,'passenger':craft['cabin'],'rescue':craft['stretchers']}
+        slots={r.findtext('key'):int(r.findtext('slots')) for r in tree.findall('.//properties/roles/li')}
+        assert slots=={k:n for k,n in seats.items() if n}, name+' cabin layout'
+        assert str(sum(slots.values()))+' seats including crew' in tree.findtext('Vehicles.VehicleDef/description'), name+' seat count'
         ext=tree.find(".//modExtensions/li[@Class='LowSkies.Airframe']")
         assert ext is not None and float(ext.findtext('doorSpan','0'))>0, name+' has no door span'
         assert tree.findtext('.//hasCustomRectForSelector')=='true', name+' airborne selection'
@@ -56,11 +60,11 @@ def check_cabins():
                 vals=list(map(float,coord.text.strip('()').split(',')))
                 pos=geometry[name]['views'][facing][side]
                 assert len(vals)==2 and max(abs(x-y) for x,y in zip(vals,pos))<0.0002, (name,facing,side)
-        role=tree.find(".//li[key='doors']")
-        assert role is not None and int(role.findtext('slots'))==craft['doors'], name+' seat count'
-        assert role.findtext('exposed')=='false', name+' must start closed'
+        assert int(ext.findtext('doorPositions'))==craft['doors'] and 0<craft['doors']<=slots['passenger']
+        assert tree.find(".//li[key='passenger']/handlingTypes") is None, name+' shared passenger seats'
+        assert tree.find(".//li[key='doors']") is None, name+' duplicate door role'
     textures=mod/'Textures/LowSkies'
-    for name in ['SlingSeat','Harness','Spreader','Litter','LitterBelts','Roller','Block','Shadow']:
+    for name in ['Winch','Lines','SlingSeat','Harness','Spreader','Litter','LitterBelts','Roller','Block','Shadow']:
         assert (textures/'Rig'/(name+'.png')).is_file(), name
     for view in ['north','east','south','west']:
         for state in ['Pod','Sling','DamagedPod','DamagedSling']:

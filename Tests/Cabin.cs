@@ -13,7 +13,8 @@ public sealed partial class Bench
 {
     Pawn DoorCrew(Helicopter craft,int index)
     {
-        var p=Crew(craft,"doors",true);
+        // The previous release is also used to write the migration fixture.
+        var p=Crew(craft,craft.GetHandler("doors")!=null?"doors":"passenger",true);
         p.equipment.DestroyAllEquipment();
         var type=index%2==0?"Gun_AssaultRifle":"Gun_HeavySMG";
         p.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named(type)));
@@ -26,8 +27,8 @@ public sealed partial class Bench
             line=map.listerThings.AllThings.OfType<Helicopter>().ToList();
             h=line.Single(c=>c.def.defName=="LS_Shrike");
             Check(line.Count==5 && line.All(c=>c.DoorsOpen && c.DoorsRequested && c.DoorsExposed &&
-               c.GetHandler("doors").role.Exposed),"open doors and matching VF exposure survive a save");
-            Check(h.GetHandler("doors").thingOwner.Count==4,"original shooters seated on reload");
+               !c.GetHandler("passenger").role.Exposed && c.Context(c.MountCount).Shooter!=null),"door gunners and protected cabin survive a save");
+            Check(h.GetHandler("passenger").thingOwner.Count==4,"original shooters seated on reload");
             CameraAt(h.Position,8f);phase=5;return;
         }
         Flat(origin,54,49);
@@ -42,13 +43,15 @@ public sealed partial class Bench
             Make("Trestle",Relative(10,6),face),Make("Shrike",Relative(-8,-6),face),Make("Kestrel",Relative(4,-6),face)
         };
         h=line[3];
+        FinishTech("Assault");
+        InstallGun(h,0,"Belt");
         var paint=new[]{new Color(.84f,.22f,.13f),new Color(.21f,.54f,.66f),new Color(1f,.68f,.18f),
             new Color(.41f,.51f,.28f),new Color(.42f,.52f,.60f)};
         for(int i=0;i<5;i++){
             var craft=line[i];Crew(craft,"pilot");Crew(craft,"gunner",true);
             Paint(craft,"Default",paint[i],Color.white,Color.gray);
-            for(int j=0;j<craft.GetHandler("doors").role.Slots;j++)DoorCrew(craft,j);
-            Check(!craft.GetHandler("doors").role.Exposed && !craft.OpenDoors(),"closed behind hull on ground "+craft.def);
+            for(int j=0;j<craft.DoorSeats;j++)DoorCrew(craft,j);
+            Check(!craft.GetHandler("passenger").role.Exposed && !craft.OpenDoors(),"closed behind hull on ground "+craft.def);
             Check(craft.Lift(),"lift fully crewed "+craft.def);
         }
         Check(h.FitProblem(0,null)!=null,"cannot refit midair");
@@ -72,7 +75,7 @@ public sealed partial class Bench
             if(frames>=19 && frames<=50)timer.DoSingleTick();
             if(frames==28)Capture("travel");
             if(frames==50){
-                Check(line.All(c=>c.DoorsOpen && c.DoorsExposed && c.GetHandler("doors").role.Exposed),"opening exposes the seated riders");
+                Check(line.All(c=>c.DoorsOpen && c.DoorsExposed && !c.GetHandler("passenger").role.Exposed && c.Context(c.MountCount).Shooter!=null),"opening exposes gunners only");
                 Capture("all");
             }
             if(frames>=53 && frames<103 && (frames-53)%10==0)CameraAt(line[(frames-53)/10].Position,7.8f);
@@ -98,14 +101,14 @@ public sealed partial class Bench
             phase=6;moment=elapsed;
         }
         if(phase==6 && elapsed-moment>50){
-            Check(line.All(c=>!c.DoorsExposed && c.DoorTravel==0 && !c.GetHandler("doors").role.Exposed),
+            Check(line.All(c=>!c.DoorsExposed && c.DoorTravel==0 && !c.GetHandler("passenger").role.Exposed),
                 "all seats back under armor");
             h.SetAutomatic(FireGroup.Doors,true);
             Check(h.DoorsRequested,"automatic door fire opens the cabin");
             phase=7;moment=elapsed;
         }
         if(phase==7 && elapsed-moment>50){
-            Check(h.DoorsOpen && line.Where(c=>c!=h).All(c=>!c.DoorsOpen && !c.GetHandler("doors").role.Exposed),"independent doors by vehicle");
+            Check(h.DoorsOpen && line.Where(c=>c!=h).All(c=>!c.DoorsOpen && !c.GetHandler("passenger").role.Exposed),"independent doors by vehicle");
             Button(h,"Cease fire");phase=8;moment=elapsed;
         }
         if(phase==8 && elapsed-moment>46){

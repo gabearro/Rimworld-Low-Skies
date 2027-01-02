@@ -74,9 +74,8 @@ public sealed partial class Helicopter
     }
     internal Vector3 RiderPoint(Pawn rider)
     {
-        var seats=GetHandler("doors")?.thingOwner;
-        if(seats!=null)for(int i=0;i<seats.Count;i++)if(seats[i]==rider)return DoorRoot(i);
-        return DrawPos;
+        int seat=GunnerPosition(rider);
+        return seat>=0?DoorRoot(seat):DrawPos;
     }
     private bool FarSide(Rot4 view,int side)=>view==Rot4.East ? side<0 : view==Rot4.West && side>0;
     private Vector3 RiderAt(int seat,Vector3 center,Rot4 view,Quaternion swing,Vector3 outward)
@@ -96,7 +95,7 @@ public sealed partial class Helicopter
         var rest=outward;
         if(!engaging && weapon?.def.IsRangedWeapon==true && DoorsOpen && wantDoors){
             var ahead=Quaternion.AngleAxis(Heading,Vector3.up)*Vector3.forward;
-            rest=(outward+ahead*(DoorSeats>2 && PlaceNumber(seat)>=2?-.55f:.55f)).normalized;
+            rest=(outward+ahead*(DoorSeats>2 && seat>=2?-.55f:.55f)).normalized;
         }
         var aim=Bearing(station,shoulder,rest,engaging,release,planned);
         // Recoil starts after release. At shot age zero the flash and the

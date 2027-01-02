@@ -52,7 +52,7 @@ public sealed partial class Bench
     }
     string RaidRecord=>Path.Combine(folder,run+"-sortie.txt");
     string CrewAndGear()=>TeamRaid?TeamManifest():string.Join(" ",new[]{h.ThingID,h.GetHandler("pilot").thingOwner[0].ThingID,
-        h.GetHandler("gunner").thingOwner[0].ThingID,h.GetHandler("doors").thingOwner[0].ThingID,
+        h.GetHandler("gunner").thingOwner[0].ThingID,h.GetHandler("passenger").thingOwner[0].ThingID,
         HardwareID(h,0),HardwareID(h,1),h.Context(2).Gun.Weapon.ThingID})+
         (run.Contains("pinned")?" "+h.GunAt(0).Cartridge?.defName+" "+h.GunAt(1).Cartridge?.defName:"");
     bool RaidSave=>run.Contains("save");
@@ -79,7 +79,7 @@ public sealed partial class Bench
     void CheckHomeManifest(string when)
     {
         var record=File.ReadAllText(RaidRecord).Split(' ');
-        var crew=new[]{HomeCrewMember(record,1,"pilot"),HomeCrewMember(record,2,"gunner"),HomeCrewMember(record,3,"doors")};
+        var crew=new[]{HomeCrewMember(record,1,"pilot"),HomeCrewMember(record,2,"gunner"),HomeCrewMember(record,3,"passenger")};
         int outside=crew.Count(p=>p.Spawned && p.Map==h.Map);
         Write($"HOME CREW  {when} seated={h.AllPawnsAboard.Count} on map={outside} deploy={VehicleMod.settings.main.deployOnLanding}");
         Check(h.ThingID==record[0] && crew.Distinct().Count()==3 && h.AllPawnsAboard.Count+outside==3 &&
@@ -92,7 +92,7 @@ public sealed partial class Bench
         var door=h.Context(2);
         if(door.Shooter!=null || !run.Contains("refillsave") || !h.Spawned || h.Airborne || !h.Map.IsPlayerHome)return door;
         var record=File.ReadAllText(RaidRecord).Split(' ');
-        var who=HomeCrewMember(record,3,"doors");
+        var who=HomeCrewMember(record,3,"passenger");
         var primary=who.equipment.Primary;
         if(primary?.ThingID!=record[6])throw new InvalidOperationException("Door gun changed after disembarking");
         return new FiringContext(h,GunSpec.For(primary),who,true,null);
@@ -266,7 +266,7 @@ public sealed partial class Bench
         else{
             if(run.Contains("integrated")){FinishTech("Coaxial");FinishTech("Ordnance");InstallGun(h,0,"Belt");InstallGun(h,1,"Salvo");}
             Crew(h,"pilot");Crew(h,"gunner",true);
-            rifleman=Crew(h,"doors",true);
+            rifleman=Crew(h,"passenger",true);
             rifleman.equipment.DestroyAllEquipment();
             rifleman.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
             if(run.Contains("pinned")){

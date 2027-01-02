@@ -1,18 +1,18 @@
 [
   {
-    "name":"Lantern","code":"L-3","role":"Medical evacuation","line":"A six-cell squad winch and two litters in a compact airframe.",
-    "flavor":"A light rescue helicopter with two litters. Its hoist lets the crew lift casualties or lower troops into clearings too small for a landing.",
+    "name":"Lantern","code":"L-3","role":"Medical evacuation","line":"A six-cell squad winch and two stretchers in a compact airframe.",
+    "flavor":"A light rescue helicopter with two stretchers. Its hoist lets the crew lift casualties or lower troops into clearings too small for a landing.",
     "art":[3.6,6],"foot":[3,5],"visible":5.5,"rotor":5.06,"blades":4,
-    "doors":1,"cabin":2,"litter":2,"mounts":1,"massLimit":8,"winch":6,"water":false,
+    "doors":1,"cabin":1,"stretchers":2,"mounts":1,"massLimit":8,"winch":6,"water":false,
     "cargo":225,"mass":610,"speed":12.5,"transit":22,"tactical":7.6,"fuel":140,"cruise":26,"armor":[0.43,0.28,3.8,6],"health":185,"price":5100,
     "project":"LS_RotaryFlight","construction":7,"cost":[550,18,2,20],"work":30000,
     "parts":{"EngineBlock":2,"CarAlternator":4,"CarExhaust":4,"CarSuspension":4,"CarBattery":2,"CarWiring":2}
   },
   {
-    "name":"Gannet","code":"G-8","role":"Amphibious rescue","line":"A ten-seat amphibian with a nine-cell squad winch. Lands on shallow water.",
+    "name":"Gannet","code":"G-8","role":"Amphibious rescue","line":"A 13-seat amphibian with a nine-cell squad winch. Lands on shallow water.",
     "flavor":"An amphibious transport that can land in shallow water. Its long hoist can reach troops and casualties on the riverbank.",
     "art":[5.1429,9],"foot":[3,7],"visible":8.69,"rotor":7.65,"blades":5,
-    "doors":2,"cabin":5,"litter":1,"mounts":1,"massLimit":13,"winch":9,"water":true,
+    "doors":2,"cabin":10,"stretchers":1,"mounts":1,"massLimit":13,"winch":9,"water":true,
     "cargo":600,"mass":1120,"speed":10.2,"transit":19.5,"tactical":6.1,"fuel":210,"cruise":31,"armor":[0.52,0.34,5.1,8],"health":238,"price":7800,
     "project":"LS_Amphibious","construction":8,"cost":[660,20,4,45],"work":35000,
     "parts":{"EngineBlock":4,"CarAlternator":6,"CarExhaust":6,"CarSuspension":6,"CarBattery":2,"CarFuelTank":2,"CarWiring":3}
@@ -21,16 +21,16 @@
     "name":"Trestle","code":"T-12","role":"Heavy lift","line":"A heavy lifter with 150 kg of onboard storage and a separate 2,000 kg freight pod.",
     "flavor":"A heavy lifter with a detachable freight pod. Its sling can pick up or deliver up to 2,000 kg without landing. The cabin has its own small cargo hold.",
     "art":[6,12],"foot":[3,9],"visible":11.28,"rotor":9.75,"blades":6,
-    "doors":1,"cabin":2,"litter":0,"mounts":1,"massLimit":13,"winch":0,"water":false,
+    "doors":1,"cabin":2,"stretchers":0,"mounts":1,"massLimit":13,"winch":0,"water":false,
     "cargo":150,"mass":2200,"speed":8.4,"transit":18.5,"tactical":4.2,"fuel":300,"cruise":44,"armor":[0.56,0.38,5.7,9.5],"health":290,"price":11800,
     "project":"LS_Turboshaft","construction":9,"cost":[800,28,8,80],"work":48000,
     "parts":{"EngineBlock":6,"CarAlternator":8,"CarExhaust":8,"CarSuspension":8,"CarBattery":4,"CarFuelTank":2,"CarWiring":4}
   },
   {
-    "name":"Shrike","code":"S-14","role":"Armored assault","line":"Armored troop transport. Four door shooters and a six-cell squad winch.",
-    "flavor":"An armored assault helicopter with a troop winch. Four door shooters can cover a squad as it descends, but open doors leave them exposed to ground fire.",
+    "name":"Shrike","code":"S-14","role":"Armored assault","line":"Armored troop transport. Four door gunners and a six-cell squad winch.",
+    "flavor":"An armored transport with eight passenger seats and a troop winch. Up to four passengers can fire through the open doors.",
     "art":[6.4286,9],"foot":[3,7],"visible":8.65,"rotor":7.85,"blades":5,
-    "doors":4,"cabin":3,"litter":0,"mounts":1,"massLimit":32,"winch":6,"water":false,
+    "doors":4,"cabin":8,"stretchers":0,"mounts":1,"massLimit":32,"winch":6,"water":false,
     "cargo":450,"mass":1490,"speed":11.2,"transit":20.5,"tactical":6.4,"fuel":240,"cruise":38,"armor":[0.94,0.53,11,17],"health":360,"price":13000,
     "project":"LS_Assault","construction":10,"cost":[700,28,10,150],"work":47000,
     "parts":{"EngineBlock":4,"CarAlternator":6,"CarExhaust":6,"CarSuspension":8,"CarBattery":4,"CarFuelTank":2,"CarWiring":4}
@@ -39,7 +39,7 @@
     "name":"Kestrel","code":"K-22","role":"Attack helicopter","line":"One gunner can use both mounts. The twin rotors turn in opposite directions.",
     "flavor":"A fast attack helicopter with two counter-rotating rotors. One gunner controls both hardpoints and can aim each weapon independently.",
     "art":[5.7143,8],"foot":[3,7],"visible":7.6,"rotor":6.73,"blades":3,
-    "doors":1,"cabin":0,"litter":0,"mounts":2,"massLimit":32,"winch":0,"water":false,
+    "doors":1,"cabin":1,"stretchers":0,"mounts":2,"massLimit":32,"winch":0,"water":false,
     "cargo":200,"mass":1240,"speed":14.1,"transit":23.5,"tactical":8.8,"fuel":200,"cruise":38,"armor":[0.81,0.48,9,14],"health":285,"price":14500,
     "project":"LS_Coaxial","construction":11,"cost":[600,22,14,160],"work":54000,
     "parts":{"EngineBlock":4,"CarAlternator":8,"CarExhaust":4,"CarSuspension":4,"CarBattery":4,"CarWiring":6,"CarTransmission":2}

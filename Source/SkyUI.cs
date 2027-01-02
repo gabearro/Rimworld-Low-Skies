@@ -101,9 +101,9 @@ public sealed partial class Helicopter
             blocked??=feed.BlockReason;
         }
         if(blocked!=null)return blocked;
-        if(manned)return group==FireGroup.Doors?"Out of ammunition. Check the door shooters’ gear.":
+        if(manned)return group==FireGroup.Doors?"Out of ammunition. Check the door gunners’ gear.":
             "Out of ammunition. Open Cargo and choose Ammo targets.";
-        return group==FireGroup.Doors?"Board a capable door shooter with a direct-fire gun.":"Board a capable mount gunner.";
+        return group==FireGroup.Doors?"Board a passenger with a direct-fire weapon.":"Board a capable mount gunner.";
     }
     private void PickTarget(FireGroup group,string icon,int slot=-1)
     {
@@ -140,12 +140,12 @@ public sealed partial class Helicopter
         foreach(var gizmo in MountCommands())yield return gizmo;
         if(HasGun(FireGroup.Doors)){
             yield return SkyUI.Button("Doors","Door fire",
-                "Open the doors and fire at a target. Ground fire can hit exposed shooters.",
+                "Open the doors and fire at a target. Ground fire can hit exposed door gunners.",
                 ()=>PickTarget(FireGroup.Doors,"Doors"),GroupProblem(FireGroup.Doors));
             yield return new Command_Toggle {
                 icon=SkyUI.Icon("AutoDoors"),
                 defaultLabel="Auto doors",
-                defaultDesc="Door shooters open fire on visible hostiles. Open doors expose them to ground fire.",
+                defaultDesc="Armed passengers act as door gunners and fire at visible hostiles. Ground fire can hit them.",
                 isActive=()=>doorAuto,
                 toggleAction=()=>SetAutomatic(FireGroup.Doors,!doorAuto)
             };
@@ -201,17 +201,17 @@ public sealed partial class Helicopter
             yield return gizmo;
         }
         if(wantDoors)
-            yield return SkyUI.Button("Seal","Close doors","Pull door shooters inside. Mounted guns keep their orders.",CloseDoors);
+            yield return SkyUI.Button("Seal","Close doors","Pull door gunners inside. Mounted guns keep their orders.",CloseDoors);
         else
-            yield return SkyUI.Button("Open","Open doors","Open the doors without firing. Ground fire can hit exposed riders.",()=>OpenDoors(),stow);
+            yield return SkyUI.Button("Open","Open doors",$"Armed passengers take up to {DoorSeats} firing {(DoorSeats==1?"position":"positions")}. They wait for orders. Ground fire can hit them.",()=>OpenDoors(),stow);
         string needHover=HoverReady?null:"Hover and wait for the cable to clear.";
         if(RescueRadius>0){
             string reach=$" Range {RescueRadius} cells with a clear cable path.";
-            yield return SkyUI.Button("Insert","Insert squad","Lower troops one at a time onto separate cells. They arrive drafted."+reach,
+            yield return SkyUI.Button("Insert","Insert squad","Troops slide down one rope in quick succession and land drafted on separate cells."+reach,
                 ()=>Find.WindowStack.Add(new SquadWindow(this,false)),needHover);
             yield return SkyUI.Button("Extract","Extract squad","Winch a squad aboard one at a time. Each pawn must stay at the pickup point."+reach,
                 ()=>Find.WindowStack.Add(new SquadWindow(this,true)),needHover);
-            yield return SkyUI.Button("Hoist","Hoist pawn","Lift one pawn aboard by harness or litter."+reach,
+            yield return SkyUI.Button("Hoist","Hoist pawn","Lift one pawn aboard by harness or stretcher."+reach,
                 ()=>Pick(OnMap(true,false,false),"Hoist",t=>Hoist(t.Thing as Pawn),
                 "Choose an unroofed colonist within reach and leave a suitable seat free.",_=>GenDraw.DrawRadiusRing(Position,RescueRadius,SkyUI.Sea)),needHover);
             yield return SkyUI.Button("Lower","Lower pawn","Lower one passenger to the ground. Armed troops arrive drafted."+reach,SelectRider,needHover);
@@ -255,7 +255,7 @@ public sealed partial class Helicopter
         for(int i=0;i<stations.Count;i++){
             var s=stations[i];
             if(!s.target.IsValid || !s.target.Cell.InBounds(Map))continue;
-            if(IsDoor(i) && i-MountCount>=(GetHandler("doors")?.thingOwner.Count??0))continue;
+            if(IsDoor(i) && DoorGunner(i-MountCount)==null)continue;
             var pose=FlightGun(i,false);
             // Until the pilot lines up, show the actual pointing direction.
             // A straight line to a target behind the aircraft would look
@@ -284,11 +284,11 @@ public sealed partial class Helicopter
         if(mode==FlightMode.Crashing)return $"Emergency · {CrashStatus} ({EmergencyText})";
         if(forced)return $"Emergency descent ({EmergencyText})";
         if(CheckingFlight)return "Checking flight controls";
-        string status=LinePaused?LiftStatus:CableBusy?$"{LiftStatus} · {Progress:P0}":mode switch {
+        string status=LinePaused || trip is {fastRope:true}?LiftStatus:CableBusy?$"{LiftStatus} · {Progress:P0}":mode switch {
             FlightMode.Lifting=>"Taking off",
             FlightMode.Hover=>Braking?"Braking to a hover":"Hovering",
             FlightMode.Transit=>"Flying",
-            FlightMode.Orbit=>$"Orbiting · {radius:0.#} cells",
+            FlightMode.Orbit=>ApproachingOrbit?$"Flying to orbit · {radius:0.#} cells":$"Orbiting · {radius:0.#} cells",
             FlightMode.Approach=>"Approaching landing site",
             FlightMode.Landing=>"Landing",
             _=>mode.ToString()

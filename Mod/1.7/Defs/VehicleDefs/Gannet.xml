@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Gannet</defName>
     <label>G-8 Gannet</label>
-    <description>An amphibious transport that can land in shallow water. Its long hoist can reach troops and casualties on the riverbank.\n\n10 seats including crew · 1 weapon mount · Chemfuel</description>
+    <description>An amphibious transport that can land in shallow water. Its long hoist can reach troops and casualties on the riverbank.\n\n13 seats including crew · 1 weapon mount · Chemfuel</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Gannet_Build</buildDef>
     <nameable>true</nameable>
@@ -116,32 +116,9 @@
           </hitbox>
         </li>
         <li>
-          <key>doors</key>
-          <label>door shooter</label>
-          <slots>2</slots>
-          <slotsToOperate>0</slotsToOperate>
-          <handlingTypes>
-            <li>Turret</li>
-          </handlingTypes>
-          <turretIds>
-            <li>LS_doors</li>
-          </turretIds>
-          <exposed>false</exposed>
-          <chanceToHit>0.14</chanceToHit>
-          <comfort>0.25</comfort>
-          <hitbox>
-            <cells>
-              <li>(-1, 1)</li>
-              <li>(1, 1)</li>
-              <li>(-1, 0)</li>
-              <li>(1, 0)</li>
-            </cells>
-          </hitbox>
-        </li>
-        <li>
           <key>passenger</key>
-          <label>cabin passenger</label>
-          <slots>5</slots>
+          <label>passenger</label>
+          <slots>10</slots>
           <slotsToOperate>0</slotsToOperate>
           <hitbox>
             <cells>
@@ -154,7 +131,7 @@
         </li>
         <li>
           <key>rescue</key>
-          <label>rescue litter</label>
+          <label>stretcher</label>
           <slots>1</slots>
           <slotsToOperate>0</slotsToOperate>
           <comfort>0.95</comfort>
@@ -438,6 +415,7 @@
         <rotorSound>LS_RotorMedium</rotorSound>
         <mounts>1</mounts>
         <rescueRadius>9</rescueRadius>
+        <doorPositions>2</doorPositions>
         <amphibious>true</amphibious>
         <freightHook>false</freightHook>
         <maxGunMass>13</maxGunMass>
@@ -480,7 +458,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Gannet_Build</defName>
     <label>G-8 Gannet</label>
-    <description>An amphibious transport that can land in shallow water. Its long hoist can reach troops and casualties on the riverbank.\n\n10 seats including crew · 1 weapon mount · Chemfuel</description>
+    <description>An amphibious transport that can land in shallow water. Its long hoist can reach troops and casualties on the riverbank.\n\n13 seats including crew · 1 weapon mount · Chemfuel</description>
     <thingToSpawn>LS_Gannet</thingToSpawn>
     <size>(3, 7)</size>
     <techLevel>Industrial</techLevel>

@@ -54,7 +54,7 @@ public sealed partial class Bench
         h=line[4];rescue=line[0];
         foreach(var craft in line)Crew(craft,"pilot");
         Crew(h,"gunner",true);
-        rifleman=Crew(h,"doors",true);
+        rifleman=Crew(h,"passenger",true);
         rifleman.equipment.DestroyAllEquipment();
         rifleman.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
         h.Fit(0,Add(h,ThingDef.Named("LS_Lance")));h.Fit(1,Add(h,ThingDef.Named("LS_Salvo")));

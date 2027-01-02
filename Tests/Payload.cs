@@ -13,6 +13,7 @@ public sealed partial class Bench
     // The sample vehicles are actual game pawns on the disposable range.
     void SetupPayload()
     {
+        if(run.StartsWith("payloadcrewold")){CheckOldManifest();return;}
         Flat(origin,66,56);
         string[] models={"VVE_Mosquito","VVE_Louie","VVE_Cherokee","LS_Lantern",
             "LS_Gannet","LS_Trestle","LS_Shrike","LS_Kestrel"};
@@ -45,6 +46,9 @@ public sealed partial class Bench
             Write($"PAYLOAD  {model} | {d.size} | {craft.GetStatValue(VehicleStatDefOf.Mass)} | {cap} | {kit} | {roles} | {craft.CompVehicleLauncher.FlightSpeed} | {fuel} | {empty} | {weight}");
             Check(Math.Abs(cap-d.GetStatValueAbstract(stat))<.01f && cap>0,"spawned cargo limit agrees with VF "+model);
             int index=Array.IndexOf(models,model);
+            int seats=new[]{4,6,2,5,13,4,10,3}[index];
+            if(craft is Helicopter || run.Contains("compare"))
+                Check(craft.TotalSeats==seats && craft.SeatsAvailable==seats,"VF seats including crew "+model+" = "+seats);
             if(craft is Helicopter || run.Contains("compare"))
                 Check(Math.Abs(cargo[index]-cap)<.01f && Math.Abs(extra[index]-kit)<.01f,"reference capacity and own upgrade "+model);
             var steel=ThingDefOf.Steel;

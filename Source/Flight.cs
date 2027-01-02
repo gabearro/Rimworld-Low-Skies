@@ -51,6 +51,7 @@ public sealed partial class Helicopter
         if(Scribe.mode==LoadSaveMode.Saving && stations!=null && inventory!=null)
             for(int i=0;i<MountCount;i++)Synchronize(i);
         base.ExposeData();
+        ReadOldDoorSeats();
         Scribe_Values.Look(ref mode,"lsFlight",FlightMode.Parked);
         Scribe_Values.Look(ref stageTicks,"lsStage");
         Scribe_Values.Look(ref east,"lsEast");
@@ -324,21 +325,21 @@ public sealed partial class Helicopter
     }
     // Stop from full speed in 18 ticks. Even the upgraded Kestrel
     // travels less than four cells after the pilot presses Stop.
-    private float BrakeStep=>Mathf.Max(.001f,LocalSpeed/(60f*18f)+.000001f);
+    private static float BrakeRate(float cruise)=>Mathf.Max(.001f,cruise/18f+.000001f);
+    private float BrakeStep=>BrakeRate(LocalSpeed/60f);
+    private static float TurnBand(float orbitStep)=>Mathf.Max(1f,orbitStep*24f);
+    private bool ApproachingOrbit=>Mathf.Abs((GroundCenter-destination.ToVector3Shifted().Yto0()).magnitude-radius)>
+        TurnBand(ManeuverSpeed/60f);
     private void MoveFlight()
     {
         if(!Inside(destination)){ClearRoute();mode=FlightMode.Hover;vx=vz=0;return;}
-        // Only direct travel can reach cruise. Keep the original close
-        // control for a door gunner's orbit, a final approach and a winch.
         bool slung=trip is {free:true};
-        bool cruise=mode==FlightMode.Transit && !forced && !CableBusy;
-        float step=(forced?Spec.maneuverSpeed:cruise?LocalSpeed:ManeuverSpeed)/60f;
+        bool freeFlight=!forced && !CableBusy;
+        bool direct=freeFlight && mode==FlightMode.Transit;
+        float factor=forced?1f:FlightSpeedFactor;
+        float cruise=Spec.mapSpeed*factor/60f;
+        float step=direct?cruise:Spec.maneuverSpeed*factor/60f;
         if(slung)step*=trip.pod?.41f:.45f;
-        float acceleration=slung?LoadAcceleration:step/22f;
-        // A pilot may enter an orbit or redirect a fast aircraft. Shed
-        // excess airspeed before using the gentler orbit acceleration.
-        if(!slung && !cruise && vx*vx+vz*vz>step*step*1.01f)
-            acceleration=Mathf.Max(acceleration,BrakeStep);
         float tx=destination.x+.5f,tz=destination.z+.5f;
         if(mode==FlightMode.Orbit)
         {
@@ -351,12 +352,22 @@ public sealed partial class Helicopter
             if(distance>.001f)orbitPhase=Mathf.Atan2(dz,dx);
             float nx=Mathf.Cos(orbitPhase),nz=Mathf.Sin(orbitPhase);
             // The chord for one tick aims slightly inside the tangent.
-            float radial=Mathf.Clamp((radius-distance)/Mathf.Max(1f,step*24f)
+            float band=TurnBand(step);
+            float radial=Mathf.Clamp((radius-distance)/band
                 -step/(2f*Mathf.Max(radius,1f)),-1f,1f);
             float along=Mathf.Sqrt(1f-radial*radial)*(clockwise?-1f:1f);
             tx=east+nx*radial-nz*along;
             tz=north+nz*radial+nx*along;
+            // Cruise to the rim from either side. Reserve a tick of travel,
+            // then brake to maneuvering speed before the tangent starts.
+            // The circle above always uses the slower speed for its geometry.
+            float remaining=Mathf.Abs(distance-radius)-band-cruise;
+            if(freeFlight && remaining>0f)
+                step=Mathf.Min(cruise,Mathf.Sqrt(step*step+2f*BrakeRate(cruise)*remaining));
         }
+        float acceleration=slung?LoadAcceleration:step/22f;
+        if(!slung && !direct && vx*vx+vz*vz>step*step*1.01f)
+            acceleration=Mathf.Max(acceleration,forced?BrakeStep:BrakeRate(cruise));
         float x=tx-east,z=tz-north;
         float range=Mathf.Sqrt(x*x+z*z);
         if(mode!=FlightMode.Orbit && (slung?range<.0025f && vx*vx+vz*vz<.000010f:

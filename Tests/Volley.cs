@@ -66,7 +66,7 @@ public sealed partial class Bench
         if(!CE)CheckRillSteel();
         Supply(h,0,6);
         for(int i=1;i<=4;i++){
-            var shooter=Crew(h,"doors",true);
+            var shooter=Crew(h,"passenger",true);
             shooter.equipment.DestroyAllEquipment();
             shooter.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
             Check(h.CanShoot(i),"occupied door position "+i);

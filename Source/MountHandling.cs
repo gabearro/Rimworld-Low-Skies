@@ -23,6 +23,11 @@ public sealed partial class Helicopter
     {
         if(mountEvents==EventRegistry)return;
         mountEvents=EventRegistry;
+        this.AddEvent(VehicleEventDefOf.PawnEntered,CrewChanged);
+        this.AddEvent(VehicleEventDefOf.PawnChangedSeats,CrewChanged);
+        this.AddEvent(VehicleEventDefOf.PawnRemoved,CrewChanged);
+        this.AddEvent(VehicleEventDefOf.PawnExited,CrewChanged);
+        this.AddEvent(VehicleEventDefOf.PawnKilled,CrewChanged);
         // Match CompVehicleTurrets.EventRegistration. This callback only
         // starts a timer. VF has not finished updating its manifest yet.
         this.AddEvent(VehicleEventDefOf.PawnEntered,ReloadEmptyMounts);

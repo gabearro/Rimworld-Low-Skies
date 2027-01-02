@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="184" viewBox="0 0 128 92" stroke-linecap="round" stroke-linejoin="round">
+<title>Low Skies • Winch</title>
+<g id="silhouette"><path d="M5 26L15 10H38L44 17H85L90 10H109L123 25V69L112 81H89L84 76H40L35 81H16L5 68Z" fill="#070808"/></g>
+<g id="wound-line"><rect x="29" y="22" width="69" height="49" rx="6" fill="#42443f"/><rect x="29" y="28" width="69" height="34" rx="4" fill="#898a83"/><path d="M39 27v33" fill="none" stroke="#b1b1aa" stroke-width="6"/><path d="M51 27v33" fill="none" stroke="#b1b1aa" stroke-width="6"/><path d="M63 27v33" fill="none" stroke="#b1b1aa" stroke-width="6"/><path d="M75 27v33" fill="none" stroke="#b1b1aa" stroke-width="6"/><path d="M87 27v33" fill="none" stroke="#b1b1aa" stroke-width="6"/></g>
+<g id="cheeks"><path d="M11 28L19 16H33L37 22V68L32 75H19L11 65Z" fill="#767674"/><path d="M11 28L19 16H33L37 22H23L17 32V62L11 60Z" fill="#b1b1aa"/><rect x="14" y="32" width="20" height="19" rx="3" fill="#444541"/><rect x="19" y="35" width="10" height="10" rx="2" fill="#ae8252"/><g transform="translate(128,0) scale(-1,1)"><path d="M11 28L19 16H33L37 22V68L32 75H19L11 65Z" fill="#767674"/><path d="M11 28L19 16H33L37 22H23L17 32V62L11 60Z" fill="#b1b1aa"/><rect x="14" y="32" width="20" height="19" rx="3" fill="#444541"/><rect x="19" y="35" width="10" height="10" rx="2" fill="#ae8252"/></g></g>
+<g id="base"><rect x="23" y="61" width="82" height="10" rx="2" fill="#444541"/><rect x="38" y="61" width="52" height="5" rx="1" fill="#767674"/></g>
+
+</svg>

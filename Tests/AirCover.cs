@@ -85,7 +85,7 @@ public sealed partial class Bench
         Check(h.Fit(0,Add(h,ThingDef.Named("LS_Belt"))),"fitted Rill");
         Supply(h,0,160);
         Check(Ballistics.Current.Reload(h.Context(0),Magazine(h,0)) && Magazine(h,0).CanFire,"load the mount before testing roof interruptions");
-        rifleman=Crew(h,"doors",true);
+        rifleman=Crew(h,"passenger",true);
         rifleman.equipment.DestroyAllEquipment();
         rifleman.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
         Supply(h,1,100);

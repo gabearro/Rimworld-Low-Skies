@@ -19,7 +19,7 @@ public sealed partial class Bench
         if(reloaded){
             h=map.listerThings.AllThings.OfType<Helicopter>().Single();
             Check(h.DoorsOpen && !h.DoorsExposed && h.CabinState=="Changing sides","mid-transfer reload under cover");
-            Check(File.ReadAllText(SeatRecord)==h.GetHandler("doors").thingOwner[0].ThingID,"saved rider identity");
+            Check(File.ReadAllText(SeatRecord)==h.GetHandler("passenger").thingOwner[0].ThingID,"saved rider identity");
             phase=4;return;
         }
         Flat(origin,50,48);
@@ -45,7 +45,7 @@ public sealed partial class Bench
             Aim(h,FireGroup.Doors,Relative(0,14));phase=3;return;
         }
         if(phase==3 && !h.DoorsExposed){
-            Check(h.DoorsOpen && h.CabinState=="Changing sides" && !h.GetHandler("doors").role.Exposed,"gun silent while switching sides");
+            Check(h.DoorsOpen && h.CabinState=="Changing sides" && !h.GetHandler("passenger").role.Exposed,"gun silent while switching sides");
             if(run.Contains("save")){Reload();return;}
             phase=4;
         }
@@ -62,7 +62,7 @@ public sealed partial class Bench
 
     // Use "oldwrite" with the preceding build and "oldread" with the new one.
     // The pair of runs shares just one test colony and an identity record.
-    const string LegacyName="LS-prior-doors";
+    string LegacyName=>run.Contains("open")?"LS-test-open-192":"LS-prior-doors";
     void SetupUpgrade()
     {
         if(reloaded){VerifyUpgrade();return;}
@@ -82,11 +82,11 @@ public sealed partial class Bench
         var old=map.listerThings.AllThings.OfType<Helicopter>().ToList();
         h=old.Single(c=>c.def.defName=="LS_Shrike");
         var parked=old.Single(c=>c.def.defName=="LS_Lantern");
-        Check(!parked.Airborne && !parked.DoorsRequested && !parked.GetHandler("doors").role.Exposed,"old parked vehicle protected");
+        Check(!parked.Airborne && !parked.DoorsRequested && !parked.GetHandler("passenger").role.Exposed,"old parked vehicle protected");
         Check(h.Airborne && h.Automatic(FireGroup.Doors) && h.DoorsOpen && h.DoorsRequested && h.DoorsExposed,"old automatic order opens the doors");
-        Check(h.GetHandler("doors").role.Exposed && h.AllPawnsAboard.Count==6,"correct VF role and crew after migration");
+        Check(!h.GetHandler("passenger").role.Exposed && h.AllPawnsAboard.Count==6,"correct VF role and crew after migration");
         Check(File.ReadAllText(Path.Combine(folder,LegacyName+".txt"))==LegacyRoster(),"all operators, equipment, and seat order migrated");
-        Check(h.GetHandler("doors").thingOwner.InnerListForReading.All(p=>!p.Spawned),"no duplicated riders after loading");
+        Check(h.GetHandler("passenger").thingOwner.InnerListForReading.All(p=>!p.Spawned),"no duplicated riders after loading");
         CameraAt(origin,10);phase=2;
     }
     string LegacyRoster()=>string.Join(" ",h.AllPawnsAboard.Select(p=>p.ThingID+"-"+p.equipment?.Primary?.ThingID));
@@ -94,6 +94,7 @@ public sealed partial class Bench
     {
         if(phase==1 && h.HoverReady){
             h.SetAutomatic(FireGroup.Doors,true);
+            if(run.Contains("open") && !h.DoorsOpen)return;
             File.WriteAllText(Path.Combine(folder,LegacyName+".txt"),LegacyRoster());
             GameDataSaveLoader.SaveGame(LegacyName);
             Write("SAVED  "+LegacyName);End("COMPLETE");

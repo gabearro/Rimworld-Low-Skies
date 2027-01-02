@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round"><title>Roller</title><defs><linearGradient id="alloy" x2="0" y2="1"><stop stop-color="#e0e0dd"/><stop offset=".25" stop-color="#afb3b1"/><stop offset=".69" stop-color="#666e70"/><stop offset="1" stop-color="#414549"/></linearGradient><linearGradient id="web" x2="0" y2="1"><stop stop-color="#ffce73"/><stop offset=".28" stop-color="#eda447"/><stop offset=".82" stop-color="#cd7329"/><stop offset="1" stop-color="#9f501d"/></linearGradient></defs><circle cx="32" cy="32" r="26" fill="url(#alloy)" stroke="#151819" stroke-width="6"/><circle cx="32" cy="32" r="17" fill="#3b4142" stroke="#151819" stroke-width="4"/><circle cx="32" cy="32" r="9" fill="url(#web)" stroke="#151819" stroke-width="3.6"/><circle cx="31" cy="30" r="3" fill="#ffecbe" stroke="#151819" stroke-width="0"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" stroke-linecap="round" stroke-linejoin="round">
+<title>Low Skies • Roller</title>
+<defs><linearGradient id="steel"><stop offset="0" stop-color="#696966"/><stop offset="0.5" stop-color="#aaa9a1"/><stop offset="1" stop-color="#777573"/></linearGradient></defs>
+<g id="silhouette"><circle cx="32" cy="32" r="29" fill="#070808"/></g>
+<g id="pulley"><circle cx="32" cy="32" r="23" fill="url(#steel)"/><circle cx="32" cy="32" r="16" fill="#444541"/><circle cx="32" cy="32" r="9" fill="#ae8252"/><circle cx="31" cy="30" r="4" fill="#d7c6a9"/></g>
+
+</svg>

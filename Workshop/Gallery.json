@@ -1,22 +1,22 @@
 [
   {
-    "file": "01-Shrike-door-fire.gif",
-    "title": "Shrike door gunners",
-    "description": "Two colonists fire their own rifles from the open door of a Shrike.",
-    "model": "Shrike",
-    "action": "Door fire",
-    "source": "Door-fire.mp4",
-    "start": 1.66,
-    "length": 3.26,
+    "file": "01-Lantern-rescue.gif",
+    "title": "Extraction on the move",
+    "description": "A colonist trails behind a moving Lantern and swings forward when it brakes.",
+    "model": "Lantern",
+    "action": "Extract a pawn",
+    "source": "Sling-flight.mp4",
+    "start": 3.12,
+    "length": 5.25,
     "encoding": [
       640,
       15,
-      144,
-      18
+      156,
+      19
     ],
     "poster": 0,
-    "phase": 2.64,
-    "cropY": 80,
+    "phase": 1.27,
+    "cropY": 65,
     "corner": "bottom-left"
   },
   {
@@ -41,33 +41,33 @@
     "slow": 8
   },
   {
-    "file": "03-Shrike-insertion.gif",
-    "title": "Squad insertion",
-    "description": "A Shrike lowers three colonists into a clearing, one at a time.",
+    "file": "03-Shrike-door-fire.gif",
+    "title": "Shrike door gunners",
+    "description": "Two colonists fire their own rifles from the open door of a Shrike.",
     "model": "Shrike",
-    "action": "Insert squad",
-    "source": "Squad-insertion.mp4",
-    "start": 1.13,
-    "length": 8.23,
+    "action": "Door fire",
+    "source": "Door-fire.mp4",
+    "start": 1.66,
+    "length": 3.26,
     "encoding": [
-      608,
-      12,
-      113,
-      22
+      640,
+      15,
+      144,
+      18
     ],
     "poster": 0,
-    "phase": 0,
+    "phase": 2.64,
     "cropY": 80,
     "corner": "bottom-left"
   },
   {
     "file": "04-Gannet-litter.gif",
-    "title": "A litter for the wounded",
-    "description": "A Gannet lifts a downed colonist on a litter.",
+    "title": "A stretcher for the wounded",
+    "description": "A Gannet lifts a downed colonist on a stretcher.",
     "model": "Gannet",
     "action": "Lift a casualty",
     "source": "Rescue-and-freight.mp4",
-    "start": 19.38,
+    "start": 1.24,
     "length": 4.6,
     "encoding": [
       672,
@@ -76,7 +76,7 @@
       16
     ],
     "poster": 0,
-    "phase": 1.67,
+    "phase": 2.62,
     "cropY": 40,
     "corner": "bottom-left"
   },
@@ -102,8 +102,8 @@
   },
   {
     "file": "06-Fleet.png",
-    "title": "Onboard cargo before upgrades",
-    "description": "Mounted guns, ammo and supplies share each helicopter’s onboard storage. A Trestle can carry another 2,000 kg in a detachable pod."
+    "title": "Seats and onboard cargo",
+    "description": "Seats include the crew and stretchers. Guns, ammo and supplies share the onboard hold. A Trestle can carry another 2,000 kg in a detachable pod."
   },
   {
     "file": "07-Airborne-raid.gif",
@@ -126,64 +126,64 @@
     "corner": "top-left"
   },
   {
-    "file": "08-Raid.png",
+    "file": "08-Shrike-insertion.gif",
+    "title": "Squad insertion",
+    "description": "Three soldiers slide down one rope and land drafted on separate cells.",
+    "model": "Shrike",
+    "action": "Insert squad",
+    "source": "Squad-insertion.mp4",
+    "start": 0.33,
+    "length": 5.1,
+    "encoding": [
+      704,
+      15,
+      152,
+      18
+    ],
+    "poster": 0,
+    "phase": 2.3,
+    "cropY": 50,
+    "corner": "bottom-left"
+  },
+  {
+    "file": "09-Research.png",
+    "title": "Where do I start?",
+    "description": "The branches of the Low Skies research tree, starting with the Lantern."
+  },
+  {
+    "file": "10-Raid.png",
     "title": "Raiding without landing",
     "description": "Choose Stay airborne, draw an orbit and use Launch again to fly home."
   },
   {
-    "file": "09-Combat.png",
-    "title": "Door shooters and gunners",
-    "description": "Compare the Shrike’s door seats with the Kestrel’s two mounts."
-  },
-  {
-    "file": "10-Hardpoints.png",
-    "title": "Two ways to fit a gun",
-    "description": "The left mount has a Borer cannon installed as an upgrade. The right mount holds a pistol from the colony. Aircraft weapons are upgrades. Colony weapons come from cargo."
-  },
-  {
-    "file": "11-Weapons.png",
-    "title": "Aircraft weapons",
-    "description": "Which helicopters accept the Rill, Rasp, Borer and Thistle, and which research unlocks each one."
-  },
-  {
-    "file": "12-Tactics.png",
+    "file": "11-Tactics.png",
     "title": "Insert and extract a squad",
     "description": "The Shrike and Lantern can reach pawns up to six cells away. The Gannet reaches nine. Keep each pawn in place until the harness reaches them."
   },
   {
-    "file": "13-Lantern-rescue.gif",
-    "title": "Extraction on the move",
-    "description": "A colonist trails behind a moving Lantern and swings forward when it brakes.",
-    "model": "Lantern",
-    "action": "Extract a pawn",
-    "source": "Sling-flight.mp4",
-    "start": 3.86,
-    "length": 5.25,
-    "encoding": [
-      672,
-      15,
-      172,
-      15
-    ],
-    "poster": 0,
-    "phase": 0,
-    "cropY": 65,
-    "corner": "bottom-left"
-  },
-  {
-    "file": "14-Rescue.png",
+    "file": "12-Rescue.png",
     "title": "Getting the wounded home",
-    "description": "The Lantern has two litter spaces. The Gannet carries one litter and can land on shallow water."
+    "description": "The Lantern has two stretcher spaces. The Gannet carries one stretcher and can land on shallow water."
   },
   {
-    "file": "15-Freight.png",
+    "file": "13-Freight.png",
     "title": "Carry freight between maps",
     "description": "The Trestle carries 150 kg onboard, or 250 kg with the cargo upgrade. Its detachable pod holds another 2,000 kg. A full pod leaves all onboard storage available."
   },
   {
-    "file": "16-Research.png",
-    "title": "Where do I start?",
-    "description": "The branches of the Low Skies research tree, starting with the Lantern."
+    "file": "14-Combat.png",
+    "title": "Door gunners and hardpoints",
+    "description": "Four armed passengers can fire from the Shrike’s doors. One mount gunner operates both of the Kestrel’s hardpoints."
+  },
+  {
+    "file": "15-Hardpoints.png",
+    "title": "Two ways to fit a gun",
+    "description": "The left mount has a Borer cannon installed as an upgrade. The right mount holds a pistol from the colony. Aircraft weapons are upgrades. Colony weapons come from cargo."
+  },
+  {
+    "file": "16-Weapons.png",
+    "title": "Aircraft weapons",
+    "description": "Which helicopters accept the Rill, Rasp, Borer and Thistle, and which research unlocks each one."
   },
   {
     "file": "17-Refits.png",

@@ -132,25 +132,16 @@
           </hitbox>
         </li>
         <li>
-          <key>doors</key>
-          <label>door shooter</label>
+          <key>passenger</key>
+          <label>passenger</label>
           <slots>1</slots>
           <slotsToOperate>0</slotsToOperate>
-          <handlingTypes>
-            <li>Turret</li>
-          </handlingTypes>
-          <turretIds>
-            <li>LS_doors</li>
-          </turretIds>
-          <exposed>false</exposed>
-          <chanceToHit>0.14</chanceToHit>
-          <comfort>0.25</comfort>
           <hitbox>
             <cells>
-              <li>(-1, 1)</li>
-              <li>(1, 1)</li>
-              <li>(-1, 0)</li>
+              <li>(0, 0)</li>
+              <li>(0, 1)</li>
               <li>(1, 0)</li>
+              <li>(-1, 0)</li>
             </cells>
           </hitbox>
         </li>
@@ -426,6 +417,7 @@
         <rotorSound>LS_RotorLight</rotorSound>
         <mounts>2</mounts>
         <rescueRadius>0</rescueRadius>
+        <doorPositions>1</doorPositions>
         <amphibious>false</amphibious>
         <freightHook>false</freightHook>
         <maxGunMass>32</maxGunMass>

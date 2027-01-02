@@ -3,7 +3,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>LS_Lantern</defName>
     <label>L-3 Lantern</label>
-    <description>A light rescue helicopter with two litters. Its hoist lets the crew lift casualties or lower troops into clearings too small for a landing.\n\n7 seats including crew · 1 weapon mount · Chemfuel</description>
+    <description>A light rescue helicopter with two stretchers. Its hoist lets the crew lift casualties or lower troops into clearings too small for a landing.\n\n5 seats including crew · 1 weapon mount · Chemfuel</description>
     <thingClass>LowSkies.Helicopter</thingClass>
     <buildDef>LS_Lantern_Build</buildDef>
     <nameable>true</nameable>
@@ -117,32 +117,9 @@
           </hitbox>
         </li>
         <li>
-          <key>doors</key>
-          <label>door shooter</label>
-          <slots>1</slots>
-          <slotsToOperate>0</slotsToOperate>
-          <handlingTypes>
-            <li>Turret</li>
-          </handlingTypes>
-          <turretIds>
-            <li>LS_doors</li>
-          </turretIds>
-          <exposed>false</exposed>
-          <chanceToHit>0.14</chanceToHit>
-          <comfort>0.25</comfort>
-          <hitbox>
-            <cells>
-              <li>(-1, 1)</li>
-              <li>(1, 1)</li>
-              <li>(-1, 0)</li>
-              <li>(1, 0)</li>
-            </cells>
-          </hitbox>
-        </li>
-        <li>
           <key>passenger</key>
-          <label>cabin passenger</label>
-          <slots>2</slots>
+          <label>passenger</label>
+          <slots>1</slots>
           <slotsToOperate>0</slotsToOperate>
           <hitbox>
             <cells>
@@ -155,7 +132,7 @@
         </li>
         <li>
           <key>rescue</key>
-          <label>rescue litter</label>
+          <label>stretcher</label>
           <slots>2</slots>
           <slotsToOperate>0</slotsToOperate>
           <comfort>0.95</comfort>
@@ -431,6 +408,7 @@
         <rotorSound>LS_RotorLight</rotorSound>
         <mounts>1</mounts>
         <rescueRadius>6</rescueRadius>
+        <doorPositions>1</doorPositions>
         <amphibious>false</amphibious>
         <freightHook>false</freightHook>
         <maxGunMass>8</maxGunMass>
@@ -473,7 +451,7 @@
   <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
     <defName>LS_Lantern_Build</defName>
     <label>L-3 Lantern</label>
-    <description>A light rescue helicopter with two litters. Its hoist lets the crew lift casualties or lower troops into clearings too small for a landing.\n\n7 seats including crew · 1 weapon mount · Chemfuel</description>
+    <description>A light rescue helicopter with two stretchers. Its hoist lets the crew lift casualties or lower troops into clearings too small for a landing.\n\n5 seats including crew · 1 weapon mount · Chemfuel</description>
     <thingToSpawn>LS_Lantern</thingToSpawn>
     <size>(3, 5)</size>
     <techLevel>Industrial</techLevel>

@@ -29,7 +29,7 @@ public sealed partial class Bench
             Crew(craft,"pilot");
             if(i<2){
                 Crew(craft,"gunner",true).skills.GetSkill(SkillDefOf.Shooting).Level=12;
-                var rider=Crew(craft,"doors",true);
+                var rider=Crew(craft,"passenger",true);
                 rider.skills.GetSkill(SkillDefOf.Shooting).Level=12;
                 rider.equipment.DestroyAllEquipment();
                 rider.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));

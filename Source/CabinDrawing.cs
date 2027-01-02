@@ -57,12 +57,9 @@ public sealed partial class Helicopter
     {
         int rescueSlide=WinchSlide;
         if(slide==0 && rescueSlide==0)return;
-        var handler=GetHandler("doors");
-        if(handler==null)return;
-        var crew=handler.thingOwner;
         var swing=Quaternion.AngleAxis(turn,Vector3.up);
         var heading=Quaternion.AngleAxis(Heading,Vector3.up);
-        bool wide=Spec.doorSpan>=2f,paired=handler.role.Slots>2;
+        bool wide=Spec.doorSpan>=2f,paired=DoorSeats>2;
         Vector2 extent=new(Spec.doorSpan,view.IsHorizontal?(wide?1.27f:1.04f):.89f);
         for(int sign=-1;sign<=1;sign+=2){
             int frame=sign>0?System.Math.Max(rescueSlide,slide):slide;
@@ -77,10 +74,10 @@ public sealed partial class Helicopter
             bay.y+=far?-.022f:.003f;
             DrawPart(wide?(paired?"Cabin/DoubleBay":"Cabin/RescueBay"):"Cabin/SingleBay",bay,extent,angle);
             if(DoorsExposed && (sign<0 || rescueSlide==0)){
-                for(int seat=0;seat<crew.Count;seat++){
+                for(int seat=0;seat<DoorSeats;seat++){
                     if(DoorSide(seat)!=sign)continue;
-                    var pawn=crew[seat];
-                    if(pawn.Dead || pawn.Downed || (pawn==rider && rescueSlide>0))continue;
+                    var pawn=DoorGunner(seat);
+                    if(pawn==null)continue;
                     var root=RiderAt(seat,center,view,swing,outward);
                     int slot=seat+MountCount;
                     var station=stations!=null && slot<stations.Count?stations[slot]:null;

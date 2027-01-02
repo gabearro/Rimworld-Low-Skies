@@ -12,7 +12,7 @@ namespace SkyTest;
 
 public sealed partial class Bench
 {
-    readonly VehicleUpgrade.RoleUpgrade doorArmor=new(){key="doors",editKey="doors",chanceToHit=.08f};
+    readonly VehicleUpgrade.RoleUpgrade doorArmor=new(){key="passenger",editKey="passenger",chanceToHit=.08f};
     Pawn shooterOnGround, frontRider, rearRider;
     Pawn[] seated;
     ThingDef testGun;
@@ -134,7 +134,7 @@ public sealed partial class Bench
         Check(Injury(frontRider)>initial[0],"selected occupant took the wound");
         Check(seated.Skip(1).Select(Injury).SequenceEqual(initial.Skip(1)),"no other seat or pilot received that hit");
         Check(h.statHandler.ComponentsPrioritized.Sum(c=>c.Health)==hull,"the intercepted round was consumed before hull damage");
-        Check(frontRider.ParentHolder==h.GetHandler("doors") && !frontRider.Spawned,"wounded rider still seated, never spawned on map");
+        Check(frontRider.ParentHolder==h.GetHandler("passenger") && !frontRider.Spawned,"wounded rider still seated, never spawned on map");
         baseline=seated.Select(Injury).ToArray();
         witness=shooterOnGround;
         new Harmony("gabriel.skytest.doorwitness").Patch(Interception,postfix:new HarmonyMethod(typeof(Bench),nameof(WitnessImpact)));
@@ -143,12 +143,12 @@ public sealed partial class Bench
     {
         if(phase==1 && h.HoverReady){
             Check(ProbeSeats(1,1,null,DamageDefOf.Bullet)==0,"closed has no direct route to a rider");
-            h.GetHandler("doors").role.AddUpgrade(doorArmor);
+            h.GetHandler("passenger").role.AddUpgrade(doorArmor);
             Check(h.OpenDoors(),"open the cabin");phase=2;
         }
         if(phase==2 && h.DoorsOpen){
-            var role=h.GetHandler("doors").role;
-            Check(role.Exposed && role.ChanceToHit==0f,"open doors suppress the extra VF armor roll");
+            var role=h.GetHandler("passenger").role;
+            Check(!role.Exposed && role.ChanceToHit==0f,"open doors suppress the extra VF armor roll");
             TestDamage();
             phase=3;moment=elapsed;
         }
@@ -157,7 +157,7 @@ public sealed partial class Bench
             if(directHits>0 && (Injury(frontRider)>baseline[0] || Injury(rearRider)>baseline[2])){
                 Write($"GROUND  {attempts} orders / {realImpacts} hits on airframe / {directHits} door interceptions");
                 Check(attacker.Spawned && h.Airborne && h.Spawned,"a projectile fired by a map pawn wounded an airborne rider");
-                Check(h.GetHandler("doors").thingOwner.Count==seated.Take(4).Count(p=>!p.Dead) && !seated.Take(4).Any(p=>p.Spawned),"surviving roster still seated");
+                Check(h.GetHandler("passenger").thingOwner.Count==seated.Take(4).Count(p=>!p.Dead) && !seated.Take(4).Any(p=>p.Spawned),"surviving roster still seated");
                 Check(seated.Where((x,i)=>i!=0 && i!=2).All(p=>Injury(p)<=baseline[Array.IndexOf(seated,p)]),"opposite-side riders, gunner and pilot untouched by the volley");
                 Capture("hit");witness=null;h.CloseDoors();
                 phase=4;moment=elapsed;return;
@@ -192,10 +192,10 @@ public sealed partial class Bench
         }
         if(phase==4 && elapsed-moment>60){
             Check(!h.DoorsExposed && ProbeSeats(1,1,null,DamageDefOf.Bullet)==0,"closing restores protection from direct hits");
-            var role=h.GetHandler("doors").role;
+            var role=h.GetHandler("passenger").role;
             Check(!role.Exposed && role.ChanceToHit==.08f,"closing restores the VF seat upgrade");
             role.RemoveUpgrade(doorArmor);
-            Check(role.ChanceToHit==h.VehicleDef.GetRole("doors").chanceToHit,"original seat chance survives a door cycle");
+            Check(role.ChanceToHit==h.VehicleDef.GetRole("passenger").chanceToHit,"original seat chance survives a door cycle");
             if(!run.Contains("loss")){End("COMPLETE");return;}
             shooterOnGround.stances.stunner.StunFor(2000,h);
             Check(h.OpenDoors(),"reopen for incapacitation check");
@@ -205,11 +205,12 @@ public sealed partial class Bench
             // The live rounds on the right can already have incapacitated
             // either rider. Use the undamaged left pair for this separate case.
             frontRider=seated[3];rearRider=seated[1];
-            var crew=h.GetHandler("doors").thingOwner;
-            var savedPlaces=crew.InnerListForReading.ToDictionary(p=>p,p=>(SideOf(h,crew.IndexOf(p)),RowOf(h,crew.IndexOf(p))));
+            var crew=h.GetHandler("passenger").thingOwner;
+            int Place(Pawn p)=>Enumerable.Range(0,h.DoorSeats).FirstOrDefault(i=>h.Context(h.MountCount+i).Shooter==p,-1);
+            var savedPlaces=crew.InnerListForReading.Where(p=>Place(p)>=0).ToDictionary(p=>p,p=>(SideOf(h,Place(p)),RowOf(h,Place(p))));
             shooterOnGround.Position=Relative(0,11);
             if(!frontRider.Downed)HealthUtility.TryAnesthetize(frontRider);
-            Check(frontRider.Downed && !h.CanShoot(crew.IndexOf(frontRider)+h.MountCount),"incapacitated shooter cannot fire");
+            Check(frontRider.Downed && Place(frontRider)<0,"incapacitated shooter cannot fire");
             Check(ProbeSeats(-1,0,rearRider,DamageDefOf.Bullet)>0,"incapacitated rider is no longer exposed");
             var heavy=new DamageInfo(DamageDefOf.Bullet,350,55f,0f,shooterOnGround,null,testGun,DamageInfo.SourceCategory.ThingOrUnknown,h);
             var cell=new IntVec2(-1,1);
@@ -222,7 +223,7 @@ public sealed partial class Bench
             Check(rearRider.Downed || rearRider.Dead,"incapacitation from an intercepted round");
             Write($"CASUALTY  dead={rearRider.Dead}, held={rearRider.ParentHolder}, roster={h.AllPawnsAboard.Count}");
             Check(!rearRider.Dead || !h.AllPawnsAboard.Contains(rearRider),"no dead shooter in active crew");
-            Check(crew.InnerListForReading.All(p=>savedPlaces[p]==(SideOf(h,crew.IndexOf(p)),RowOf(h,crew.IndexOf(p)))),
+            Check(crew.InnerListForReading.Where(p=>!p.Downed && !p.Dead).All(p=>Place(p)>=0 && savedPlaces[p]==(SideOf(h,Place(p)),RowOf(h,Place(p)))),
                 "surviving riders keep the same side and row after a casualty");
             Check(!h.AllPawnsAboard.Any(p=>p.Spawned) && h.HasEnoughOperators && h.CanSteer,"intact pilot and roster after crew loss");
             h.HoldFire();

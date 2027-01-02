@@ -144,7 +144,7 @@ public sealed partial class Helicopter
     }
     public bool Automatic(FireGroup group) => group==FireGroup.Mounts?mountAuto:group==FireGroup.Doors && doorAuto;
     public int MountCount => Spec.mounts;
-    public int StationCount => Spec.mounts+(GetHandler("doors")?.role.Slots ?? 0);
+    public int StationCount => MountCount+DoorSeats;
     public bool IsDoor(int slot)=>slot>=MountCount;
     public Station GunAt(int slot)
     {
@@ -156,9 +156,7 @@ public sealed partial class Helicopter
     {
         var s=GunAt(i);
         bool door=IsDoor(i);
-        var seats=GetHandler(door?"doors":"gunner");
-        int number=door?i-MountCount:0;
-        var who=seats!=null && number<seats.thingOwner.Count?seats.thingOwner[number]:null;
+        var who=door?DoorGunner(i-MountCount):GetHandler("gunner")?.thingOwner.InnerListForReading.FirstOrDefault();
         var rail=door?null:InstalledGun(i);
         if(!door && s.fitted!=null && (rail!=null || s.fitted.Destroyed || inventory==null || !inventory.innerContainer.Contains(s.fitted))){
             ReleaseMagazine(i);
@@ -244,10 +242,9 @@ public sealed partial class Helicopter
         return true;
     }
     public bool CanShoot(int i)=>StationReady(Context(i));
-    // Both positions are VF turret roles. Let the handler check faction,
-    // violent work, consciousness, manipulation and other operator limits.
+    // Passengers use VF's turret qualifications only when operating a gun.
     private bool StationReady(FiringContext shot)=>
-        shot.Gun!=null && shot.Shooter!=null && GetHandler(shot.Door?"doors":"gunner") is {} seat &&
+        shot.Gun!=null && shot.Shooter!=null && GetHandler("gunner") is {} seat &&
         (seat.role.HandlingTypes&HandlingType.Turret)!=0 && seat.CanOperateRole(shot.Shooter);
     public bool CombatReady => InFlightControl && !CableBusy && !forced && !CheckingFlight && Spawned && Faction==Faction.OfPlayer;
     public bool TargetAllowed(LocalTargetInfo aim,bool manual)
@@ -337,9 +334,9 @@ public sealed partial class Helicopter
     }
     partial void CeaseFire()=>HoldFire();
 
-    private LocalTargetInfo Acquire(GunSpec gun,int slot)
+    private LocalTargetInfo Acquire(GunSpec gun,int slot,Thing covered)
     {
-        Thing best=null;
+        Thing best=null,shared=null;
         int distance=int.MaxValue;
         void Consider(IAttackTarget target)
         {
@@ -351,6 +348,9 @@ public sealed partial class Helicopter
                 d2+=100000; // Prefer visible targets on this side before crossing.
             }
             if(d2>=distance || !TargetAllowed(t,false) || target.ThreatDisabled(this) || !InSight(gun,t,slot))return;
+            // Only a clear shot from this barrel qualifies as a fallback.
+            // Keep looking for the closest threat the other mount isn't covering.
+            if(t==covered){shared=t;return;}
             distance=d2;best=t;
         }
         // As with VF turrets, include faction threats omitted from the
@@ -360,7 +360,7 @@ public sealed partial class Helicopter
         for(int i=0;i<candidates.Count;i++)Consider(candidates[i]);
         foreach(var target in cache.TargetsHostileToFaction(Faction))
             if(target is Pawn {RaceProps.Animal:true} animal && !animal.HostileTo(this))Consider(target);
-        return best!=null?new LocalTargetInfo(best):LocalTargetInfo.Invalid;
+        return (best??shared) is {} choice?new LocalTargetInfo(choice):LocalTargetInfo.Invalid;
     }
 
     private void Cycle(int i,int now)
@@ -376,14 +376,22 @@ public sealed partial class Helicopter
         if(!StationReady(shot)){state.Forget();state.StopReload();return;}
         bool auto=AutomaticAt(i);
         if(state.reloading)CompleteReload(i,shot);
-        if(state.target.IsValid && !TargetAllowed(state.target,state.manual))state.Forget();
-        if(!state.target.IsValid){
-            if(!auto || now<state.scanAt)return;
-            state.scanAt=now+28+i;
-            var target=Acquire(gun,i);
-            if(!target.IsValid)return;
-            state.Order(target,false);
+        if(state.target.IsValid){
+            if(!TargetAllowed(state.target,state.manual))state.Forget();
+        }else if(state.manual || state.aimed || state.burst>0)state.Forget();
+        if(auto && !state.manual && !state.aimed && state.burst==0 && now>=state.scanAt){
+            // The Kestrel's guns can share a lone target. Recheck between
+            // bursts so either gun can peel off as another shot opens up.
+            // Observe the other gun's order without changing it.
+            var other=MountCount==2 && !shot.Door?GunAt(1-i):null;
+            Thing covered=other?.gun is {Rocket:false}?other.target.Thing:null;
+            if(!state.target.IsValid || (covered!=null && state.target.Thing==covered)){
+                state.scanAt=now+28+i;
+                var target=Acquire(gun,i,covered);
+                if(target.IsValid)state.Order(target,false);
+            }
         }
+        if(!state.target.IsValid)return;
         if(IsDoor(i) && !InDoorArc(i-MountCount,state.target.Cell)){
             if(LoneRider)CrossCabin();
             else if(!state.manual || !state.target.HasThing)state.Forget();

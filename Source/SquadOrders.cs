@@ -50,12 +50,12 @@ public sealed partial class Helicopter
         return false;
     }
 
-    // Use real VF roles including freed door positions. A noncombatant isn't
-    // assigned to a gun. Keep litter spaces for casualties wherever possible.
+    // Anyone can use the cabin. Only the dedicated mount gunner needs
+    // turret qualifications. Keep stretchers free for casualties.
     // The local reservation counts let the picker validate the entire roster
     // using the same rules that the cable uses at the ground handoff.
     private bool NeedsCabin(Pawn p)=>p!=null && !p.Destroyed && !p.Dead &&
-        (p.Downed || GetHandler("doors")?.CanOperateRole(p)!=true);
+        (p.Downed || GetHandler("gunner")?.CanOperateRole(p)!=true);
     private VehicleRoleHandler SeatFor(Pawn p,Dictionary<VehicleRoleHandler,int> reserved=null,bool protectCabin=false)
     {
         if(p==null)return null;
@@ -75,14 +75,15 @@ public sealed partial class Helicopter
         if(p.Downed)return Free("rescue")??Free("passenger");
         // Keep ordinary seats available if another member of this team
         // cannot operate a weapon. A single pickup still prefers the cabin.
-        if(protectCabin)return Turret("doors")??Turret("gunner")??Free("passenger")??Free("rescue");
-        return Free("passenger")??Turret("doors")??Free("rescue")??Turret("gunner");
+        if(protectCabin)return Turret("gunner")??Free("passenger")??Free("rescue");
+        return Free("passenger")??Free("rescue")??Turret("gunner");
     }
     internal List<Pawn> SquadCandidates(bool extracting)
     {
         if(!Spawned || RescueRadius<=0)return new List<Pawn>();
-        if(!extracting)return AllPawnsAboard.Where(Trooper).OrderBy(FlightCrew)
-            .ThenBy(p=>GetHandler("doors").thingOwner.Contains(p)).ToList();
+        // Keep the drop order independent of open doors, ammunition and
+        // which passengers happen to be covering the approach.
+        if(!extracting)return AllPawnsAboard.Where(Trooper).OrderBy(FlightCrew).ToList();
         return Map.mapPawns.SpawnedPawnsInFaction(Faction).Where(p=>p!=this && p is not VehiclePawn &&
             p.RaceProps.Humanlike && Position.InHorDistOf(p.Position,RescueRadius) && CanHoist(p) && !BookedElsewhere(p))
             .OrderByDescending(p=>p.Downed).ThenByDescending(p=>p.Drafted)
@@ -120,10 +121,14 @@ public sealed partial class Helicopter
     {
         var cells=new List<IntVec3>();
         if(!HoverReady || people==null || people.Count==0 || !center.IsValid || !center.InBounds(Map))return cells;
+        // All riders use the same rope. Preview each exit from the one
+        // hover the pilot will actually use, including the path off the rope.
+        if(!ChooseStation(false,center.ToVector3Shifted().Yto0(),out var station,out _))return cells;
         int n=GenRadial.NumCellsInRadius(2.5f);
         for(int i=0;i<n && cells.Count<people.Count;i++){
             var c=center+GenRadial.RadialPattern[i];
-            if(CanLower(people[cells.Count],c) && ChooseStation(false,c.ToVector3Shifted().Yto0(),out _,out _))
+            if(CanLower(people[cells.Count],c) && CableClearFrom(station.ToIntVec3(),c,RescueRadius) &&
+                CableClearFrom(center,c,RescueRadius))
                 cells.Add(c);
             if(i==0 && cells.Count==0)break;
         }
@@ -156,7 +161,7 @@ public sealed partial class Helicopter
             if(next==null || next.Destroyed || next.Dead)continue;
             bool began=order.extracting?
                 next.Spawned && next.Position==cell && !BookedElsewhere(next) && Hoist(next):
-                Trooper(next) && Lower(next,cell);
+                Trooper(next) && BeginLower(next,cell,true);
             if(!began)continue;
             squad=order;
             return true;
@@ -165,13 +170,43 @@ public sealed partial class Helicopter
         return false;
     }
 
+    private bool CanFastRope(Pawn pawn,IntVec3 exit)
+    {
+        if(!Trooper(pawn) || !CanLower(pawn,exit))return false;
+        var anchor=trip.ropeFoot.ToIntVec3();
+        // Earlier soldiers may be defending the marker. Fire, construction
+        // or a new roof there still cuts off every exit from this rope.
+        return anchor==exit || (CableClear(anchor,RescueRadius) && FloorProblem(anchor,false,true)==null &&
+            CableClearFrom(anchor,exit,RescueRadius));
+    }
+
+    // Keep the hatch, rope, aircraft position and original return leg.
+    // Only the active rider owns a transfer. A blocked rider can rewind
+    // to the door and give the next one a turn without moving the ship.
+    private void NextOnRope()
+    {
+        if(squad==null)return;
+        while(squad.waiting is {Count:>0} && squad.cells is {Count:>0}){
+            Pawn next=squad.waiting[0];
+            var cell=squad.cells[0];
+            squad.waiting.RemoveAt(0);
+            squad.cells.RemoveAt(0);
+            if(!CanFastRope(next,cell))continue;
+            if(trip.attached)squad.completed++;
+            rider=next;lineCell=cell;
+            trip.foot=cell.ToVector3Shifted().Yto0();
+            trip.attached=trip.reverse=false;
+            lineTicks=trip.FirstLine-WinchTrip.StepOut;
+            return;
+        }
+    }
+
     private void FinishLift()
     {
         var order=squad;
         if(order!=null && trip.attached && !trip.reverse)order.completed++;
         CancelCable();
-        // Queue the next leg in the same tick, after returning to the original
-        // hover. No window for a landing, a second order or automatic fire.
+        // Pickups and legacy saves still use the full return leg.
         if(order!=null && HoverReady)NextRider(order);
     }
     public void StopSquad()

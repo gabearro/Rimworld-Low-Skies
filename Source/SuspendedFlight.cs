@@ -10,8 +10,9 @@ public sealed partial class Helicopter
     // stays over the site until the sling is tight and the load has risen.
     private bool CanMoveOnLine=>trip!=null && (trip.free || trip.order!=FlightMode.Hover || (!trip.reverse &&
         (trip.picking ? (trip.hold || lineTicks>=trip.FirstLine) && lineTicks<trip.Top :
-                        !trip.attached && lineTicks>=trip.FirstLine)));
-    private bool CanLeaveSite=>LoadOnWire && (trip.picking?lineTicks>=trip.Haul:trip.reverse)
+                        !trip.attached && lineTicks>=(trip.fastRope?trip.approach:trip.FirstLine))));
+    private bool CanLeaveSite=>trip.fastRope?trip.reverse && lineTicks<=trip.approach-4:
+        LoadOnWire && (trip.picking?lineTicks>=trip.Haul:trip.reverse)
         && WireLength<=(trip.pod?.62f:.73f);
     public bool CanHoldWinch=>trip is {picking:true,reverse:false,clearanceStop:false} &&
         (trip.hold || lineTicks<trip.Haul || WireLength>.14f);

@@ -13,7 +13,7 @@ namespace SkyTest;
 public sealed partial class Bench
 {
     Pawn[] boarders;
-    readonly string[] seats={"pilot","gunner","doors"};
+    readonly string[] seats={"pilot","gunner","passenger"};
     int boarding;
     void AssignSeat()
     {
@@ -83,7 +83,7 @@ public sealed partial class Bench
             AssignSeat();phase=5;return;
         }
         if(phase==5 && !rifleman.Spawned){
-            Check(h.GetHandler("doors").thingOwner.Contains(rifleman),"armed door shooter boards");
+            Check(h.GetHandler("passenger").thingOwner.Contains(rifleman),"armed rider uses the passenger option");
             Button(h,"Fit weapons");frames=0;phase=6;return;
         }
         if(phase==6 && ++frames>4){

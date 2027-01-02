@@ -102,16 +102,18 @@ public sealed partial class Bench
         h=Make(model,origin,Rot4.East);
         InstallGun(h,0,"Belt");
         squadPilot=Crew(h,"pilot");squadGunner=Crew(h,"gunner",true);
-        foreach(string role in new[]{"passenger","doors"}){
+        int wanted=run.Contains("seven")?7:run.Contains("full")?model switch {"Lantern"=>3,"Gannet"=>11,_=>8}:3;
+        foreach(string role in new[]{"passenger","rescue"}){
+            if(troops.Count>=wanted)break;
             int count=h.GetHandler(role).role.Slots;
-            for(int i=0;i<count && (run.Contains("full") || troops.Count<3);i++){
+            for(int i=0;i<count && troops.Count<wanted;i++){
                 var pawn=Crew(h,role,true);
                 pawn.equipment.DestroyAllEquipment();
                 pawn.equipment.AddEquipment((ThingWithComps)ThingMaker.MakeThing(ThingDef.Named("Gun_AssaultRifle")));
                 troops.Add(pawn);
             }
         }
-        Check(troops.Count==(run.Contains("full") && model!="Lantern"?7:3),"troops occupy passenger and door seats");
+        Check(troops.Count==wanted,"troops occupy the requested seats");
         Paint(h,"Default",new Color(.44f,.56f,.31f),Color.white,Color.gray);
         Check(!h.InsertSquad(troops,DropPoint) && !h.ExtractSquad(troops),"no ground winch orders");
         if(run.Contains("interrupt"))SetupTeamSafety();
@@ -136,7 +138,7 @@ public sealed partial class Bench
         var selected=Traverse.Create(RosterWindow).Field("selected").GetValue<HashSet<Pawn>>();
         if(!selected.SetEquals(troops)){
             foreach(var p in Traverse.Create(RosterWindow).Field("roster").GetValue<List<Pawn>>())
-                Write($"ROSTER  {p.ThingID} position={p.Position} downed={p.Downed} drafted={p.Drafted} door={h.GetHandler("doors").CanOperateRole(p)} selected={selected.Contains(p)}");
+                Write($"ROSTER  {p.ThingID} position={p.Position} downed={p.Downed} drafted={p.Drafted} door={h.GetHandler("gunner").CanOperateRole(p)} selected={selected.Contains(p)}");
             foreach(var p in troops.Where(x=>!selected.Contains(x)))
                 Write($"MISSING  {p.ThingID} pos={p.Position} drafted={p.Drafted} down={p.Downed} hoist={h.CanHoist(p)} mental={p.InMentalState} carry={p.carryTracker?.CarriedThing}");
         }
@@ -183,6 +185,7 @@ public sealed partial class Bench
         clock.CurTimeSpeed=TimeSpeed.Paused;
         if(++squadFrames<5)return;
         if(run.Contains("interrupt")){RunTeamSafety();return;}
+        if(run.Contains("pace")){TimeInsertion();return;}
         if(RecordRaid){RecordTeamFilm();return;}
         if(phase==2 || phase==5){
             if(++windowDelay==5)Capture(phase==2?"insert-menu":"extract-menu");
@@ -249,7 +252,7 @@ public sealed partial class Bench
                 if(run.Contains("wounded")){
                     Pawn patient=run.Contains("last")?troops.Last():troops[0];
                     Check(patient.Downed && (h.GetHandler("rescue")??h.GetHandler("passenger")).thingOwner.Contains(patient),
-                        "casualty extraction uses a litter or ordinary seat");
+                        "casualty extraction uses a stretcher or ordinary seat");
                 }
                 Check(h.LandAt(origin,Rot4.East),"normal landing allowed after last winch stows");
                 phase=8;

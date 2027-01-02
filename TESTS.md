@@ -1,10 +1,36 @@
-# Low Skies 1.9.2 game checks
+# Low Skies 1.9.3 game checks
 
 The game tests used a disposable RimWorld 1.7.5041 rev1065 installation and separate save data on macOS. Harmony 3.0.5.0 and Vehicle Framework 1.7.2537 rev31438 were present throughout. The test driver was a separate mod. The gameplay ZIP contains no driver, test profile, game binaries or Workshop dependencies.
 
+## Choose checks for a change
+
+After regenerating any changed XML or textures, run `python3 Tools/test_plan.py` from a working checkout. It compares staged, unstaged and new files with HEAD. Use `--base v1.9.2` to cover the changes since that tag, or pass specific repo-relative file paths for a focused check. The command prints one line per suggested game launch. The first field is the SkyTest case. The remaining fields describe the isolated setup. `vanilla` means no CE, `dev` means the CE development build and `window` requests rendering.
+
+Use the entries below as a reference. Run the combined case once for each affected area. For example, `python3 Tools/test_plan.py Source/SquadOrders.cs Source/SquadWindow.cs Source/Winch.cs` selects one Lantern flight covering the roster, cancellation, deployment, save and reload, a wounded pickup and landing. The orbit case covers all five aircraft in one game. For a speed change, add the relevant timing comparison. For role migrations, load an older occupied fixture.
+
+Documentation and Workshop edits have no game cases. Use the packaging or page checks for those files. When a gameplay result has already passed, a change to the Mods menu wording alone needs no repeat flight. Add another CE configuration when the change affects that configuration.
+
+## Cabin capacity and existing saves
+
+* Run `payloadcompare` with Vanilla Vehicles Expanded and Tier 3. Check all eight aircraft with their actual Vehicle Framework seat counts and their cargo limits.
+* Use `payloadcrewoldwrite` with 1.9.2, then `payloadcrewoldread` with the current package in the same disposable profile. Fill every seat on every model. Check each pawn and role on reload, release the extra occupied places as people leave, then fill every new place. Include `CE` in both names to repeat with Combat Extended.
+* `payloadshared` flies a Gannet with an unarmed passenger, two door gunners and a reserve. Down one gunner and check that the replacement fires from that opening, the other gunner stays put, and every pawn stays aboard. Run with and without CE.
+* Run `oldwriteopen` with 1.9.2, then `oldreadopen` with the current package in the same disposable profile. Check the original roster, equipment, open doors, automatic fire and the parked Lantern.
+* `squadsevenpace` compares the same seven-person deployment across builds. The full cases cover 3 Lantern riders, 8 Shrike riders and 11 Gannet riders with the pilot and gunner still aboard.
+
+## Orbit approaches and squad insertion
+
+* `controlsapproach` sends all five aircraft from a hover to circles with the near rim 100 cells away. Sample speed from actual positions, check the turn in both directions at radii from 6 to 25, redirect the flight and press Stop. Append `save` to reload on the way or `refit` to upgrade the Kestrel. Start from inside a 25-cell circle on the return trip.
+* `squadfullpace`, `squadLanternfullpace` and `squadGannetfullpace` time every touchdown. Verify one continuous hover, one pawn owner, separate cells, drafting, gear and the final return. At 60 ticks per second each clear handoff should take at most one second after the first. Append `blocked` to cover the rope with a roof after one landing or `divert` to redirect between riders.
+* Use the squad interruption, save and recovery cases below to check a blocked exit, a diversion during descent, a real fuel failure, a mid-rope reload and the original rescue harness.
+
+## Two hardpoints
+
+Run `mountsplit` with two Rill belt guns and `mountsplitfitted` with two colony rifles, with and without Combat Extended. Use both VF targeting toggles. Check that the guns choose different visible hostiles, ignore livestock and roofed enemies, take paired and individual manual orders, share the only clear target and split again when another shot opens up. Verify that both weapons fire and cease fire clears both orders. Use `mountpair` for the shared menu on unmetered rifles.
+
 ## Hostile animals
 
-Run `animal` with the Shrike’s belt gun and `animalfitted` with a colony rifle. Both use a door shooter with a personal rifle. Check that the crew ignores calm wildlife and livestock, accepts an enemy animal, and drops a target that recovers from manhunting. A roof must block both manual and automatic fire. Use the mount and door targeting controls to aim at two different animals and confirm each weapon fires. Append a model name and `orbit` for a moving pass, for example `animalKestrelorbit`. Repeat with Combat Extended and the different ammunition settings.
+Run `animal` with the Shrike’s belt gun and `animalfitted` with a colony rifle. Both use a door gunner with a personal rifle. Check that the crew ignores calm wildlife and livestock, accepts an enemy animal, and drops a target that recovers from manhunting. A roof must block both manual and automatic fire. Use the mount and door targeting controls to aim at two different animals and confirm each weapon fires. Append a model name and `orbit` for a moving pass, for example `animalKestrelorbit`. Repeat with Combat Extended and the different ammunition settings.
 
 ## Crew and equipment cards
 
@@ -80,8 +106,8 @@ The scenarios below use a fresh colony or an explicit reload of that scenario’
 | `hardwareview` | Put an installed cannon and a loose autopistol on opposite wings of the same Kestrel. Open Customize and Fit weapons. |
 | `mechanicgunLanternBelt`, `mechanicgunGannetHammer`, `mechanicgunShrikeLance`, `mechanicgunKestrelRightSalvo` | A worker hauls every ingredient and performs the VF job. Compare the installed weapon and weight with the bill. |
 | `gunlegacywrite` / `gunlegacyread` | Compile the writer against the pre-1.5.0 API. Save a hovering Kestrel with four loose guns, two fitted mounts and four suspended production bills. Read the same fixture in 1.5.0, land, swap the loose guns and install an upgrade. Include `CE` in both names for the separate CE fixture. |
-| `squadShrikefullsave`, `squadLanternsavewounded`, `squadGannetfullsavewounded` | Drive both gizmos, roster and targeter. Reject invalid orders, cancel early, deploy a selected squad, recover the original people and weapons, then land. Save on the second descent and the second recovery. The wounded variant needs a litter or ordinary passenger seat. |
-| `squadShrikefulllastsavewounded` | Recover a casualty last when the other six troops could otherwise take all cabin seats. |
+| `squadShrikefullsave`, `squadLanternsavewounded`, `squadGannetfullsavewounded` | Drive both gizmos, roster and targeter. Reject invalid orders, cancel early, deploy a selected squad, recover the original people and weapons, then land. Save on the second descent and the second recovery. The wounded variant needs a stretcher or ordinary passenger seat. |
+| `squadShrikefulllastsavewounded` | Recover a casualty last when the other seven troops could otherwise take all cabin seats. |
 | `squadShrikefullinterrupt` | Single armed lift, two ships competing for one pickup, capacity, obstruction, partial cancellation, moved pickup, held winch, diversion and real fuel loss after handoff. |
 | `raidmenuteamsaveworld` | Send a Shrike through the native attack menu with six people. Use the actual cable planner near the edge of a hostile settlement. Reload during departure, world flight, deployment and extraction. Verify every person and weapon back at home. |
 | `payload` / `payloadcompare` | Enumerate loaded VF aircraft, weigh steel to the last unit and install all five support upgrades. Use `compare` with Vanilla Vehicles Expanded and Tier 3 for the Mosquito, Louie and Cherokee reference weights. |
@@ -116,7 +142,7 @@ The scenarios below use a fresh colony or an explicit reload of that scenario’
 | `guardemergency` | Actually empty a tank, destroy each critical component, hold controls at zero or remove a pilot. Verify immediate or confirmed descent with a reason and a safe handoff. `guardsavecheck` and `guardemergencysavefuel` reload during a pilot check and a real emergency. The `death`, `savedeath` and `mental` cases exercise specific pilot failures. `guardrelief` moves another crew member into the empty seat before the next flight tick. |
 | `raidmenu` | Select a generated settlement through VF’s actual targeting menu. Verify one new choice, matching punctuation, the original landing options, a crewed hover at the map edge, manual orders during orbit, direct departure and a return in a hover. |
 | `raidmenusaveworld` | Save and reload during the initial takeoff animation, in world flight and during a raid orbit. Compare each crew member and weapon by unique ID. |
-| `raidmenusaveworldstores` | Check fuel at all three reloads and on landing. Append `pinned` for a rifle, a rocket and two explicit cartridge choices. Test shared CE rifle ammunition first, then append `pinnedseparate` instead to give the door shooter and mount different rounds. For each type, count the physical stacks in the hold and the shooter's inventory once, then add rounds in both magazines and rounds fired. The pilot must return with fuel spent and all rounds accounted for. Add `refit` to install all three Kestrel upgrades and check them at each reload and arrival. |
+| `raidmenusaveworldstores` | Check fuel at all three reloads and on landing. Append `pinned` for a rifle, a rocket and two explicit cartridge choices. Test shared CE rifle ammunition first, then append `pinnedseparate` instead to give the door gunner and mount different rounds. For each type, count the physical stacks in the hold and the shooter's inventory once, then add rounds in both magazines and rounds fired. The pilot must return with fuel spent and all rounds accounted for. Add `refit` to install all three Kestrel upgrades and check them at each reload and arrival. |
 | `raidmenuairlast` | Depart from local flight with all remaining colonists aboard. Check that the colony continues, the destination stays loaded during flight and the returning aircraft claims its chosen pad only at touchdown. |
 | `raidmenuridge` | Block both muzzles over a ridge, then clear the sight lines. Check that each gun keeps its manual order, fires only after the obstruction clears and leaves the rocket loaded. |
 | `raidmenusitedirect` | Enter a bandit camp in a hover and use the standard VF landing picker to return directly to the chosen home pad. |
@@ -163,13 +189,13 @@ The scenarios below use a fresh colony or an explicit reload of that scenario’
 
 ### Combat configurations
 
-Test separately with CE absent, with one CE installation and standard ammunition, and with one CE installation and ammunition disabled. For a disabled-ammunition test, include `noammo` in the case name, for example `firenoammo01`, and turn the CE ammunition system off in the profile. This suffix sets the expected result in the test. It does not change CE’s settings. Generic ammunition is another setting to test in CE. Keep only one CE distribution active at a time.
+For changes to both ammunition backends, check the affected modes separately. Each profile can run with CE absent, with CE and standard ammunition or with CE ammunition disabled. For a disabled-ammunition test, include `noammo` in the case name, for example `firenoammo01`, and turn the CE ammunition system off in the profile. This suffix sets the expected result in the test. It does not change CE’s settings. Generic ammunition is another setting to test in CE. Keep only one CE distribution active at a time.
 
 The two installed CE builds used here were 17.8.0.0 (cd924e57da-dev) and 17.0 (6101cfe051-dev). Some tests also used Vanilla Expanded Framework, Vanilla Vehicles Expanded, Tier 3, Upgrades and all five expansions. These checks cover selected mod combinations in isolated colonies. Switching combat systems inside the same save was outside the test matrix.
 
 ### Art and package checks
 
-`node Art/check.cjs` verifies 20 directional hulls, 20 wrecks, 20 VF masks, the five rotor designs, sixteen intact and damaged freight views, eight winch layers, 31 in-game icons, seven cabin layers, three downwash textures and two skid marks. At each of the four lock positions it compares the shape and placement of the hanging pod with the pod in the cargo bay. The offline Hangar was checked on desktop and narrow mobile layouts, including paint, rotation, cargo visibility, controls and SVG export. The source archive can be rebuilt with the game and Workshop references listed in the README. The packaging script parses XML, guards against case-only path collisions, limits the runtime DLL list and verifies ZIP integrity.
+`node Art/check.cjs` verifies 20 directional hulls, 20 wrecks, 20 VF masks, the five rotor designs, sixteen intact and damaged freight views, ten winch textures, 31 in-game icons, seven cabin layers, three downwash textures and two skid marks. At each of the four lock positions it compares the shape and placement of the hanging pod with the pod in the cargo bay. The offline Hangar was checked on desktop and narrow mobile layouts, including paint, rotation, cargo visibility, controls and SVG export. The source archive can be rebuilt with the game and Workshop references listed in the README. The packaging script parses XML, guards against case-only path collisions, limits the runtime DLL list and verifies ZIP integrity.
 
 
 From a repository checkout, run `python3 Workshop/Tools/check.py --vectors` after building the gallery. The checks cover text and label bounds, section order, dependencies, BBCode, weapon research, ammunition, image sizes, the duration and decoding of each clip, and the source and issue links in both descriptions. See [the Workshop guide](https://github.com/gabearro/Rimworld-Low-Skies/tree/main/Workshop) for the full commands.

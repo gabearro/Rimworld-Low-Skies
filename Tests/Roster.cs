@@ -37,7 +37,7 @@ public sealed partial class Bench
             var view=Traverse.Create(field);
             int seats=craft.handlers.Sum(s=>s.role.Slots);
             Check(view.Field("aboard").GetValue<int>()==craft.AllPawnsAboard.Count && view.Field("seats").GetValue<int>()==seats,"counted seated pawns and capacity "+name);
-            int visible=craft.DoorsExposed?craft.GetHandler("doors").thingOwner.InnerListForReading.Count(p=>!p.Downed && !p.Dead):0;
+            int visible=craft.DoorsExposed?Enumerable.Range(0,craft.DoorSeats).Count(i=>craft.Context(craft.MountCount+i).Shooter!=null):0;
             Check(view.Field("exposed").GetValue<int>()==visible,"exposure matches the door crew "+name);
             if(name=="squad" || name=="full")Check(rect.height>=view.Field("height").GetValue<float>()+67,"no hidden seats on "+name);
         }
@@ -58,7 +58,7 @@ public sealed partial class Bench
     {
         RosterEvent(EventType.MouseDown,56,from);
         var r=Traverse.Create(crewTab.Vehicle).Field("roster");
-        string seat=from==79?"pilot":from==121?"gunner":"doors";
+        string seat=from==79?"pilot":from==121?"gunner":"passenger";
         Check(r.Field("held").GetValue<Pawn>()==h.GetHandler(seat).thingOwner[0],"picked up "+seat+" at row center "+from);
         RosterEvent(EventType.MouseDrag,148,to);
         if(escape)RosterEvent(EventType.KeyDown,148,to,KeyCode.Escape);
@@ -71,19 +71,19 @@ public sealed partial class Bench
         var pilotSeat=h.GetHandler("pilot").thingOwner;
         var gunSeat=h.GetHandler("gunner").thingOwner;
         var inside=h.GetHandler("passenger").thingOwner;
-        var doors=h.GetHandler("doors").thingOwner;
-        var one=pilotSeat[0];var two=gunSeat[0];var rider=doors[0];
+
+        var one=pilotSeat[0];var two=gunSeat[0];var rider=inside[0];
         RosterDrag(door,cabin,true);
-        Check(doors[0]==rider && inside.Count==0,"escape cancels a seat change");
+        Check(inside[0]==rider && inside.Count==4,"escape cancels a seat change");
         RosterDrag(door,20);
-        Check(doors[0]==rider && inside.Count==0,"release over the header cancels the drag");
+        Check(inside[0]==rider && inside.Count==4,"release over the header cancels the drag");
         RosterDrag(pilot,cabin);
-        Check(pilotSeat[0]==one && inside.Count==0 && h.HoverReady,"a stray drop cannot leave the controls empty in flight");
+        Check(pilotSeat[0]==one && inside.Count==4 && h.HoverReady,"a stray drop cannot leave the controls empty in flight");
         RosterDrag(door,gunner);
-        Check(gunSeat[0]==rider && doors.InnerListForReading.Contains(two) && h.Context(0).Shooter==rider,
+        Check(gunSeat[0]==rider && inside.InnerListForReading.Contains(two) && h.Context(0).Shooter==rider,
             "VF exchanges occupants of full seats and updates the actual gunner");
         RosterDrag(gunner,cabin);
-        Check(inside.Count==1 && inside[0]==rider && gunSeat.Count==0 && h.Context(0).Shooter==null,
+        Check(inside.Count==5 && inside.Contains(rider) && gunSeat.Count==0 && h.Context(0).Shooter==null,
             "VF moves the gunner to an empty cabin seat and the mount is unmanned");
         Check(h.AllPawnsAboard.Count==6 && h.AllPawnsAboard.Distinct().Count()==6 && pilotSeat[0]==one,
             "crew conserved after seat transfers");
@@ -123,10 +123,10 @@ public sealed partial class Bench
         PrimeTestGun(tandemCrew,0);PrimeTestGun(tandemCrew,1);
         fullCrew=Make("Gannet",Relative(0,20),Rot4.East);
         Crew(fullCrew,"pilot");Crew(fullCrew,"gunner",true);
-        DoorCrew(fullCrew,0);Crew(fullCrew,"doors",true).equipment.DestroyAllEquipment();
-        for(int i=0;i<5;i++)Crew(fullCrew,"passenger");
+        DoorCrew(fullCrew,0);Crew(fullCrew,"passenger",true).equipment.DestroyAllEquipment();
+        while(fullCrew.GetHandler("passenger").AreSlotsAvailable)Crew(fullCrew,"passenger");
         var patient=Crew(fullCrew,"rescue");HealthUtility.TryAnesthetize(patient);
-        Check(patient.Downed && fullCrew.AllPawnsAboard.Count==10,"full Gannet including a downed patient");
+        Check(patient.Downed && fullCrew.AllPawnsAboard.Count==13 && fullCrew.SeatsAvailable==0,"full Gannet including a downed patient");
         rescueCrew=Make("Lantern",Relative(-18,10));
         cargoCrew=Make("Trestle",Relative(-2,-20));
         Crew(cargoCrew,"pilot");Crew(cargoCrew,"passenger");

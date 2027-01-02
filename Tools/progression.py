@@ -35,7 +35,7 @@ projects=[
  # Preserve both original defNames for existing research and construction.
  ('LS_RotaryFlight','Lantern rescue helicopter',1800,0,1.5,
   ['Machining','MicroelectronicsBasics','BiofuelRefining'],
-  'The Lantern carries two patients on litters and can lift troops by winch. A Rill light belt gun provides covering fire.'),
+  'The Lantern carries two patients on stretchers and can lift troops by winch. A Rill light belt gun provides covering fire.'),
  ('LS_Amphibious','Gannet amphibious helicopter',1400,1,0,
   ['LS_RotaryFlight'],
   'The Gannet carries ten people and can land in shallow water. Its hull can support a Rasp heavy gun.'),
@@ -70,7 +70,7 @@ def refits(f):
     def kit(key,label,desc,icon,cost,time,subparts,effect,amount):
         return dict(key='LS_'+n+'_'+key,label=label,description=desc,icon=icon,
                     cost=cost,work=time,parts=subparts,effect=effect,amount=amount)
-    yield kit('Rails',{'Kestrel':'Ammunition lockers','Trestle':'Braced load frame','Lantern':'Litter racks',
+    yield kit('Rails',{'Kestrel':'Ammunition lockers','Trestle':'Braced load frame','Lantern':'Stretcher racks',
                        'Shrike':'Armored racks','Gannet':'Hull braces'}[n],
               (f'Increases onboard storage from {f["cargo"]:,} to {f["cargo"]+kg:,} kg. Pod capacity stays at {pod_capacity:,} kg.'
                if n=='Trestle' else f'Increases cargo capacity from {f["cargo"]:,} to {f["cargo"]+kg:,} kg.'),
