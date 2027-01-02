@@ -102,9 +102,14 @@ def article_text(raw):
     lead, deck, compat = parts[0].strip().split('\n\n')
     article = []
     sections = list(zip(parts[1::2],parts[2::2]))
-    topics = [[10, 9], [14], [8, 4, 1, 11, 12], [13], [15, 16, 17], [18, 19], []]
+    topics = [
+        ['Raid', 'Research'], ['Combat'],
+        ['Shrike-insertion', 'Gannet-litter', 'Lantern-rescue', 'Tactics', 'Rescue'],
+        [], ['Freight'], ['Hardpoints', 'Weapons', 'Refits'], ['Ammunition', 'Ammo-targets'], []
+    ]
     assert len(sections)==len(topics)
-    for (heading,body),tracks in zip(sections,topics):
+    for (heading,body),names in zip(sections,topics):
+        tracks = [position[name] for name in names]
         article.append('<section><h2>'+display(heading)+'</h2>')
         for n,chunk in enumerate(re.split(r'\[/?list\]',body)):
             if not chunk.strip():continue
@@ -127,12 +132,15 @@ def article_text(raw):
     return '\n'.join(article), lead, deck, compat
 
 
+# Reordering the Steam gallery should never change which guide a button opens.
+position = {path.stem[3:]: i for i, path in enumerate(paths[1:], 1)}
+assert len(position) == len(media)-1
 body, lead, deck, compat = article_text(listing)
 assert f'href="{repo}"' in body and f'href="{repo}/issues"' in body
-door, = [i for i,row in enumerate(media) if row['file'].endswith('-Shrike-door-fire.gif')]
-assert sorted(map(int,re.findall(r'data-show="(\d+)"',body))) == [i for i in range(1,len(media)) if i not in (door,6)]
+door, fleet = position['Shrike-door-fire'], position['Fleet']
+assert sorted(map(int,re.findall(r'data-show="(\d+)"',body))) == [i for i in range(1,len(media)) if i not in (door,fleet)]
 slots = dict(ICON=file_data(icon), LEAD=display(lead), DECK=display(deck),
-             COMPAT=display(compat), DOOR=str(door), FLEET=link(6), ARTICLE=body,
+             COMPAT=display(compat), DOOR=str(door), FLEET=link(fleet), ARTICLE=body,
              TILES='\n'.join(tiles), MEDIA=json.dumps(assets,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'),
              VERSION=e(version), SIZE='%.2f MiB'%(sum(f.stat().st_size for f in (root/'Mod').rglob('*')
                    if f.is_file() and not f.name.startswith('.'))/1048576),

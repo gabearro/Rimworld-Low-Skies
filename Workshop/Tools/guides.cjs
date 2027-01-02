@@ -156,16 +156,16 @@ guide('Raid','Raiding without landing',()=>{
   left(51,609,'1. Launch',60,750,cream,610);
   lines(52,690,['Choose Stay airborne','in the attack menu.','You arrive in a hover.'],49,62,626,'start',580,pale);
  });
+ // This is the live Vehicle Framework strip while moving, including its fuel control.
+ panel('Flight-controls',0,0,614,140,780,168,770);
  group('orbit',()=>{
-  icon('UI/Orbit',876,301,182);
-  left(1014,246,'2. Orbit',59,760,ink,490);
-  lines(1014,320,['Drag from the center','to the rim. Use Q or E','to change direction.'],46,55,545,'start');
+  left(786,420,'2. Orbit',59,760,ink,740);
+  lines(786,486,['Drag from center to rim.','Set direction with Q or E.','The pilot slows at the rim.'],46,54,751,'start');
  });
- line(776,511,1547,511);
+ line(776,642,1547,642);
  group('depart',()=>{
-  icon('UI/Depart',876,684,182);
-  left(1014,623,'3. Fly home',59,760,ink,537);
-  lines(1014,701,['Check fuel and crew,','then choose Launch','again to fly home.'],46,55,545,'start');
+  left(786,720,'3. Fly home',59,760,ink,737);
+  lines(786,788,['Press Stop to hover or use','Launch to fly straight home.'],46,55,747,'start');
  });
 });
 function comparison(info){
@@ -185,12 +185,12 @@ function comparison(info){
 }
 guide('Combat','Door gunners and hardpoints',()=>comparison([
  {name:'Shrike',paint:(x,y,id)=>plain('Shrike',x,y,713,id,{open:true,elevation:12,bank:-3}),
-  main:['Up to four passengers','fire through open doors.'],tip:['Ground fire can hit','the door gunners.']},
+  main:['Up to four armed passengers','fire through open doors.'],tip:['Ground fire can hit','the door gunners.']},
  {name:'Kestrel',paint:(x,y,id)=>{
-   const a=art('Kestrel',id,{yaw:23,elevation:19,phase:36});
-   const weapon=(key,loc)=>G(pt(loc[0],loc[1],.41)+' translate(-100 -100)',inner(read('Equipment/'+key)));
-   add(a.place(x,y,680,-6,weapon('Lance',a.points.mount),weapon('Salvo',a.points.mount2)));
-  },main:['One gunner operates','both weapon mounts.'],tip:['Select the rocket pod,','then choose a target.']}
+   const a=art('Kestrel',id,{yaw:67,elevation:13,phase:36});
+   const weapon=(key,loc)=>G(pt(loc[0],loc[1],.41)+' rotate(18) translate(-100 -100)',inner(read('Equipment/'+key)));
+   add(a.place(x,y,680,-6,weapon('Belt',a.points.mount),weapon('Hammer',a.points.mount2)));
+  },main:['One gunner operates','both weapon mounts.'],tip:['On auto, the guns prefer','different targets.']}
 ]));
 function tableHeader(names,pos){
  r(0,132,1600,103,'#ded4ba');
@@ -416,5 +416,20 @@ guide('Ammo-targets','How ammo targets work',()=>{
   text(800,871,'Enable “Top up while parked at home” to refill as stock arrives.',44,600,'middle',pale,1500);
  });
 });
+// Keep the full-size comparison in the Workshop kit tied to fleet data.
+if(output.some(row=>row.slide.endsWith('-Fleet'))){
+ const {sheet}=require('../../Art/sheet.cjs');
+ sheet();
+ const base=fs.readFileSync(path.join(out,'Print','Flight-line.svg'),'utf8');
+ let i=0;
+ const annotated=base.replace(/(fill="#a9bfc2"[^>]*>)[^<]+/g,(_,tag)=>{
+  const f=fleet[i++],hold=f.cargo.toLocaleString('en-US')+' kg';
+  const mounts=f.mounts+(f.mounts===1?' mount':' mounts');
+  if(f.name==='Trestle')return tag+hold+' onboard   ·   '+balance.pod.capacity.toLocaleString('en-US')+' kg pod';
+  return tag+hold+'   ·   '+mounts+(f.winch?'   ·   '+f.winch+'-cell hoist':'');
+ });
+ assert.equal(i,fleet.length);
+ save(path.join(workshop,'Screens','12-Flight-line.png'),new Resvg(annotated,{font:{defaultFontFamily:'Arial'}}).render().asPng());
+}
 if(!wanted.size)assert.equal(output.length,plates.length,'Missing illustrated guide');
 if(output.some(row=>row.size>999999||row.overs.length))throw new Error('Review guide size or text bounds.');

@@ -62,7 +62,7 @@ def check_text():
             assert len(text.split()) <= 55, (path, text)
             assert not re.search(r'\b(CE|Combat Extended|Customize|right-click|click)\b',text,re.I), (path, text)
     bbcode(listing)
-    assert listing.count('[h1]') == 7 and len(listing.split('[h1]Source code and bug reports[/h1]')[0].split()) < 725
+    assert listing.count('[h1]') == 8 and len(listing.split('[h1]Source code and bug reports[/h1]')[0].split()) < 725
     assert listing.endswith('help me reproduce the problem.') and len(listing.split()) < 770
     assert listing.startswith('I wanted to fly over a raid and have my pawns shoot out of the helicopter instead of landing straight away.')
     assert 'Combat Extended is optional.' in listing.split('[h1]',1)[0]
@@ -75,6 +75,10 @@ def check_text():
         assert re.fullmatch(r'https://images\.steamusercontent\.com/ugc/[0-9]+/[a-fA-F0-9]{40}/', target)
         assert any(hashlib.sha1((workshop/'Gallery'/row['file']).read_bytes()).hexdigest() == target.split('/')[-2].lower() for row in catalog)
     assert len(set(re.findall(r'\[img\](.*?)\[/img\]', listing))) == listing.count('[img]')
+    embedded = {url.split('/')[-2].lower() for url in re.findall(r'\[img\](.*?)\[/img\]', listing)}
+    assert embedded == {hashlib.sha1((workshop/'Gallery'/r['file']).read_bytes()).hexdigest()
+                        for r in catalog if r.get('source') in
+                        ('Raid-flight.mp4','Trestle-in-motion.mp4','Rocket-launch.mp4','Lantern-under-fire.mp4')}
     for craft in fleet.values():
         header = f"[b]{craft['code']} {craft['name']}[/b]"
         section = listing.split(header,1)[1].split('[h1]',1)[0].split('\n',1)[0]
@@ -154,10 +158,12 @@ def check_images():
     png(about/'Preview.png',(1600,900))
     folder = workshop / 'Gallery'
     assert [f.name for f in sorted(folder.iterdir())] == [r['file'] for r in catalog]
-    assert len(catalog) == 19 and len(set(r['title'] for r in catalog)) == len(catalog)
+    assert len(catalog) == 20 and len(set(r['title'] for r in catalog)) == len(catalog)
     assert {r.get('model') for r in catalog if r.get('source')} == set(fleet)
-    assert sum(bool(r.get('source')) for r in catalog) == 7
-    assert [r['source'] for r in catalog[:5]] == ['Sling-flight.mp4', 'Rocket-launch.mp4', 'Door-fire.mp4', 'Rescue-and-freight.mp4', 'Trestle-in-motion.mp4']
+    assert sum(bool(r.get('source')) for r in catalog) == 8
+    assert [r['source'] for r in catalog[:8]] == [
+        'Raid-flight.mp4', 'Lantern-under-fire.mp4', 'Rescue-and-freight.mp4', 'Door-fire.mp4',
+        'Trestle-in-motion.mp4', 'Rocket-launch.mp4', 'Squad-insertion.mp4', 'Sling-flight.mp4']
     assert {r['model'] for r in catalog[:5]} == set(fleet)
     for n, row in enumerate(catalog,1):
         file = folder / row['file']
@@ -167,7 +173,14 @@ def check_images():
         else:
             assert file.suffix == '.png'
             png(file,(3200,1800))
-    print('Cover, 12 illustrated guides and 7 gameplay loops verified. All 20 files are below 1 MB.')
+    # Prevent a fresh export from silently restoring the retired controls or old sling.
+    retired = {'05e5aaff91cbc6bbe4ed64ffeceb9f54579a303d', '2f78ef19565ab2796c982e12cd47d4407b3533d1'}
+    assert not any(hashlib.sha1(f.read_bytes()).hexdigest() in retired for f in folder.glob('*.gif'))
+    manual = (workshop/'README.md').read_text()
+    for path in re.findall(r'\]\(((?:Screens|Gallery)/[^)]+)\)', manual):
+        assert (workshop/path).is_file(), path
+    assert all('Gallery/'+r['file'] in manual for r in catalog)
+    print('Cover, 12 illustrated guides and 8 gameplay loops verified. All 21 files are below 1 MB.')
 
 
 def check_vectors():
@@ -210,6 +223,9 @@ def check_vectors():
     assert 'Make it at' not in groups['Weapons']['heading']
     assert set(groups['Combat']) == {'heading','Shrike','Kestrel'}
     assert set(groups['Rescue']) == {'heading','Gannet','Lantern'}
+    assert 'different targets' in ' '.join(groups['Combat']['Kestrel'])
+    assert 'Q or E' in ' '.join(groups['Raid']['orbit'])
+    assert all(s in ' '.join(groups['Raid']['depart']) for s in ('Stop', 'Launch'))
     for name, motor in fleet.items():
         model = motor['code']+' '+name
         assert model+'  ·  '+format(motor['cargo'],',')+' kg' in groups['Fleet'][name]
