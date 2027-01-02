@@ -132,14 +132,15 @@ function label(name,x,y,role,limit){
  const code=stock[name].code;
  const hold=stock[name].cargo.toLocaleString('en-US')+' kg';
  text(x,y,code+' '+name+'  ·  '+hold,56,740,'middle',ink,limit);
- text(x,y+52,role,46,560,'middle',teal,limit);
+ const f=stock[name];
+ text(x,y+52,(2+f.cabin+f.stretchers)+' seats · '+role,46,560,'middle',teal,limit);
 }
 const names=['Shrike','Kestrel','Lantern','Gannet','Trestle'];
-guide('Fleet','Onboard cargo before upgrades',()=>{
+guide('Fleet','Seats and onboard cargo',()=>{
  r(0,132,1600,375,sand);
  for(const [n,x,y,w,role,ty,limit] of [
-  ['Shrike',400,271,572,'Four door shooters',416,725],['Kestrel',1200,270,542,'Two weapon mounts',416,725],
-  ['Lantern',266,645,461,'Two rescue litters',804,480],['Gannet',800,645,475,'Shallow-water landings',804,485],['Trestle',1334,645,478,'Plus a 2,000 kg pod',804,475]]){
+  ['Shrike',400,271,572,'4 door gunners',416,725],['Kestrel',1200,270,542,'2 weapon mounts',416,725],
+  ['Lantern',266,645,461,'2 stretchers',804,480],['Gannet',800,645,475,'Amphibious',804,485],['Trestle',1334,645,478,'2,000 kg pod',804,475]]){
   group(n,()=>{fitIllustration(x,y<500?247:634,limit,197,()=>plain(n,x,y,w,'Fleet'+n,{bank:-4,elevation:12,open:n==='Shrike'}));label(n,x,ty,role,limit)});
  }
  line(0,507,1600,507);line(800,132,800,507);line(533,507,533,900);line(1067,507,1067,900);
@@ -182,9 +183,9 @@ function comparison(info){
  }
  line(800,132,800,485,dark,6);line(800,485,800,900,keyline,4);
 }
-guide('Combat','Door shooters and gunners',()=>comparison([
+guide('Combat','Door gunners and hardpoints',()=>comparison([
  {name:'Shrike',paint:(x,y,id)=>plain('Shrike',x,y,713,id,{open:true,elevation:12,bank:-3}),
-  main:['Up to four door shooters','can use their own guns.'],tip:['Open doors expose them','to fire from the ground.']},
+  main:['Up to four passengers','fire through open doors.'],tip:['Ground fire can hit','the door gunners.']},
  {name:'Kestrel',paint:(x,y,id)=>{
    const a=art('Kestrel',id,{yaw:23,elevation:19,phase:36});
    const weapon=(key,loc)=>G(pt(loc[0],loc[1],.41)+' translate(-100 -100)',inner(read('Equipment/'+key)));
@@ -265,9 +266,9 @@ guide('Tactics','Insert and extract a squad',()=>{
 });
 guide('Rescue','Getting the wounded home',()=>comparison([
  {name:'Lantern',paint:(x,y,id)=>plain('Lantern',x,y,655,id,{bank:-4,phase:48}),
-  main:['Hover within 6 cells.','Choose Hoist pawn.'],tip:['The Lantern can take','two patients on litters.']},
+  main:['Hover within 6 cells.','Choose Hoist pawn.'],tip:['The Lantern carries','two stretchers.']},
  {name:'Gannet',water:true,paint:(x,y,id)=>plain('Gannet',x,y+8,708,id,{bank:-1,elevation:14}),
-  main:['Room for ten, including the','crew and one patient.'],tip:['Land on shallow water or','lift a pawn from 9 cells away.']}
+  main:['13 seats including the','crew and one stretcher.'],tip:['Land on shallow water or','lift a pawn from 9 cells away.']}
 ]));
 function suspended(){
  const {Scene}=require('../../Art/Model/geometry.cjs');

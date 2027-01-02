@@ -79,6 +79,8 @@ def check_text():
         header = f"[b]{craft['code']} {craft['name']}[/b]"
         section = listing.split(header,1)[1].split('[h1]',1)[0].split('\n',1)[0]
         assert f"{craft['cargo']:,} kg" in section, header
+        seats = 2 + craft['cabin'] + craft['stretchers']
+        assert f"{seats} seats" in section, header
     text = listing
     assert 'any reusable ranged weapon' in text.lower() and 'total payload' in text.lower()
     assert 'limit per mount' not in text and 'Most repeating guns' not in text
@@ -155,7 +157,8 @@ def check_images():
     assert len(catalog) == 19 and len(set(r['title'] for r in catalog)) == len(catalog)
     assert {r.get('model') for r in catalog if r.get('source')} == set(fleet)
     assert sum(bool(r.get('source')) for r in catalog) == 7
-    assert [r['source'] for r in catalog[:5]] == ['Door-fire.mp4','Rocket-launch.mp4','Squad-insertion.mp4','Rescue-and-freight.mp4','Trestle-in-motion.mp4']
+    assert [r['source'] for r in catalog[:5]] == ['Sling-flight.mp4', 'Rocket-launch.mp4', 'Door-fire.mp4', 'Rescue-and-freight.mp4', 'Trestle-in-motion.mp4']
+    assert {r['model'] for r in catalog[:5]} == set(fleet)
     for n, row in enumerate(catalog,1):
         file = folder / row['file']
         assert file.name.startswith(f'{n:02d}-') and row['description']
@@ -210,6 +213,7 @@ def check_vectors():
     for name, motor in fleet.items():
         model = motor['code']+' '+name
         assert model+'  ·  '+format(motor['cargo'],',')+' kg' in groups['Fleet'][name]
+        assert f"{2+motor['cabin']+motor['stretchers']} seats · " in ' '.join(groups['Fleet'][name])
         section = 'Rescue' if name in ('Gannet','Lantern') else 'Freight' if name == 'Trestle' else 'Combat'
         assert model in groups[section][name]
         parts = data['kits'][name]['refits']

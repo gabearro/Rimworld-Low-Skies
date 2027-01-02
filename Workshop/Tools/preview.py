@@ -102,7 +102,7 @@ def article_text(raw):
     lead, deck, compat = parts[0].strip().split('\n\n')
     article = []
     sections = list(zip(parts[1::2],parts[2::2]))
-    topics = [[8,16],[9],[3,4,13,12,14],[15],[10,11,17],[18,19],[]]
+    topics = [[10, 9], [14], [8, 4, 1, 11, 12], [13], [15, 16, 17], [18, 19], []]
     assert len(sections)==len(topics)
     for (heading,body),tracks in zip(sections,topics):
         article.append('<section><h2>'+display(heading)+'</h2>')
@@ -129,9 +129,10 @@ def article_text(raw):
 
 body, lead, deck, compat = article_text(listing)
 assert f'href="{repo}"' in body and f'href="{repo}/issues"' in body
-assert sorted(map(int,re.findall(r'data-show="(\d+)"',body))) == [i for i in range(1,len(media)) if i not in (1,6)]
+door, = [i for i,row in enumerate(media) if row['file'].endswith('-Shrike-door-fire.gif')]
+assert sorted(map(int,re.findall(r'data-show="(\d+)"',body))) == [i for i in range(1,len(media)) if i not in (door,6)]
 slots = dict(ICON=file_data(icon), LEAD=display(lead), DECK=display(deck),
-             COMPAT=display(compat), FLEET=link(6), ARTICLE=body,
+             COMPAT=display(compat), DOOR=str(door), FLEET=link(6), ARTICLE=body,
              TILES='\n'.join(tiles), MEDIA=json.dumps(assets,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'),
              VERSION=e(version), SIZE='%.2f MiB'%(sum(f.stat().st_size for f in (root/'Mod').rglob('*')
                    if f.is_file() and not f.name.startswith('.'))/1048576),
